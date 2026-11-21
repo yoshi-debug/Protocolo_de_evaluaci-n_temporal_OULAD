@@ -1,0 +1,29 @@
+Procedencia de los datos (OULAD)
+================================
+Fecha de obtención: 2026-11-20
+
+- Datos: Open University Learning Analytics Dataset (OULAD), licencia CC-BY 4.0.
+  Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). Open University Learning Analytics dataset.
+  Scientific Data, 4, 170171. https://doi.org/10.1038/sdata.2017.171
+
+- Copia usada: paquete de R "oulad" del primer autor (https://github.com/jakubkuzilek/oulad),
+  generado a partir de la descarga oficial (data-raw/prepareData.R). Se convirtió a los CSV
+  con los nombres originales. Cambios de formato: disability TRUE/FALSE -> Y/N;
+  is_banked TRUE/FALSE -> 1/0. studentVle.csv va comprimido como studentVle.csv.gz
+  (scripts/preprocess_oulad.py lo lee directamente).
+
+- El enlace oficial de descarga (schools.stem.open.ac.uk/cdn/files/anonymisedData.zip)
+  respondía 404 ese día. El espejo de UCI (doi:10.24432/C5KK69) también está disponible.
+
+Verificación (coincide con Kuzilek et al., 2017):
+  studentInfo          32 593 filas  (Pass 12 361, Withdrawn 10 156, Fail 7 052, Distinction 3 024)
+  studentRegistration  32 593 filas
+  studentVle       10 655 280 filas
+  vle                   6 364 filas
+  assessments             206 filas
+  studentAssessment   173 912 filas
+  courses                  22 filas
+
+Preprocesado (data/processed/oulad_weekly.npz): 29 196 matrículas utilizables
+(3 397 retiradas antes de la semana 1), T = 32 semanas, 15 características dinámicas,
+48 estáticas, 47.3 % en riesgo. Partición temporal: test 2014J = 10 204 matrículas.
