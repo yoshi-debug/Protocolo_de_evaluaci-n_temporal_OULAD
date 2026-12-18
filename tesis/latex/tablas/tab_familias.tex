@@ -1,0 +1,42 @@
+\begin{table}[H]
+\centering
+\caption{Familias de variables en los cinco modelos: ROC-AUC medio según las familias incluidas (prueba = 2014J). Act.: actividad (clics); Ent.: entregas; Est.: variables estáticas. El número de semillas varía entre 3 y 10 según la configuración; se interpretan el tamaño y la dirección de las diferencias, no su significancia.}
+\label{tab:familias}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Modelo & Sem. & Act. & Act.+Est. & Act.+Ent. & Act.+Ent.+Est. & Act.+Ent.+Notas & Completo \\
+\midrule
+CMH-Transformer & 4 & 0.683 & 0.739 & 0.704 & 0.748 & 0.699 & 0.746 \\
+\cmidrule(lr){2-8}
+ & 8 & 0.738 & 0.776 & 0.758 & 0.790 & 0.759 & 0.783 \\
+\cmidrule(lr){2-8}
+ & 12 & 0.749 & 0.785 & 0.773 & 0.803 & 0.799 & 0.812 \\
+\midrule
+LSTM & 4 & 0.679 & 0.734 & 0.707 & 0.740 & 0.702 & 0.744 \\
+\cmidrule(lr){2-8}
+ & 8 & 0.735 & 0.772 & 0.771 & 0.782 & 0.764 & 0.786 \\
+\cmidrule(lr){2-8}
+ & 12 & 0.742 & 0.778 & 0.782 & 0.795 & 0.800 & 0.807 \\
+\midrule
+GRU & 4 & 0.678 & 0.736 & 0.707 & 0.744 & 0.699 & 0.744 \\
+\cmidrule(lr){2-8}
+ & 8 & 0.737 & 0.774 & 0.772 & 0.785 & 0.763 & 0.778 \\
+\cmidrule(lr){2-8}
+ & 12 & 0.744 & 0.781 & 0.785 & 0.799 & 0.807 & 0.804 \\
+\midrule
+Regresión logística & 4 & 0.674 & 0.742 & 0.710 & 0.751 & 0.700 & 0.742 \\
+\cmidrule(lr){2-8}
+ & 8 & 0.724 & 0.774 & 0.756 & 0.788 & 0.753 & 0.775 \\
+\cmidrule(lr){2-8}
+ & 12 & 0.733 & 0.780 & 0.772 & 0.800 & 0.799 & 0.813 \\
+\midrule
+\textit{Gradient boosting} & 4 & 0.683 & 0.736 & 0.711 & 0.747 & 0.710 & 0.747 \\
+\cmidrule(lr){2-8}
+ & 8 & 0.724 & 0.762 & 0.768 & 0.784 & 0.777 & 0.789 \\
+\cmidrule(lr){2-8}
+ & 12 & 0.742 & 0.774 & 0.781 & 0.800 & 0.809 & 0.812 \\
+\bottomrule
+\end{tabular}
+\end{table}

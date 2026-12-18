@@ -1,0 +1,107 @@
+% ============================================================================
+\chapter{Desarrollo del Sistema y Análisis Internos del Transformer}\label{anx:desarrollo}
+% ============================================================================
+Este anexo documenta material que no forma parte de la evidencia principal sobre el protocolo: el origen del control D1 durante el desarrollo y un análisis que solo responde una pregunta interna del Transformer.
+
+\section{Prototipo inicial inspirado en SAKT}\label{anx:prototipo}
+Durante el desarrollo se implementó un prototipo de atención causal inspirado en SAKT \parencite{Pandey2019} para procesar registros semanales de OULAD. En su primera versión, la intensidad relativa se calculaba respecto de la media de actividad del curso completo, por lo que una predicción temprana incorporaba información posterior al corte. Este hallazgo motivó el control D1 (Sección~\ref{sec:d1}) y la prueba automática que verifica que modificar semanas futuras deja intactas las variables de las semanas anteriores (Sección~\ref{sec:res-pruebas}).
+
+\section{Ablación de la posición en el CMH}\label{anx:ablacion}
+La Tabla~\ref{tab:ablacion} compara, con 10 semillas, el CMH completo con una variante sin \textit{embedding} de semana. La diferencia es pequeña y cambia de signo: +0.005 en la semana 4 y $-$0.004 y $-$0.002 en las semanas 8 y 12. Esto coincide con lo reportado por \textcite{Kusumawardani2023} en OULAD; una explicación plausible es que la atención causal ya conoce la longitud del prefijo observado y que variables como las fechas límite vencidas codifican el avance del curso. Es una decisión interna del Transformer y no afecta a la comparación entre modelos. La Sección~\ref{sec:res-pi3} compara la supervisión en los tres modelos secuenciales y las familias de variables en los cinco modelos; por eso esas variantes no se repiten aquí.
+
+\input{tablas/tab_ablacion}
+
+% ============================================================================
+\chapter{Reproducibilidad}\label{anx:reproducibilidad}
+% ============================================================================
+Este anexo reúne la información necesaria para repetir los experimentos sin consultar el código: los hiperparámetros efectivos de cada modelo, las dependencias, los comandos y la correspondencia entre los scripts y las tablas y figuras de la tesis. Sigue la lista de comprobación de \textcite{Pineau2021}. El repositorio es \url{https://github.com/yoshi-debug/Protocolo_de_evaluaci-n_temporal_OULAD}, y la versión de la tesis corresponde a la etiqueta \texttt{tesis-v6}.
+
+\section{Hiperparámetros efectivos}\label{anx:hiperparametros}
+La Tabla~\ref{tab:hiper-efectivos} lista todos los valores con que se entrenó cada modelo en la comparación principal, incluidos los que se dejaron en el valor por defecto de la librería (scikit-learn 1.9.1 y PyTorch 2.15.0).
+
+\begin{table}[H]
+\centering
+\caption{Hiperparámetros efectivos de los cinco modelos en la comparación principal.}
+\label{tab:hiper-efectivos}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Modelo & Configuración \\
+\midrule
+Común a los secuenciales & AdamW con $\eta=10^{-3}$, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$ y \textit{weight decay} $10^{-4}$; lotes de 128 matrículas barajados en cada época; hasta 40 épocas; parada temprana con paciencia 6 sobre el ROC-AUC medio de validación en los 11 cortes; recorte de la norma del gradiente a 1.0; \texttt{BCEWithLogitsLoss} con \texttt{pos\_weight} $=n_{neg}/n_{pos}$ del entrenamiento; inicialización por defecto de PyTorch (capas lineales con Kaiming uniforme, \textit{embeddings} con $\mathcal{N}(0,1)$, LayerNorm con $\gamma=1$, $\beta=0$ y $\epsilon=10^{-5}$). \\
+\midrule
+CMH-Transformer & 15 variables dinámicas y 48 estáticas; $d=64$; 4 cabezas de dimensión 16; 2 bloques \textit{pre-LN}; FFN de 128 unidades con GELU; \textit{embedding} aprendido de 32 semanas; LayerNorm final antes de la capa de salida. \textit{Dropout} 0.2 en cuatro lugares: sobre la suma de la proyección de entrada, la proyección estática y el \textit{embedding} de semana; sobre los pesos de atención; dentro de la FFN, tras la GELU; y en las dos ramas residuales de cada bloque. \\
+\midrule
+LSTM y GRU & Entrada de 63 variables por semana (15 dinámicas y 48 estáticas repetidas); 1 capa de 64 unidades, unidireccional; estado inicial cero; \textit{dropout} 0.3 sobre la salida $\bm{h}_t$ antes de la capa lineal (con una sola capa, PyTorch no aplica \textit{dropout} dentro de la celda). \\
+\midrule
+Regresión logística & \texttt{LogisticRegression}: 93 variables por corte; penalización $\ell_2$ con $C=1$; \textit{solver} \texttt{lbfgs}; \texttt{max\_iter} $=3\,000$; \texttt{tol} $=10^{-4}$; con intercepto; \texttt{class\_weight="balanced"}. Un modelo por cada uno de los 11 cortes. \\
+\midrule
+\textit{Gradient boosting} & \texttt{HistGradientBoostingClassifier}: 93 variables por corte; pérdida logística; \texttt{learning\_rate} $=0.05$; \texttt{max\_iter} $=300$; \texttt{max\_leaf\_nodes} $=31$; sin límite de profundidad; \texttt{min\_samples\_leaf} $=20$; \texttt{l2\_regularization} $=0$; \texttt{max\_bins} $=255$; parada temprana con \texttt{validation\_fraction} $=0.15$ tomada del entrenamiento, \texttt{n\_iter\_no\_change} $=10$ y \texttt{scoring="loss"}; \texttt{class\_weight="balanced"}; \texttt{random\_state} igual a la semilla. Un modelo por corte. \\
+\midrule
+Preprocesamiento & z-score ajustado con las semanas activas del entrenamiento (las variables estáticas, con todas las matrículas de entrenamiento); valores faltantes $=0$ por regla fija; semanas inactivas $=0$. \\
+\midrule
+Semillas y determinismo & Semillas 0 a 9. Cada semilla fija \texttt{random}, NumPy y PyTorch antes de crear el modelo, el generador que baraja los lotes y la partición entre entrenamiento y validación. No se activó el modo determinista de PyTorch; en CPU, con el mismo número de hilos y las mismas versiones, las ejecuciones repetidas coinciden en la práctica. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dependencias}
+El archivo \texttt{requirements.txt} fija las versiones del servidor en que se ejecutaron la mayoría de los experimentos y la auditoría: Python 3.13, PyTorch 2.15.0 (CPU), NumPy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1, SciPy 1.18.1, Matplotlib y pytest. La comparación principal se ejecutó en la laptop con Python 3.14 y las versiones de la Tabla~\ref{tab:entorno}. El script \texttt{setup\_env.sh} crea un entorno virtual con PyTorch para CPU.
+
+\section{Comandos completos}
+Desde la carpeta del repositorio, con los siete CSV de OULAD en \texttt{data/raw} (\texttt{studentVle} puede estar comprimido):
+{\sloppy\small
+\begin{enumerate}
+  \item Entorno y pruebas: \texttt{bash setup\_env.sh}; \texttt{.venv/bin/python -m pytest -q}.
+  \item Preprocesamiento del protocolo: \texttt{python scripts/preprocess\_oulad.py -{}-raw data/raw}. Variantes de las notas: añadir \texttt{-{}-score-lag-days 0} (o 7, 21), \texttt{-{}-score-anchor limite} o \texttt{-{}-no-scores}, con otro \texttt{-{}-out}.
+  \item Comparación principal (10 semillas): \texttt{python scripts/run\_experiments.py -{}-split temporal -{}-models cmh\_transformer,lstm,gru,logreg,hgb -{}-out results}.
+  \item Supervisión en el último paso: \texttt{-{}-models transformer\_last,lstm\_last,gru\_last}. Ablación de la posición: \texttt{-{}-models cmh\_no\_week\_emb}.
+  \item Fuga: \texttt{python scripts/build\_fuga.py -{}-raw data/raw -{}-out-dir data/processed} y, para cada $k\in\{0,1,2,3\}$, \texttt{run\_experiments.py -{}-data data/processed/fuga\_P$k$.npz -{}-split temporal -{}-models cmh\_transformer,lstm,gru,logreg,hgb -{}-seeds 5 -{}-out results\_fuga/P$k$}.
+  \item Mezcla de periodos (E2): \texttt{python scripts/run\_controles.py -{}-models logreg,hgb,lstm,gru,cmh\_transformer -{}-seeds 4}.
+  \item Particiones: \texttt{-{}-split random}, \texttt{-{}-split anual}, \texttt{-{}-split module -{}-test-module AAA} (y los demás módulos), \texttt{-{}-split crono:2014B:2013B} y \texttt{-{}-split crono:2014J:2013B+2013J}, todas con \texttt{-{}-seeds 5} salvo la aleatoria (10).
+  \item Familias de variables: modelos \texttt{<modelo>\_\_<conjunto>\_\_<est>}, con conjunto en \texttt{act}, \texttt{act\_ent}, \texttt{all} y est en \texttt{est}, \texttt{noest} (por ejemplo, \texttt{lstm\_\_act\_\_noest}).
+  \item Búsqueda de hiperparámetros: \texttt{python scripts/run\_hpo.py -{}-models logreg,hgb,lstm,gru,cmh\_transformer -{}-seeds 3}. Costo: \texttt{python scripts/perfil\_costo.py}.
+  \item Auditoría: \texttt{python scripts/auditoria.py -{}-raw data/raw -{}-out results\_auditoria}.
+  \item Corrección de la cohorte: \texttt{python scripts/reevaluar\_mascara.py -{}-raw data/raw} y \texttt{python scripts/bootstrap\_estudiante.py}.
+\end{enumerate}}
+
+\section{Trazabilidad entre scripts y resultados}
+La Tabla~\ref{tab:trazabilidad-scripts} indica qué programa produce cada resultado. Todos leen las métricas por semana y semilla y las probabilidades de prueba que guarda \texttt{run\_experiments.py} en \texttt{<salida>/<partición>/}.
+
+\begin{table}[H]
+\centering
+\caption{Programas, salidas y resultados de la tesis que generan.}
+\label{tab:trazabilidad-scripts}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Programa & Salida & Resultados de la tesis \\
+\midrule
+\texttt{preprocess\_oulad.py} & \texttt{data/processed/*.npz} & Tablas~\ref{tab:ej-semanal} y~\ref{tab:features}; Sección~\ref{sec:res-cohortes} \\
+\midrule
+\texttt{run\_experiments.py} & \texttt{metrics.csv}, \texttt{preds/*.npz} & Todas las métricas del Capítulo~\ref{cap:resultados} \\
+\midrule
+\texttt{build\_fuga.py} & \texttt{data/processed/fuga\_P*.npz} & Sección~\ref{sec:res-fuga} \\
+\midrule
+\texttt{run\_controles.py} & \texttt{results\_extra/controles*} & Sección~\ref{sec:res-mezcla} \\
+\midrule
+\texttt{run\_hpo.py} & \texttt{results\_hpo} & Tabla~\ref{tab:hpo-res} \\
+\midrule
+\texttt{perfil\_costo.py} & \texttt{results\_extra/}\allowbreak\texttt{perfil\_costo.csv} & Tabla~\ref{tab:costo} \\
+\midrule
+\texttt{auditoria.py} & \texttt{results\_auditoria/}\allowbreak\texttt{auditoria.csv} & Tabla~\ref{tab:auditoria} \\
+\midrule
+\texttt{reevaluar\_mascara.py} & \texttt{results\_mascara/}\allowbreak\texttt{reevaluacion.csv} & Tabla~\ref{tab:mascara} \\
+\midrule
+\texttt{bootstrap\_estudiante.py}, \texttt{tablas\_mascara.py} & \texttt{results\_mascara/}\allowbreak\texttt{bootstrap\_estudiante.csv} & Tabla~\ref{tab:boot-estudiante} \\
+\midrule
+\texttt{report.py} & \texttt{significance.csv} & Tabla~\ref{tab:significancia} \\
+\midrule
+\texttt{tablas\_obs3.py} & tablas y figuras en \texttt{tesis} & Tablas~\ref{tab:principal}, \ref{tab:brier}, \ref{tab:supervision} y Figuras~\ref{fig:auc-principal}, \ref{fig:supervision}, \ref{fig:literatura} \\
+\midrule
+\texttt{analisis\_obs4.py} & tablas y figuras en \texttt{tesis} & Secciones~\ref{sec:res-fuga} a~\ref{sec:res-periodos} y \ref{sec:res-pi3} \\
+\midrule
+\texttt{figura\_roc\_pr.py} & \texttt{fig\_roc\_pr.pdf} & Figura~\ref{fig:roc-pr} \\
+\bottomrule
+\end{tabularx}
+\end{table}

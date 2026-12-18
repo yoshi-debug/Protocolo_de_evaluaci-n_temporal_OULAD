@@ -1,0 +1,114 @@
+% ============================================================================
+%  estilo_unsa.tex — Preámbulo y carátula comunes (estilo de tesis EPCC-UNSA)
+%  Uso: \documentclass[12pt,a4paper,oneside]{book}  \input{estilo_unsa}
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english,spanish,es-noquoting,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{csquotes}
+\usepackage{microtype}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\emergencystretch=3em
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx,multirow,array,makecell}
+% Separadores entre todas las filas: reglas finas y poco espacio para que las tablas no crezcan demasiado
+\setlength{\aboverulesep}{0.25ex}
+\setlength{\belowrulesep}{0.4ex}
+\setlength{\cmidrulewidth}{0.03em}
+\setlength{\lightrulewidth}{0.04em}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds,decorations.pathreplacing}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\listalgorithmname}{Índice de algoritmos}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Salida:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicelse{\textbf{si no}}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicreturn{\textbf{devolver}}
+\algrenewcommand\algorithmicfunction{\textbf{función}}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{pdfpages}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\addto\captionsspanish{%
+  \renewcommand{\bibname}{Referencias Bibliográficas}%
+  \renewcommand{\appendixname}{Anexo}%
+  \renewcommand{\listtablename}{Índice de tablas}%
+  \renewcommand{\listfigurename}{Índice de figuras}%
+  \renewcommand{\contentsname}{Índice general}}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------- Encabezados: sección a la izquierda, página a la derecha ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhead[L]{\small\rightmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\headheight}{15pt}
+
+% ---------- Referencias: formato de la tesis ejemplo (BibTeX + apalike) ----------
+%  En el texto:   [Kuzilek et al., 2017]            -> \parencite{clave}
+%  Como sujeto:   Le et al. [Le et al., 2026]       -> \textcite{clave}
+%  Bibliografía:  [Le et al., 2026] Le, N. L., ... (2026). Título. ...
+\usepackage[nottoc,notlof,notlot]{tocbibind}
+\input{autores}
+% Permite partir las etiquetas largas de cita entre palabras (cuadros estrechos)
+\makeatletter\let\@cite@ofmt\relax\makeatother
+\newcommand{\parencite}[1]{\cite{#1}}
+\newcommand{\textcite}[1]{\csname autor@#1\endcsname~\cite{#1}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\newcommand{\R}{\mathbb{R}}
+\definecolor{acento}{HTML}{2A78D6}
+\definecolor{tinta}{HTML}{52514E}
+
+% ---------- Carátula ----------
+% \caratula{Título}
+\newcommand{\caratula}[1]{%
+\begin{titlepage}
+\centering
+\includegraphics[width=4.2cm]{figuras/logo_unsa}\par
+\vspace{0.6cm}
+\rule{\textwidth}{1pt}\par\vspace{0.4cm}
+{\Large\bfseries #1\par}
+\vspace{0.3cm}\rule{\textwidth}{1pt}\par
+\vspace{1.6cm}
+{\normalsize Autor:\par}
+{\large\bfseries Josue Gabriel Sumare Uscca\par}
+\vspace{0.5cm}
+{\normalsize Asesor:\par}
+{\large\bfseries Mg. Rolando Cárdenas Talavera\par}
+\vspace{1.4cm}
+{\normalsize Tesis presentada a la\par
+Escuela Profesional de Ciencia de la Computación\par
+UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA\par
+como requisito\par
+para obtener el título profesional de\par
+Licenciado en Ciencia de la Computación\par}
+\vfill
+{\normalsize Arequipa, Perú\par 2026\par}
+\end{titlepage}}

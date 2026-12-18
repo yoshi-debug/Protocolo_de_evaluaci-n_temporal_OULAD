@@ -1,0 +1,77 @@
+\begin{table}[H]
+\centering
+\caption{Validación cronológica: ROC-AUC y Brier por periodo de prueba (media $\pm$ d.e. entre 5 semillas). Columnas: prueba / entrenamiento. Las dos últimas usan las mismas predicciones del protocolo principal (entrenamiento con 2013B, 2013J y 2014B); 2014J$^{*}$ excluye el módulo CCC.}
+\label{tab:crono}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Modelo & Sem. & 2014B / 2013B & 2014J$^{*}$ / 2013B+J & 2014J$^{*}$ / +2014B & 2014J / principal \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{ROC-AUC}} \\
+\midrule
+CMH-Transformer & 4 & 0.763 $\pm$ 0.002 & 0.744 $\pm$ 0.001 & 0.744 $\pm$ 0.002 & 0.746 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.826 $\pm$ 0.002 & 0.776 $\pm$ 0.005 & 0.774 $\pm$ 0.003 & 0.783 $\pm$ 0.004 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.861 $\pm$ 0.002 & 0.801 $\pm$ 0.004 & 0.805 $\pm$ 0.004 & 0.812 $\pm$ 0.005 \\
+\midrule
+LSTM & 4 & 0.755 $\pm$ 0.002 & 0.745 $\pm$ 0.002 & 0.745 $\pm$ 0.001 & 0.744 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.809 $\pm$ 0.003 & 0.783 $\pm$ 0.004 & 0.779 $\pm$ 0.004 & 0.786 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.850 $\pm$ 0.003 & 0.803 $\pm$ 0.004 & 0.803 $\pm$ 0.004 & 0.807 $\pm$ 0.004 \\
+\midrule
+GRU & 4 & 0.764 $\pm$ 0.002 & 0.745 $\pm$ 0.003 & 0.744 $\pm$ 0.001 & 0.744 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.822 $\pm$ 0.001 & 0.770 $\pm$ 0.006 & 0.770 $\pm$ 0.004 & 0.778 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.861 $\pm$ 0.002 & 0.796 $\pm$ 0.003 & 0.800 $\pm$ 0.004 & 0.804 $\pm$ 0.004 \\
+\midrule
+Regresión logística & 4 & 0.763 $\pm$ 0.002 & 0.730 $\pm$ 0.002 & 0.739 $\pm$ 0.001 & 0.742 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.823 $\pm$ 0.002 & 0.765 $\pm$ 0.001 & 0.765 $\pm$ 0.002 & 0.775 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.864 $\pm$ 0.001 & 0.805 $\pm$ 0.001 & 0.807 $\pm$ 0.002 & 0.813 $\pm$ 0.001 \\
+\midrule
+\textit{Gradient boosting} & 4 & 0.746 $\pm$ 0.005 & 0.739 $\pm$ 0.003 & 0.744 $\pm$ 0.002 & 0.747 $\pm$ 0.002 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.802 $\pm$ 0.004 & 0.780 $\pm$ 0.004 & 0.780 $\pm$ 0.005 & 0.789 $\pm$ 0.004 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.851 $\pm$ 0.005 & 0.801 $\pm$ 0.004 & 0.803 $\pm$ 0.002 & 0.812 $\pm$ 0.002 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Brier}} \\
+\midrule
+CMH-Transformer & 4 & 0.199 $\pm$ 0.003 & 0.198 $\pm$ 0.003 & 0.198 $\pm$ 0.004 & 0.203 $\pm$ 0.004 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.170 $\pm$ 0.003 & 0.187 $\pm$ 0.004 & 0.191 $\pm$ 0.007 & 0.188 $\pm$ 0.006 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.150 $\pm$ 0.001 & 0.176 $\pm$ 0.002 & 0.177 $\pm$ 0.010 & 0.173 $\pm$ 0.008 \\
+\midrule
+LSTM & 4 & 0.202 $\pm$ 0.001 & 0.201 $\pm$ 0.002 & 0.198 $\pm$ 0.002 & 0.203 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.177 $\pm$ 0.001 & 0.178 $\pm$ 0.003 & 0.179 $\pm$ 0.003 & 0.180 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.155 $\pm$ 0.001 & 0.177 $\pm$ 0.003 & 0.176 $\pm$ 0.003 & 0.173 $\pm$ 0.002 \\
+\midrule
+GRU & 4 & 0.198 $\pm$ 0.001 & 0.198 $\pm$ 0.001 & 0.197 $\pm$ 0.003 & 0.202 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.171 $\pm$ 0.001 & 0.191 $\pm$ 0.005 & 0.190 $\pm$ 0.005 & 0.188 $\pm$ 0.004 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.149 $\pm$ 0.001 & 0.187 $\pm$ 0.003 & 0.184 $\pm$ 0.005 & 0.179 $\pm$ 0.004 \\
+\midrule
+Regresión logística & 4 & 0.205 $\pm$ 0.001 & 0.209 $\pm$ 0.001 & 0.204 $\pm$ 0.001 & 0.209 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.170 $\pm$ 0.001 & 0.199 $\pm$ 0.001 & 0.201 $\pm$ 0.001 & 0.195 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.154 $\pm$ 0.001 & 0.185 $\pm$ 0.001 & 0.185 $\pm$ 0.001 & 0.179 $\pm$ 0.001 \\
+\midrule
+\textit{Gradient boosting} & 4 & 0.207 $\pm$ 0.003 & 0.198 $\pm$ 0.001 & 0.198 $\pm$ 0.001 & 0.203 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.182 $\pm$ 0.003 & 0.187 $\pm$ 0.004 & 0.191 $\pm$ 0.004 & 0.188 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.159 $\pm$ 0.003 & 0.188 $\pm$ 0.004 & 0.190 $\pm$ 0.003 & 0.182 $\pm$ 0.002 \\
+\bottomrule
+\end{tabular}}
+\end{table}

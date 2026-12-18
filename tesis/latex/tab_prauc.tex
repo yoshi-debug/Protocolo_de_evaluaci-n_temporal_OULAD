@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\caption{PR-AUC en la partición temporal con la máscara corregida (media $\pm$ d.e., 10 semillas). En negrita, el mejor valor de cada semana.}
+\label{tab:prauc}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Modelo & Semana 4 & Semana 8 & Semana 12 \\
+\midrule
+CMH-Transformer & 0.688 $\pm$ 0.003 & 0.723 $\pm$ 0.008 & \textbf{0.749 $\pm$ 0.006} \\
+\midrule
+LSTM & 0.686 $\pm$ 0.002 & 0.730 $\pm$ 0.005 & 0.742 $\pm$ 0.006 \\
+\midrule
+GRU & 0.687 $\pm$ 0.001 & 0.716 $\pm$ 0.005 & 0.736 $\pm$ 0.005 \\
+\midrule
+Regresión logística & 0.675 $\pm$ 0.003 & 0.699 $\pm$ 0.003 & 0.737 $\pm$ 0.003 \\
+\midrule
+\textit{Gradient boosting} & \textbf{0.693 $\pm$ 0.002} & \textbf{0.732 $\pm$ 0.005} & 0.743 $\pm$ 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}

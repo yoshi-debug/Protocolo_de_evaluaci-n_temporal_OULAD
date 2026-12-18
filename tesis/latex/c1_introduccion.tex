@@ -1,0 +1,111 @@
+% ============================================================================
+\chapter{Introducción}
+% ============================================================================
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+\section{Contexto y motivación}
+En la educación a distancia, una parte considerable de los estudiantes reprueba o se retira de los cursos. En el \textit{Open University Learning Analytics Dataset} (OULAD), el conjunto público de referencia del área, más de la mitad de las 32\,593 matrículas terminan en retiro o reprobación \parencite{Kuzilek2017}. Los entornos virtuales de aprendizaje (EVA) registran cada clic, entrega y calificación, y esa huella permite estimar semana a semana qué estudiantes están en riesgo \parencite{Venugopal2026,WuJiaPham2026}. La aplicación prevista de estas estimaciones es la alerta temprana: avisar a un tutor mientras todavía hay margen para intervenir \parencite{Saqr2026}.
+
+Para esta tarea se han propuesto desde redes recurrentes y Transformers \parencite{Kusumawardani2023,Sartana2026} hasta modelos tabulares entrenados en cada semana de corte \parencite{Le2026,WuJiaPham2026}. Las cifras publicadas, sin embargo, son difíciles de comparar. Para el mismo día 28 del curso se reportan valores de ROC-AUC que van de 0.66 a 0.81 \parencite{Sartana2026,Lim2026,Le2026}, y la literatura reciente ha mostrado que esas cifras dependen de cómo se evaluó el modelo, aunque cada decisión actúa de forma distinta. El uso de información posterior al corte puede inflar el desempeño temprano \parencite{Le2026}. La mezcla de estudiantes del mismo semestre en entrenamiento y prueba puede producir estimaciones optimistas para un semestre nuevo \parencite{Lim2026}. Incluir matrículas cuyo retiro ya ocurrió cambia la población evaluada y puede modificar tanto la métrica como el orden de los modelos \parencite{WuJiaPham2026}.
+
+% ----------------------------------------------------------------------------
+\section{Planteamiento del problema}
+% ----------------------------------------------------------------------------
+\subsection{Definición del problema}
+Esta tesis distingue dos problemas. El \emph{problema de aplicación} es predecir, en cada semana del curso, si una matrícula terminará en riesgo. El \emph{problema computacional} que aborda la tesis es otro: \textbf{cómo estimar de forma válida el rendimiento de un modelo de predicción temprana y comparar modelos entre sí}. Es un problema de metodología experimental en aprendizaje automático: un protocolo de evaluación define qué datos ve el modelo, sobre qué casos se mide y contra qué distribución se prueba, y cada una de esas decisiones puede sesgar la estimación del error de generalización \parencite{Kaufman2011,Kapoor2023}.
+
+En predicción temprana, el protocolo debe fijar tres decisiones:
+\begin{enumerate}
+  \item \textbf{Disponibilidad temporal}: qué información se considera disponible en cada corte semanal, incluida la fecha en que se conoce una nota.
+  \item \textbf{Cohorte evaluada}: a qué matrículas se evalúa en cada corte, y en particular si se incluye a las que ya se retiraron.
+  \item \textbf{Partición}: cómo se separan estudiantes y periodos entre entrenamiento y prueba.
+\end{enumerate}
+Las dos primeras determinan si hay \emph{fuga de información}; la tercera determina si se mide la \emph{generalización temporal}, es decir, el rendimiento en un semestre que el modelo no vio. En la implementación, estas tres dimensiones se concretan en cuatro decisiones operativas, que el resto del documento identifica como D1 a D4: la disponibilidad temporal corresponde a D1 (variables disponibles al corte), la cohorte evaluada a D2 (cohorte activa), y la partición se divide en D3 (prueba en un semestre posterior) y D4 (separación por estudiante). La Tabla~\ref{tab:decisiones} del Capítulo~\ref{cap:metodo} detalla cada una. Los trabajos sobre OULAD toman estas decisiones de formas distintas y muchas veces no las documentan \parencite{Le2026,Lim2026}.
+
+El problema que aborda esta tesis es \textbf{determinar cómo cambian el rendimiento observado y la comparación entre modelos de predicción temprana del riesgo académico en OULAD según las decisiones del protocolo de evaluación, cuando se respeta la disponibilidad semanal de la información, se excluyen de la evaluación las semanas posteriores al retiro y se prueba en un semestre posterior}.
+
+% ----------------------------------------------------------------------------
+\subsection{Brecha de conocimiento}
+La revisión del Capítulo~\ref{cap:trabajos} muestra dos grupos de trabajos:
+\begin{itemize}
+  \item Los que comparan modelos secuenciales con atención sin documentar controles de fuga ni evaluar en un semestre posterior \parencite{Kusumawardani2023,Sartana2026,ShalaRiza2025}; en algunos casos la información publicada no permite verificar qué controles se aplicaron.
+  \item Los que controlan la fuga, pero solo con modelos tabulares, uno por semana de corte, y cada uno con un subconjunto distinto de controles \parencite{Le2026,Lim2026,WuJiaPham2026}.
+\end{itemize}
+El antecedente más cercano, LEAP \parencite{Le2026}, formaliza la disponibilidad de la información al corte y muestra con una ablación que la fuga infla las cifras tempranas. Su evaluación, sin embargo, usa una partición aleatoria dentro de los mismos semestres, evalúa también a las matrículas ya retiradas y solo incluye modelos tabulares. No se encontró un trabajo que, bajo un mismo protocolo con prueba en un semestre posterior y cohorte activa, mida para modelos secuenciales y tabulares: (a)~cuánto cambian la discriminación y la calidad de las probabilidades según la fuente de la fuga y según cada decisión de evaluación, (b)~si esas decisiones cambian qué modelo se elegiría, y (c)~si las conclusiones se mantienen en otros periodos de prueba.
+
+% ----------------------------------------------------------------------------
+\subsection{Justificación}
+\paragraph{Científica.} Si el orden entre modelos depende del protocolo, las conclusiones sobre arquitecturas publicadas en OULAD deben leerse con cautela. Medir ese efecto aporta un criterio para interpretar la literatura y diseñar evaluaciones válidas \parencite{Kapoor2023}.
+
+\paragraph{Metodológica.} Un protocolo reproducible, con pruebas automáticas que verifican la causalidad de las variables y de los modelos, permite que otros trabajos sobre OULAD sean comparables.
+
+\paragraph{Práctica.} Una institución que quiera usar un modelo de predicción temprana necesita saber qué rendimiento esperar en el semestre siguiente y elegir entre modelos con costos muy distintos.
+
+\paragraph{Social.} Estimar bien el riesgo en las primeras semanas es una condición necesaria para que una alerta temprana pueda ayudar a los estudiantes \parencite{Saqr2026}.
+
+% ----------------------------------------------------------------------------
+\subsection{Alcance del estudio}
+\textbf{Incluye:}
+\begin{itemize}
+  \item OULAD completo: 7 módulos, semestres 2013B a 2014J.
+  \item Predicción semanal del desenlace final durante 32 semanas. Los modelos secuenciales producen una predicción en cada una de las 32 semanas; los cinco modelos se comparan en 11 cortes comunes (semanas 2, 4, 6, 8, 10, 12, 16, 20, 24, 28 y 32), y las pruebas estadísticas se centran en las semanas 4, 8 y 12.
+  \item Prueba principal en el semestre 2014J.
+  \item Validación cronológica adicional con prueba en 2014B y en 2014J entrenando solo con presentaciones terminadas.
+  \item 10 semillas por modelo en la comparación principal; 5 en el experimento de fuga, la cohorte evaluada y la validación cronológica; y 3 a 4 en los análisis más costosos (disponibilidad de las notas, mezcla de periodos, familias de variables y búsqueda de hiperparámetros), en los que se interpretan el tamaño y la dirección de los efectos y no su significancia.
+\end{itemize}
+
+\textbf{No incluye:}
+\begin{itemize}
+  \item Otras instituciones.
+  \item Medición de la anticipación de la primera alerta.
+  \item Carga de trabajo de los tutores.
+  \item Efecto de una intervención.
+\end{itemize}
+Las restricciones que se derivan de este alcance, como que la alerta temprana es la aplicación prevista y no se evalúa directamente, o que la fecha de publicación de las notas se aproxima con un supuesto, se discuten como limitaciones en la Sección~\ref{sec:limitaciones}.
+
+% ----------------------------------------------------------------------------
+\section{Objetivos}
+\subsection{Objetivo general}
+Diseñar, implementar y evaluar un protocolo de evaluación temporal para la predicción temprana del riesgo académico en OULAD, que controle la disponibilidad temporal de la información, la cohorte evaluada y la generalización a un semestre posterior, y cuantificar cómo cada una de esas decisiones cambia el rendimiento observado y la comparación entre modelos.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}[label=OE\arabic*.]
+  \item Implementar y verificar el protocolo: construir las variables de cada corte semanal solo con la información disponible hasta ese momento, excluir de la evaluación las semanas posteriores al retiro de cada matrícula y generar particiones disjuntas por estudiante con prueba en un semestre posterior, verificando estas propiedades con pruebas automáticas y con una auditoría del procesamiento completo, desde los datos crudos hasta las entradas de los modelos.
+  \item Comparar bajo condiciones comunes cinco modelos (CMH-Transformer, LSTM, GRU, regresión logística y \textit{gradient boosting}) mediante métricas de discriminación (ROC-AUC, PR-AUC), de calidad de las probabilidades (Brier, ECE) y de costo computacional.
+  \item Cuantificar el efecto de modificar las decisiones del protocolo sobre las métricas y sobre el orden de los modelos: las fuentes de fuga (actividad, evaluaciones y ambas), la disponibilidad de las notas, la cohorte evaluada y la mezcla de periodos.
+  \item Evaluar la robustez de las conclusiones del protocolo frente a distintos periodos de prueba y a decisiones de entrenamiento y de representación de los datos.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Preguntas de investigación e hipótesis}\label{sec:preguntas}
+La Tabla~\ref{tab:preguntas} relaciona cada objetivo con sus preguntas. El OE1 no tiene hipótesis: se verifica con pruebas automáticas y con la auditoría (Sección~\ref{sec:verificacion}). Las hipótesis H1 a H4 se fijaron antes de los experimentos. H1 se refiere al CMH-Transformer porque la tesis necesita contrastar si la ventaja que la literatura atribuye a los modelos con atención en OULAD \parencite{Kusumawardani2023,Sartana2026} se mantiene cuando todos los modelos se evalúan bajo el mismo protocolo temporal; sin un modelo con atención entre los cinco, esa pregunta no podría responderse. Las preguntas marcadas como \emph{extensión posterior} se añadieron después de conocer los primeros resultados, a partir de la revisión del asesor; por eso no tienen una hipótesis previa y sus resultados se presentan como análisis descriptivos de robustez, no como confirmación de una hipótesis.
+
+\begin{table}[H]
+\centering\small
+\caption{Objetivos, preguntas de investigación e hipótesis.}
+\label{tab:preguntas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Pregunta & Enunciado & Hipótesis \\
+\midrule
+PI1 Comparación (OE2) & Bajo el protocolo, ¿cómo se comparan los cinco modelos en ROC-AUC, PR-AUC, Brier, ECE y costo en las semanas 4, 8 y 12? & H1: el CMH-Transformer supera a las líneas base. \\
+\midrule
+PI2 Decisiones (OE3) & ¿Cómo cambian las métricas y el orden de los modelos al modificar la disponibilidad de las notas, la cohorte evaluada o la partición? & H2: relajar estas decisiones da cifras más altas que el protocolo y altera el orden de los modelos. \\
+\midrule
+PI3 Fuentes de fuga (OE3) & ¿Cuánto cambian las métricas y el orden de los modelos cuando las variables de actividad, de evaluaciones o ambas incorporan información posterior al corte? & Extensión posterior (sin hipótesis previa). \\
+\midrule
+PI4 Orden (OE3) & ¿Cambia la elección del modelo al modificar el protocolo, y son distinguibles esos cambios de la incertidumbre? & Extensión posterior (sin hipótesis previa). \\
+\midrule
+PI5 Periodos (OE4) & ¿Se mantienen las conclusiones con otros periodos de prueba y con entrenamiento solo en presentaciones ya terminadas? & Extensión posterior (sin hipótesis previa). \\
+\midrule
+PI6 Entrenamiento (OE4) & ¿Supervisar todas las semanas activas mejora la predicción temprana de los modelos secuenciales frente a supervisar solo la última? & H3: la supervisión en todas las semanas mejora el AUC y la calibración en las semanas tempranas en los tres modelos secuenciales. \\
+\midrule
+PI7 Representación (OE4) & ¿Qué aportan las familias de variables (actividad, entregas, notas y estáticas) a cada modelo? & H4: las variables estáticas y de evaluaciones aportan sobre los clics. La extensión de este análisis a los cinco modelos es posterior. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Organización de la tesis}
+El Capítulo~\ref{cap:trabajos} analiza los trabajos relacionados, organizados por líneas, los compara y sustenta la necesidad de la propuesta. El Capítulo~\ref{cap:marco} presenta los fundamentos computacionales que utiliza el estudio: la predicción por semana de corte, la fuga de información, el entrenamiento y los modelos, las métricas y las pruebas estadísticas. El Capítulo~\ref{cap:metodo} describe la propuesta, el protocolo de evaluación: su pipeline, sus etapas, sus algoritmos y su auditoría, y los modelos con que se evalúa. El Capítulo~\ref{cap:resultados} presenta el diseño experimental, la verificación y la auditoría del protocolo, la comparación de modelos, el efecto de cada decisión del protocolo, los cambios en el orden de los modelos, la robustez en otros periodos, la comparación con los métodos de los trabajos relacionados y la discusión, incluidas las limitaciones. El Capítulo~\ref{cap:conclusiones} presenta las conclusiones por objetivo, las contribuciones y los trabajos futuros. El Anexo~\ref{anx:desarrollo} documenta el origen del control D1 en el prototipo inicial y la ablación de la posición del Transformer, y el Anexo~\ref{anx:reproducibilidad} reúne la información necesaria para reproducir los experimentos.

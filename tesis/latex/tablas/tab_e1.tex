@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption{E1. ROC-AUC sin las variables derivadas de notas frente al protocolo (media $\pm$ d.e.; mismas semillas en ambas versiones). $\Delta$ = sin notas $-$ con notas; * = significativo por Wilcoxon pareado con corrección de Holm.}
+\label{tab:e1}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c ccc ccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{ROC-AUC sin notas} & \multicolumn{3}{c}{$\Delta$ frente a con notas} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Modelo & Semillas & Sem.~4 & Sem.~8 & Sem.~12 & Sem.~4 & Sem.~8 & Sem.~12 \\
+\midrule
+CMH-Transformer & 5 & 0.748 $\pm$ 0.002 & 0.790 $\pm$ 0.001 & 0.803 $\pm$ 0.001 & +0.002 & +0.007 & $-$0.009 \\
+\midrule
+LSTM & 10 & 0.740 $\pm$ 0.002 & 0.782 $\pm$ 0.001 & 0.795 $\pm$ 0.002 & $-$0.004* & $-$0.003* & $-$0.011* \\
+\midrule
+Regresión logística & 10 & 0.751 $\pm$ 0.001 & 0.788 $\pm$ 0.001 & 0.800 $\pm$ 0.001 & +0.009* & +0.012* & $-$0.014* \\
+\midrule
+\textit{Gradient boosting} & 10 & 0.747 $\pm$ 0.001 & 0.784 $\pm$ 0.002 & 0.800 $\pm$ 0.001 & 0.000 & $-$0.006* & $-$0.012* \\
+\bottomrule
+\end{tabular}}
+\end{table}

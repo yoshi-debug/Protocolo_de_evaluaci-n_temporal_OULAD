@@ -1,0 +1,639 @@
+% Compilar dos veces con pdfLaTeX. Documento autónomo.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor,booktabs,fancyhdr}
+\usepackage[margin=20mm,top=22mm,bottom=21mm,headheight=15pt]{geometry}
+\definecolor{azul}{HTML}{122D46}
+\definecolor{verde}{HTML}{006E69}
+\definecolor{vino}{HTML}{962642}
+\usepackage[unicode,colorlinks=true,linkcolor=verde,urlcolor=verde]{hyperref}
+\hypersetup{pdftitle={Defensa de tesis en OULAD. 250 preguntas y respuestas},pdfauthor={Simulación para Josue Gabriel Sumare Uscca}}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\arraystretch}{1.4}
+\linespread{1.09}\pagestyle{fancy}\fancyhf{}
+\newcommand{\docente}{Simulación de jurado}
+\fancyhead[L]{\small\color{azul}Defensa de tesis en OULAD}
+\fancyhead[R]{\small\color{azul}\docente}
+\fancyfoot[L]{\small\hyperlink{inicio}{Volver al índice}}
+\fancyfoot[R]{\small Josue Gabriel Sumare Uscca\quad\textbf{\thepage}}
+\setlength\parindent{0pt}\setlength\parskip{4pt}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\color{verde}#1\par}}
+\newcommand{\preg}[3]{\par\bigskip{\large\bfseries\color{verde}\textcolor{vino}{#1.}\enspace #2\par}\nopagebreak #3\par}
+\begin{document}\raggedright\color{azul}
+\hypertarget{inicio}{}\pdfbookmark[0]{Índice de simulaciones}{ind}
+{\Huge\bfseries 250 preguntas para defender tu tesis\par}
+\medskip
+{\large Predicción temprana del riesgo académico en OULAD\par}
+\sub{Cinco simulaciones de 50 preguntas}
+Elige un nombre para abrir su estrategia. Cada sección comienza con tres preguntas prioritarias, los pasajes de la guía que conviene ampliar y una respuesta de apertura. Cada página temática contiene cinco preguntas. Los marcadores del PDF permiten saltar entre temas.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{6.8cm}r@{}}\toprule
+Docente & Enfoque de ensayo & Página\\\midrule
+\hyperlink{d0}{Ana María Cuadros Valdivia} & Ciencia de datos y visualización & 2\\
+\hyperlink{d1}{Edward Hinojosa Cárdenas} & Inteligencia computacional y selección de modelos & 13\\
+\hyperlink{d2}{Carlos Eduardo Atencio Torres} & IA, ciencia de datos y aprendizaje en línea & 24\\
+\hyperlink{d3}{Yessenia Deysi Yari Ramos} & Visión computacional y robustez de representaciones & 35\\
+\hyperlink{d4}{Juan Carlos Gutiérrez Cáceres} & Redes neuronales y reconocimiento de patrones & 46\\
+\bottomrule\end{tabular*}\end{center}
+\sub{Ensayo de cinco minutos}
+Elige tres docentes y sortea una pregunta prioritaria por persona. Practica primero la respuesta en 25 a 30 segundos. Deja que quien haga de jurado te interrumpa con una segunda pregunta del mismo bloque. Si solicitan evidencia, identifica el corte, la población y la tabla. Reserva los últimos segundos para explicar el límite del resultado.
+\sub{Cómo usar las referencias}
+Las páginas de tesis corresponden a la numeración impresa. Suma 17 para localizarlas en el visor del PDF de 148 páginas. Las páginas de guía remiten al documento de 22 páginas. Los enlaces de CONCYTEC sustentan la selección temática. Las preguntas son simulaciones elaboradas con esas líneas de trabajo y los cursos que recuerdas. No son declaraciones de los docentes.
+\sub{Dos resultados que conviene distinguir}
+La comparación principal usa diez semillas y la máscara corregida. Los controles de fuga y cohorte usan cinco semillas y la versión anterior. En semana 8, agregar evaluaciones futuras llevó a la logística de quinta a segunda. En semana 12, incluir retirados la llevó de primera a quinta con las mismas predicciones. Las tablas 5.19, 5.23 y 5.26 documentan los contrastes.
+
+\clearpage\renewcommand{\docente}{Ana María Cuadros Valdivia}
+\hypertarget{d0}{}\pdfbookmark[0]{Ana María Cuadros Valdivia}{doc0}
+{\LARGE\bfseries Ana María Cuadros Valdivia\par}
+{\large\color{vino}Ciencia de datos y visualización\par}
+\smallskip
+Visualización de información, minería visual y exploración de datos multidimensionales. El curso de Ciencia de Datos que mencionaste orienta el ensayo hacia decisiones de preparación y lectura de evidencia. \href{https://dina.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=14818}{Perfil en CONCYTEC.}
+\sub{Tres preguntas para empezar}
+\hyperlink{p0x11}{\textbf{11.} ¿En qué se diferencia la fuga de una mala limpieza?}\par
+\hyperlink{p0x22}{\textbf{22.} ¿Son independientes esos diecisiete millones de observaciones?}\par
+\hyperlink{p0x44}{\textbf{44.} ¿Puede explicar por qué la regresión logística perdió cuatro posiciones?}\par
+\sub{Qué ampliar en la sustentación}
+Sustituye una frase del guion por la explicación que mejor responda al jurado. Conserva los diez minutos de exposición.
+\par\smallskip\textbf{\color{vino}Diapositivas 2 y 5. Del dato al corte}\par Guía pp. 3 y 6. Señala el día 14. El dato de la entrega ya existía y la nota se supone visible el día 20. Explica que una fecha correcta puede usarse en el momento equivocado. Sustituye la enumeración de columnas por este ejemplo.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 6 y 7. Denominador y auditoría}\par Guía pp. 7–8. Explica por qué cambian las matrículas activas. Dibuja la clave estudiante, módulo y periodo si pregunta por duplicados. Lleva la cuenta de las 1 536 matrículas históricas excluidas y distingue celdas de personas.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 9 a 11. Lectura de resultados}\par Guía pp. 10–12 y 16–17. Primero señala la escala de la figura de fuga. Luego muestra qué cambió cuando reutilizaste predicciones. Ten preparada la diferencia entre prevalencia, amplitud del rango e intervalo de confianza.\par
+\sub{Respuesta de apertura para ensayar}
+Conservé las predicciones y cambié el grupo evaluado. En semana doce, la regresión logística pasó del primer al quinto puesto. Por eso, antes de comparar modelos, hay que definir quién todavía podía recibir la alerta.
+\sub{Acceso directo por número}
+\hyperlink{p0x1}{1--5}\enspace \hyperlink{p0x6}{6--10}\enspace \hyperlink{p0x11}{11--15}\enspace \hyperlink{p0x16}{16--20}\enspace \hyperlink{p0x21}{21--25}\enspace \hyperlink{p0x26}{26--30}\enspace \hyperlink{p0x31}{31--35}\enspace \hyperlink{p0x36}{36--40}\enspace \hyperlink{p0x41}{41--45}\enspace \hyperlink{p0x46}{46--50}\enspace 
+\clearpage\pdfbookmark[1]{1 a 5. Unidad de análisis y población}{b0x0}
+{\LARGE\bfseries Unidad de análisis y población\par}
+{\small\color{vino}Tablas 4.4 y 5.1, pp. 40 y 59\par}
+\hypertarget{p0x1}{}\preg{1}{¿Qué representa una fila de su análisis?}{Una matrícula identifica a una persona en un módulo y una presentación. Para predecir añado el corte semanal. Esa distinción explica por qué 10 203 matrículas de prueba no equivalen necesariamente a 10 203 personas distintas.}
+\hypertarget{p0x2}{}\preg{2}{¿Por qué no consolidó todos los cursos del estudiante?}{El desenlace pertenece al curso. Alguien puede aprobar un módulo y retirarse de otro. Consolidarlos borraría esa diferencia. Mantengo la matrícula para predecir y agrupo por persona al separar particiones.}
+\hypertarget{p0x3}{}\preg{3}{¿De dónde salen las 29 195 matrículas elegibles?}{De 32 593 excluí 3 397 bajas anteriores al día 7 y un caso que se matriculó y retiró dentro de la misma semana. Ninguno llegó activo a un cierre semanal.}
+\hypertarget{p0x4}{}\preg{4}{¿No está eliminando justamente los casos más graves?}{Sí, las bajas anteriores al primer cierre quedan fuera del alcance. Un sistema de alerta al matricularse tendría que incluirlas y usar solo información inicial. Mi estimación responde a la población aún atendible al corte.}
+\hypertarget{p0x5}{}\preg{5}{¿Por qué sus tres particiones no suman 29 195?}{Con la semilla cero suman 27 659. Retiré del histórico 1 536 matrículas de personas que reaparecen en 2014J. Dejar esas filas habría permitido conocer al mismo estudiante durante el entrenamiento.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 1 a 5 de 50
+
+\clearpage\pdfbookmark[1]{6 a 10. Integración de los siete archivos}{b0x1}
+{\LARGE\bfseries Integración de los siete archivos\par}
+{\small\color{vino}Figura 4.1 y tablas 4.4 a 4.7, pp. 35 y 40–42\par}
+\hypertarget{p0x6}{}\preg{6}{¿Cómo evitaría multiplicar los clics al unirlos con tareas?}{Agregaría cada familia a su granularidad antes de combinarla por matrícula y semana. Dos tareas y tres registros de actividad podrían generar seis filas en una unión directa. Contrastaría los totales con las fuentes originales.}
+\hypertarget{p0x7}{}\preg{7}{¿Dos visitas al mismo recurso el mismo día son duplicados?}{La tabla 4.5 muestra varias entradas para un recurso y día. Coincidir en esas columnas no demuestra duplicación. Sumaría los conteos válidos y comprobaría su total antes de eliminar filas.}
+\hypertarget{p0x8}{}\preg{8}{¿Cómo sabe qué actividad representa cada clic?}{Relaciono el identificador del recurso de studentVle con la descripción de vle y con su módulo y presentación. Así separo tipos de actividad sin atribuir automáticamente aprendizaje a cada visita.}
+\hypertarget{p0x9}{}\preg{9}{¿Qué fecha elige para una tarea, su límite o su entrega?}{La entrega determina cuándo conozco la acción del estudiante. El límite determina si llegó tarde y si el plazo venció. La disponibilidad de la calificación exige una tercera regla. Intercambiar fechas altera las variables.}
+\hypertarget{p0x10}{}\preg{10}{¿Qué haría si una unión dejara evaluaciones sin correspondencia?}{Contaría las claves sin pareja por periodo y módulo, revisaría la integridad de los identificadores y cuantificaría las exclusiones. Una fila sin vínculo no demuestra que el alumno omitió la tarea. Es una comprobación que exigiría al migrar.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 6 a 10 de 50
+
+\clearpage\pdfbookmark[1]{11 a 15. Disponibilidad temporal}{b0x2}
+{\LARGE\bfseries Disponibilidad temporal\par}
+{\small\color{vino}Tablas 4.6 a 4.10, pp. 41–44. Tabla 5.22, p. 90\par}
+\hypertarget{p0x11}{}\preg{11}{¿En qué se diferencia la fuga de una mala limpieza?}{Una nota puede ser exacta y estar bien codificada, pero llegar después de la alerta. La limpieza comprueba el valor. Mi protocolo añade cuándo podía conocerse y mide cuánto cambia la comparación al adelantar información.}
+\hypertarget{p0x12}{}\preg{12}{¿Usaría la nota de la estudiante A el día 14?}{La tarea se entregó el día 6. Con la espera supuesta, la nota entra el día 20. En el corte del día 14 sí cuento la entrega. Usar el 100 anticiparía información bajo esa regla.}
+\hypertarget{p0x13}{}\preg{13}{¿La universidad publica las notas exactamente catorce días después de la entrega?}{El manual citado habla de diez días hábiles desde el límite para tareas corregidas por tutores. Uso catorce días naturales desde la entrega como aproximación. La mediana de entrega fue un día antes del vencimiento.}
+\hypertarget{p0x14}{}\preg{14}{¿Dónde falla más esa aproximación?}{En entregas muy anticipadas. Para la estudiante A, el día 6 más 14 da 20. Con límite el día 19, la variante que toma el máximo entre entrega y límite da 33. Por eso examiné ambos criterios.}
+\hypertarget{p0x15}{}\preg{15}{¿Entonces podría ignorar las fechas de las notas?}{El cambio de AUC en semana 12 fue como máximo 0.009 al variar el retraso de cero a 21 días. Eso acota la sensibilidad en este conjunto. Incluir evaluaciones aún no realizadas altera información adicional y tuvo efectos mucho mayores.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 11 a 15 de 50
+
+\clearpage\pdfbookmark[1]{16 a 20. Variables y escalas}{b0x3}
+{\LARGE\bfseries Variables y escalas\par}
+{\small\color{vino}Tabla 4.10 y sección 4.4, pp. 43–45. Figura 4.3, p. 51\par}
+\hypertarget{p0x16}{}\preg{16}{¿Por qué transformar los clics con logaritmo?}{Con logaritmo de uno más clics conservo el cero y comprimo conteos extremos. Pasar de cero a diez clics pesa más que sumar diez a mil. La transformación por sí sola no demuestra que el alumno aprendió.}
+\hypertarget{p0x17}{}\preg{17}{¿Qué gana al medir intensidad relativa?}{Permite distinguir entre actividad baja habitual y una caída respecto del historial propio. Para preservar el tiempo, la referencia usa semanas anteriores. Calcularla con la media final del curso es precisamente una de las fugas de P1.}
+\hypertarget{p0x18}{}\preg{18}{¿Cómo distingue una nota cero de una nota ausente?}{Conservo un indicador de disponibilidad junto con el valor de la nota. Un cero con indicador activo significa una nota observada. Sin ese indicador, imputar cero podría convertir falta de información en aparente fracaso.}
+\hypertarget{p0x19}{}\preg{19}{¿Las 48 columnas estáticas son 48 atributos independientes?}{Son dimensiones de la representación. Una categoría codificada en varias columnas genera dependencias. Para interpretar su aporte usaría grupos de variables originales y revisaría la ablación por familias, evitando atribuir efectos independientes a cada columna.}
+\hypertarget{p0x20}{}\preg{20}{¿Por qué usar media, máximo y valor actual?}{Resumen nivel habitual, pico y estado reciente. Dos historias distintas pueden compartir esos tres valores. Esa pérdida de orden es una razón concreta para comparar el vector de 93 entradas con las redes secuenciales.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 16 a 20 de 50
+
+\clearpage\pdfbookmark[1]{21 a 25. Auditoría de datos}{b0x4}
+{\LARGE\bfseries Auditoría de datos\par}
+{\small\color{vino}Tablas 5.9 a 5.11, pp. 72–77\par}
+\hypertarget{p0x21}{}\preg{21}{¿Cómo verifica que cortar después equivale a cortar antes?}{Reconstruí las variables desde archivos limitados al corte y las comparé con las mismas semanas del procesamiento completo. Coincidieron 17 087 250 valores en los cortes auditados. El alcance es el conjunto de variables y fechas comprobado.}
+\hypertarget{p0x22}{}\preg{22}{¿Son independientes esos diecisiete millones de observaciones?}{Son comparaciones de celdas, muchas de una misma matrícula. Sirven para verificar consistencia computacional. Para estudiar incertidumbre estadística uso remuestreo pareado y compruebo también la agrupación por estudiante.}
+\hypertarget{p0x23}{}\preg{23}{¿Podría su auditoría pasar aunque el código esté mal?}{Sí, si las dos rutas comparten un supuesto erróneo. Por eso combiné reconstrucción, alteración de eventos posteriores y violaciones deliberadas. Ninguna de esas pruebas puede recuperar fechas reales de publicación ausentes en OULAD.}
+\hypertarget{p0x24}{}\preg{24}{¿Qué ocurrió al insertar clics futuros?}{Añadir 3 000 clics posteriores al día 56 dejó intactas las variables verificadas hasta ese corte. Es una prueba de invariancia. La variante P1, que sí propaga información futura, produjo discrepancias detectables.}
+\hypertarget{p0x25}{}\preg{25}{¿Por qué importan 90 casos entre más de cien mil?}{Revelan que la regla admitía semanas anteriores al alta. Corregirla cambió el AUC hasta 0.0012, suficiente para invertir un primer lugar muy ajustado. El defecto lógico merece corrección aunque su efecto medio sea pequeño.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 21 a 25 de 50
+
+\clearpage\pdfbookmark[1]{26 a 30. Lectura de gráficos}{b0x5}
+{\LARGE\bfseries Lectura de gráficos\par}
+{\small\color{vino}Figuras 5.1 y 5.3, pp. 60 y 78. Tabla 5.23, p. 91\par}
+\hypertarget{p0x26}{}\preg{26}{¿La pendiente descendente de la lámina 6 mide deserción semanal?}{Cuenta matrículas activas al cierre. La diferencia entre dos puntos puede incorporar altas y bajas y los cortes no siempre son consecutivos. Para medir retiros semanales contaría los eventos y definiría la población expuesta.}
+\hypertarget{p0x27}{}\preg{27}{¿Por qué disminuye la prevalencia entre quienes siguen activos?}{Parte de los futuros casos positivos ya se retiró y sale del denominador. En el control de semana 12, la prevalencia es 36.3 \% entre activas y 46.5 \% entre todas. La selección modifica la composición.}
+\hypertarget{p0x28}{}\preg{28}{¿El ascenso de las curvas demuestra que esperar siempre conviene?}{Esperar aporta más historia y cambia quién sigue activo. Al mismo tiempo queda menos plazo para intervenir. Para decidir cuándo alertar mediría utilidad y anticipación, además del AUC observado.}
+\hypertarget{p0x29}{}\preg{29}{¿Por qué el eje del AUC empieza tan alto?}{La figura amplía el intervalo observado para distinguir trayectorias próximas. La tabla adjunta permite comprobar la magnitud. En la semana 4 la diferencia entre extremos es solo 0.005, incluso si el gráfico la hace visible.}
+\hypertarget{p0x30}{}\preg{30}{¿Cómo visualizaría mejor un empate técnico?}{Mostraría diferencias pareadas respecto de un referente, con intervalos y una línea en cero. Evitaría decidir por separación visual de curvas marginales. La tabla 5.13 ofrece los contrastes del CMH y la 5.26 compara líderes.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 26 a 30 de 50
+
+\clearpage\pdfbookmark[1]{31 a 35. Interpretación de incertidumbre}{b0x6}
+{\LARGE\bfseries Interpretación de incertidumbre\par}
+{\small\color{vino}Tablas 5.12 a 5.14 y 5.26, pp. 78–80 y 97\par}
+\hypertarget{p0x31}{}\preg{31}{¿De dónde sale el límite de 0.015?}{Es una descripción de los resultados. En semana 8 la diferencia entre medias sin redondear ronda 0.01453. Al redondear aparece 0.015. No fijé ese valor como margen formal de equivalencia.}
+\hypertarget{p0x32}{}\preg{32}{¿La desviación entre semillas es el intervalo del gráfico de fuga?}{Miden fuentes distintas. La desviación resume ejecuciones. Las barras de la figura 5.6 provienen de remuestrear matrículas emparejadas usando probabilidades promediadas. Identificar la unidad evita atribuirles variación del entrenamiento.}
+\hypertarget{p0x33}{}\preg{33}{¿Por qué remuestrear por alumno además de matrícula?}{Una persona puede aportar varios resultados correlacionados. Al extraer estudiantes con todas sus matrículas conservo esa dependencia. Comparé ambos intervalos en la tabla 5.14 para comprobar la sensibilidad de los contrastes del CMH.}
+\hypertarget{p0x34}{}\preg{34}{¿Cómo explica una diferencia positiva con un intervalo que incluye cero?}{La estimación puntual favorece a un modelo, pero el remuestreo admite una diferencia nula. En semana 4, CMH menos LSTM fue 0.001 con intervalo de $-$0.001 a 0.004. Esa evidencia no establece superioridad.}
+\hypertarget{p0x35}{}\preg{35}{¿Podría ocultarse variación por módulo detrás del promedio?}{Sí. Un AUC agrupado compara también casos de módulos distintos y da más presencia a grupos grandes. Como ampliación calcularía AUC por módulo, tamaños e intervalos y una media con igual peso por módulo.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 31 a 35 de 50
+
+\clearpage\pdfbookmark[1]{36 a 40. Métricas para decisiones}{b0x7}
+{\LARGE\bfseries Métricas para decisiones\par}
+{\small\color{vino}Sección 3.5, pp. 28–31. Tablas 5.12, 5.15 y 5.16, pp. 78–81\par}
+\hypertarget{p0x36}{}\preg{36}{¿Qué significa 0.790 en términos de estudiantes?}{En semana 8, al comparar un caso positivo y uno negativo al azar, el modelo asigna mayor riesgo al positivo aproximadamente el 79 \% de las veces, con medio crédito para empates. Una tasa de aciertos requeriría umbral.}
+\hypertarget{p0x37}{}\preg{37}{¿Por qué PR-AUC si ya tiene ROC-AUC?}{La precisión describe cuántas alertas corresponden a casos positivos y la exhaustividad cuántos positivos recupero. La tesis usa precisión promedio. Esa lectura complementa el ordenamiento y exige tener presente la prevalencia de cada corte.}
+\hypertarget{p0x38}{}\preg{38}{¿Puede comparar PR-AUC entre cohortes de distinta prevalencia?}{Puedo describirlas junto con sus prevalencias. Para atribuir diferencias al modelo prefiero la misma cohorte. En semana 12 incluso un orden aleatorio tendría distinta precisión esperada en activas y todas.}
+\hypertarget{p0x39}{}\preg{39}{¿Cómo mostraría la calibración a un tutor?}{Agruparía casos por probabilidad prevista y mostraría la frecuencia observada con el número de casos. Si un grupo recibe 70 \% y solo 50 \% termina en riesgo, el modelo sobreestima en veinte puntos en ese grupo.}
+\hypertarget{p0x40}{}\preg{40}{¿El Brier mide exclusivamente calibración?}{Promedia el error cuadrático de cada probabilidad y depende también de cuánto separa los casos. Lo leo junto con ECE y la curva de calibración. En semana 8 LSTM presenta Brier 0.180 y ECE 0.045.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 36 a 40 de 50
+
+\clearpage\pdfbookmark[1]{41 a 45. Visualización de la fuga}{b0x8}
+{\LARGE\bfseries Visualización de la fuga\par}
+{\small\color{vino}Figuras 5.6, 5.11 y 5.12, pp. 85 y 96–97\par}
+\hypertarget{p0x41}{}\preg{41}{¿Cómo leo un punto de la figura 5.6?}{Elijo una semana, un modelo y un color. La coordenada horizontal indica cuánto cambió el AUC frente a P0. El punto combinado de boosting en semana 4 marca +0.178 y las barras muestran incertidumbre por matrícula.}
+\hypertarget{p0x42}{}\preg{42}{¿Puedo comparar la longitud visual de los tres paneles?}{Revisaría primero las escalas. El panel de semana 12 tiene un límite diferente. Para comparar magnitudes usaría la tabla 5.20 o redibujaría los tres paneles con el mismo eje.}
+\hypertarget{p0x43}{}\preg{43}{¿Qué aporta un mapa de posiciones frente a la tabla de AUC?}{Permite detectar inversiones de orden rápidamente. Pierde la distancia entre modelos. Por eso acompaño el paso del primero al quinto con el cambio de rango de 0.008 a 0.042 y la incertidumbre inicial.}
+\hypertarget{p0x44}{}\preg{44}{¿Puede explicar por qué la regresión logística perdió cuatro posiciones?}{Al añadir retirados cambió la distribución de casos. Su AUC bajó 0.030 mientras el de boosting subió 0.013 en semana 12. Estas diferencias describen la inversión. Para identificar un mecanismo estudiaría los pares cuyo orden cambió.}
+\hypertarget{p0x45}{}\preg{45}{¿Hay un ejemplo de cambio de posición por variables futuras?}{En semana 8 la logística pasó de quinta con P0 a segunda con P2. Su AUC medio pasó de 0.775 a 0.914. Ese experimento cambia las entradas y reentrena. El de cohorte conserva las predicciones.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 41 a 45 de 50
+
+\clearpage\pdfbookmark[1]{46 a 50. Comunicación y transferencia}{b0x9}
+{\LARGE\bfseries Comunicación y transferencia\par}
+{\small\color{vino}Tabla 5.27, p. 100. Discusión y alcance, pp. 108–118\par}
+\hypertarget{p0x46}{}\preg{46}{¿Qué pondría en un tablero para tutores?}{Mostraría fecha del corte, población elegible, riesgo, datos faltantes y capacidad de atención. Separaría el desempeño histórico validado de la probabilidad individual. El tablero sería una aplicación futura del protocolo.}
+\hypertarget{p0x47}{}\preg{47}{¿Cómo evitaría sugerir una causa con una visualización?}{Usaría términos de asociación y mostraría el periodo observado. Una caída de clics puede reflejar estudio fuera de plataforma. Para evaluar si aumentar actividad mejora el resultado haría falta una pregunta causal adicional.}
+\hypertarget{p0x48}{}\preg{48}{¿Qué comprobaría antes de usar variables demográficas?}{Compararía el modelo con y sin esos atributos, revisaría desempeño y calibración por grupo y justificaría su uso. La ablación estática mezcla familias de contexto. Su mejora global no acredita equidad.}
+\hypertarget{p0x49}{}\preg{49}{¿Cómo protegería la identidad en una presentación pública?}{Seguiría el ejemplo de la estudiante A, limitando la exposición a los datos necesarios. En una institución pequeña también revisaría combinaciones poco frecuentes y evitaría publicar identificadores o trayectorias que permitan reidentificación.}
+\hypertarget{p0x50}{}\preg{50}{¿Qué resultado de ciencia de datos defendería primero?}{Con las mismas predicciones, la logística pasó del primero al quinto al cambiar la población en semana 12. Eso demuestra por qué definir el denominador y el momento de observación forma parte del resultado científico.}
+\vfill\small\hyperlink{d0}{Volver a la estrategia de este bloque}\hfill Preguntas 46 a 50 de 50
+
+\clearpage\renewcommand{\docente}{Edward Hinojosa Cárdenas}
+\hypertarget{d1}{}\pdfbookmark[0]{Edward Hinojosa Cárdenas}{doc1}
+{\LARGE\bfseries Edward Hinojosa Cárdenas\par}
+{\large\color{vino}Inteligencia computacional y selección de modelos\par}
+\smallskip
+El perfil recoge trabajos sobre clasificación difusa, desbalance y optimización evolutiva multiobjetivo. A partir de tu curso de IA, el ensayo conecta esos temas con la elección de modelos, el costo y la incertidumbre. \href{https://dina.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=19823}{Perfil en CONCYTEC.}
+\sub{Tres preguntas para empezar}
+\hyperlink{p1x12}{\textbf{12.} ¿Cómo incorporaría un clasificador difuso sin cambiar la tarea?}\par
+\hyperlink{p1x17}{\textbf{17.} ¿Qué es una solución de Pareto aquí?}\par
+\hyperlink{p1x39}{\textbf{39.} ¿En qué resultado discrepan las pruebas?}\par
+\sub{Qué ampliar en la sustentación}
+Sustituye una frase del guion por la explicación que mejor responda al jurado. Conserva los diez minutos de exposición.
+\par\smallskip\textbf{\color{vino}Diapositiva 8. Qué se optimiza}\par Guía pp. 9 y 15. Distingue la pérdida de entrenamiento, la selección de época por AUC de validación y la decisión institucional. Si pregunta por otra estrategia de búsqueda, fija presupuesto y prueba externa antes de proponer el algoritmo.\par
+\par\smallskip\textbf{\color{vino}Diapositiva 9. Elección con varios objetivos}\par Guía pp. 10, 15–16. En semana 8 usa los AUC de boosting y LSTM, 0.790 y 0.785, y sus ECE de 0.084 y 0.045. Explica qué criterio priorizarías para ordenar casos y cuál para comunicar probabilidades.\par
+\par\smallskip\textbf{\color{vino}Diapositiva 10. Interacción y evidencia}\par Guía pp. 11, 17–18. Ensaya el cálculo de interacción del CMH en semana 4. Para una repregunta, distingue las unidades de Wilcoxon y del bootstrap. Guarda el mínimo bilateral de 0.0625 para la discusión técnica.\par
+\sub{Respuesta de apertura para ensayar}
+Si el recurso escaso es el tiempo del tutor, quiero priorizar casos. Si voy a comunicar riesgos individuales, necesito calibración. En la semana ocho, los criterios favorecieron a modelos distintos.
+\sub{Acceso directo por número}
+\hyperlink{p1x1}{1--5}\enspace \hyperlink{p1x6}{6--10}\enspace \hyperlink{p1x11}{11--15}\enspace \hyperlink{p1x16}{16--20}\enspace \hyperlink{p1x21}{21--25}\enspace \hyperlink{p1x26}{26--30}\enspace \hyperlink{p1x31}{31--35}\enspace \hyperlink{p1x36}{36--40}\enspace \hyperlink{p1x41}{41--45}\enspace \hyperlink{p1x46}{46--50}\enspace 
+\clearpage\pdfbookmark[1]{1 a 5. Objetivos de aprendizaje y decisión}{b1x0}
+{\LARGE\bfseries Objetivos de aprendizaje y decisión\par}
+{\small\color{vino}Tablas 1.1 y 5.12, pp. 6 y 78. Conclusiones, pp. 115–117\par}
+\hypertarget{p1x1}{}\preg{1}{¿Está optimizando la métrica que interesa al tutor?}{En la tesis prioricé el ordenamiento por ROC-AUC y evalué calidad probabilística y costo. Un tutor con cupos limitados necesitaría además cobertura y precisión dentro de ese cupo. La función de utilidad institucional queda abierta.}
+\hypertarget{p1x2}{}\preg{2}{¿Por qué una etiqueta binaria y no niveles de riesgo?}{El desenlace disponible distingue aprobar, destacar, reprobar y retirarse. Agrupé los dos últimos por la posible necesidad de apoyo. La salida probabilística permite graduar prioridad antes de decidir categorías operativas.}
+\hypertarget{p1x3}{}\preg{3}{¿La hipótesis sobre el Transformer quedó refutada?}{Los datos no respaldaron su superioridad general. Boosting obtuvo el mayor AUC medio en los tres cortes principales. Aun así, la ventaja del líder fue compatible con cero. Tampoco puedo concluir que el CMH sea universalmente inferior.}
+\hypertarget{p1x4}{}\preg{4}{¿Puede declarar un único ganador considerando todas las métricas?}{En la semana 8 boosting encabezó el ROC-AUC y LSTM tuvo menor Brier y ECE. La elección depende de si se necesita priorizar casos, comunicar probabilidades o reducir costo. Explicitaría esa preferencia antes de seleccionar.}
+\hypertarget{p1x5}{}\preg{5}{¿Qué componente aporta conocimiento aunque cambie el clasificador?}{El protocolo define qué puede saber cualquier clasificador y quién integra la evaluación. Al introducir actividad o evaluaciones futuras medí la sensibilidad de cinco métodos. Esa comparación sigue siendo útil para incorporar otro algoritmo.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 1 a 5 de 50
+
+\clearpage\pdfbookmark[1]{6 a 10. Desbalance y ponderación}{b1x1}
+{\LARGE\bfseries Desbalance y ponderación\par}
+{\small\color{vino}Ecuaciones de entrenamiento, pp. 48–54. Tablas 5.1 y 5.6, pp. 59 y 68\par}
+\hypertarget{p1x6}{}\preg{6}{¿Es OULAD un problema de desbalance extremo?}{Entre las matrículas elegibles el riesgo es 47.3 \%. En el control de activas de semana 12 cae a 36.3 \%. Hay variación por corte, pero esas proporciones no justifican caracterizar toda la tarea como desbalance extremo.}
+\hypertarget{p1x7}{}\preg{7}{¿Cómo se calcula el peso positivo de las redes?}{Uso el cociente entre negativos y positivos del entrenamiento. Multiplica el término de entropía cruzada para positivos. Si hubiera dos negativos por positivo, cada error positivo recibiría peso dos. Es un ejemplo, no el peso medido.}
+\hypertarget{p1x8}{}\preg{8}{¿Ponderar clases equivale a calibrar?}{La ponderación cambia la importancia relativa de los errores durante el ajuste. Puede desplazar las probabilidades respecto de la frecuencia real. Por eso contrasté Brier y ECE sobre la cohorte de prueba con su distribución observada.}
+\hypertarget{p1x9}{}\preg{9}{¿Usaría SMOTE para las secuencias?}{Primero compararía la ponderación existente con una referencia sin pesos. Interpolar semanas de matrículas con calendarios distintos podría crear entregas incoherentes. Cualquier muestreo adicional tendría que limitarse al entrenamiento y respetar el corte.}
+\hypertarget{p1x10}{}\preg{10}{¿Una matrícula larga pesa más en la pérdida?}{Sí. La pérdida suma términos por semana activa y divide por el total de pares activos. Una alternativa sería promediar dentro de cada matrícula y después entre matrículas. Esa variante permitiría medir el efecto de ponderar trayectorias por igual.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 6 a 10 de 50
+
+\clearpage\pdfbookmark[1]{11 a 15. Clasificación difusa e incertidumbre}{b1x2}
+{\LARGE\bfseries Clasificación difusa e incertidumbre\par}
+{\small\color{vino}Marco teórico, pp. 23–31. Alternativas propuestas para el mismo protocolo\par}
+\hypertarget{p1x11}{}\preg{11}{¿Una probabilidad de 0.8 es una pertenencia difusa de 0.8?}{Mi salida pretende estimar la probabilidad de un desenlace binario. Una pertenencia expresa cuánto satisface un concepto definido, como actividad baja. Coincidir en el intervalo de cero a uno no les da la misma interpretación.}
+\hypertarget{p1x12}{}\preg{12}{¿Cómo incorporaría un clasificador difuso sin cambiar la tarea?}{Le entregaría las 93 variables por corte con el mismo conjunto de estudiantes. Ajustaría reglas y funciones de pertenencia en entrenamiento y validación. Si devuelve solo un puntaje, evaluaría ordenamiento antes de interpretarlo como probabilidad.}
+\hypertarget{p1x13}{}\preg{13}{¿Puede proponer una regla difusa coherente con OULAD?}{Si la intensidad reciente es baja y hay tareas vencidas sin entregar, elevar la prioridad. Ambos predicados deben usar únicamente el historial hasta el corte. Es una regla candidata cuya utilidad tendría que validarse en otro semestre.}
+\hypertarget{p1x14}{}\preg{14}{¿Qué ganaría con reglas legibles?}{Un tutor podría revisar qué observaciones activan una alerta y detectar errores de registro. Mediría número de reglas, longitud y cobertura junto con el desempeño. La tesis no evaluó comprensibilidad humana.}
+\hypertarget{p1x15}{}\preg{15}{¿Cómo distinguiría incertidumbre del modelo y ambigüedad del caso?}{Compararía la dispersión entre entrenamientos para una matrícula con su riesgo promedio. Predicciones cercanas a 0.5 en todas las semillas y predicciones extremas discordantes pueden tener la misma media. Esa exploración individual sería adicional.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 11 a 15 de 50
+
+\clearpage\pdfbookmark[1]{16 a 20. Optimización multiobjetivo}{b1x3}
+{\LARGE\bfseries Optimización multiobjetivo\par}
+{\small\color{vino}Tablas 5.12, 5.16 y 5.18, pp. 78, 81 y 83\par}
+\hypertarget{p1x16}{}\preg{16}{¿Cómo formularía una búsqueda multiobjetivo?}{Maximizaría AUC de validación y minimizaría ECE y tiempo de inferencia sobre las mismas particiones. Fijaría presupuesto de búsqueda y criterios antes de consultar prueba. La búsqueda de la tesis eligió por AUC de validación.}
+\hypertarget{p1x17}{}\preg{17}{¿Qué es una solución de Pareto aquí?}{Una configuración queda en la frontera si ninguna otra mejora algún objetivo sin empeorar otro. Por ejemplo, en semana 8 LSTM ofrece menor ECE que boosting y boosting mayor AUC. El par ilustra un compromiso entre objetivos.}
+\hypertarget{p1x18}{}\preg{18}{¿Puede demostrar que LSTM domina al Transformer?}{En la semana 8, LSTM mejora los promedios de AUC y ECE y entrena más rápido. En la 12 el CMH obtiene mejor Brier y AUC. Una afirmación de dominio debe delimitar horizonte, métricas y condiciones de costo.}
+\hypertarget{p1x19}{}\preg{19}{¿Por qué no combinar todas las métricas en un índice?}{Son magnitudes con escalas y significados distintos. Sumarlas implica asignar preferencias, incluso si uso coeficientes iguales. Mostraría la frontera y propondría pesos solo después de conocer el costo operativo de cada error.}
+\hypertarget{p1x20}{}\preg{20}{¿Cómo impondría una restricción de tiempo de inferencia?}{Descartaría candidatos que excedan el presupuesto en el hardware de destino y compararía el resto en validación. Los tiempos de la tabla 5.18 cubren todos los cortes del lote completo. Estimaría aparte latencia por solicitud.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 16 a 20 de 50
+
+\clearpage\pdfbookmark[1]{21 a 25. Búsqueda de hiperparámetros}{b1x4}
+{\LARGE\bfseries Búsqueda de hiperparámetros\par}
+{\small\color{vino}Tablas 5.6, 5.7 y 5.17, pp. 68–69 y 82\par}
+\hypertarget{p1x21}{}\preg{21}{¿Fue justa una rejilla con diferente número de configuraciones?}{Se aplicó una regla de selección común, con cuatro a ocho opciones según modelo. Eso no iguala horas de CPU ni cobertura del espacio. Una réplica podría igualar tiempo y registrar curvas de rendimiento frente a presupuesto.}
+\hypertarget{p1x22}{}\preg{22}{¿Cómo usaría un algoritmo evolutivo en este estudio?}{Codificaría arquitectura, regularización y tasa como genes, con restricciones de compatibilidad. Evaluaría candidatos en validación y reservaría 2014J hasta fijar la solución. Compararía con la rejilla bajo el mismo presupuesto.}
+\hypertarget{p1x23}{}\preg{23}{¿Cómo evitaría que la evolución sobreajuste validación?}{Usaría varias divisiones internas agrupadas por estudiante y reevaluaría finalistas con semillas nuevas. Mantendría una prueba temporal externa intacta. El riesgo crece cuando muchas generaciones reutilizan el mismo conjunto de validación.}
+\hypertarget{p1x24}{}\preg{24}{¿La búsqueda descartó que un Transformer mayor gane?}{Solo acota lo ensayado. Para CMH exploré dimensiones 32 y 64, dos valores de dropout y dos bloques fijos. La variación de AUC de prueba fue pequeña en la rejilla. Una arquitectura mayor sigue siendo otra hipótesis.}
+\hypertarget{p1x25}{}\preg{25}{¿Por qué parar por AUC si entrena con entropía cruzada?}{La pérdida ofrece gradientes por ejemplo. El AUC de validación selecciona la época según el objetivo de ordenamiento. Para una aplicación que priorice probabilidades compararía también una parada basada en pérdida o Brier.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 21 a 25 de 50
+
+\clearpage\pdfbookmark[1]{26 a 30. Dinámica del entrenamiento}{b1x5}
+{\LARGE\bfseries Dinámica del entrenamiento\par}
+{\small\color{vino}Secciones 3.3 y 4.6, pp. 22–23 y 46–54. Tabla 5.6, p. 68\par}
+\hypertarget{p1x26}{}\preg{26}{¿Qué actualiza AdamW?}{Actualiza parámetros con estimaciones de primer y segundo momento del gradiente y aplica decaimiento de pesos desacoplado. En las redes usé tasa 0.001 y decaimiento 0.0001. No atribuyo los resultados exclusivamente al optimizador.}
+\hypertarget{p1x27}{}\preg{27}{¿Para qué recortar la norma del gradiente?}{Limita actualizaciones excesivas cuando la norma supera el umbral de 1. Conserva la dirección al reescalar. Es una medida de estabilidad, diferente de garantizar convergencia o resolver el gradiente que desaparece.}
+\hypertarget{p1x28}{}\preg{28}{¿Qué diferencia hay entre lote, época y semilla?}{Un lote agrupa hasta 128 ejemplos para actualizar pesos. Una época recorre el entrenamiento. Una semilla inicia una ejecución seudoaleatoria. Las diez semillas principales son repeticiones del proceso completo, cada una con varias épocas.}
+\hypertarget{p1x29}{}\preg{29}{¿Entrenó siempre cuarenta épocas?}{Cuarenta fue el máximo. Detuve las redes tras seis épocas sin mejorar el AUC medio de validación y seleccioné el mejor estado. En la medición de costo el CMH promedió 19.4 épocas.}
+\hypertarget{p1x30}{}\preg{30}{¿En qué consiste el dropout?}{Durante el entrenamiento se anulan aleatoriamente activaciones para reducir dependencia de rutas particulares. Usé 0.2 en CMH y 0.3 en recurrentes. Al predecir en modo de evaluación se desactiva ese muestreo.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 26 a 30 de 50
+
+\clearpage\pdfbookmark[1]{31 a 35. Umbrales y utilidad}{b1x6}
+{\LARGE\bfseries Umbrales y utilidad\par}
+{\small\color{vino}Sección 3.5, pp. 28–31. Alcance, pp. 4 y 115–118\par}
+\hypertarget{p1x31}{}\preg{31}{¿Qué umbral aplicaría mañana en la universidad?}{Primero definiría capacidad y costos. Si solo puedo atender a 40 estudiantes, priorizaría los primeros 40 y evaluaría ese criterio en periodos previos. La tesis no seleccionó un umbral operativo universal.}
+\hypertarget{p1x32}{}\preg{32}{¿Cómo traduciría costos de error a una regla?}{Con probabilidades calibradas y costos constantes, alertaría si el costo esperado de omitir el positivo supera al de una falsa alarma. Para costos de omisión cuatro veces mayores, el umbral teórico sería 0.20 bajo esos supuestos.}
+\hypertarget{p1x33}{}\preg{33}{¿Por qué no maximizar F1?}{F1 resume precisión y exhaustividad en un umbral y deja fuera los verdaderos negativos. No conozco el intercambio institucional entre errores. Comparé ordenamiento y probabilidades, reservando el umbral para una política definida.}
+\hypertarget{p1x34}{}\preg{34}{¿Tiene sentido un umbral común para todas las semanas?}{La prevalencia y la información cambian con el tiempo. Incluso un mismo umbral puede generar cargas muy distintas. Validaría por semana la tasa de alertas, la cobertura y la estabilidad de la calibración.}
+\hypertarget{p1x35}{}\preg{35}{¿Cómo evitaría alertar diez veces al mismo alumno?}{Una política podría activar la primera alerta, registrar seguimiento y reabrirla solo tras un cambio relevante. Mediría estudiantes únicos, retraso y carga del tutor. El estudio calcula riesgos semanales y deja pendiente esa política.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 31 a 35 de 50
+
+\clearpage\pdfbookmark[1]{36 a 40. Significancia y estabilidad}{b1x7}
+{\LARGE\bfseries Significancia y estabilidad\par}
+{\small\color{vino}Sección 5.2.3, pp. 60–61. Tablas 5.13 y 5.26, pp. 79 y 97\par}
+\hypertarget{p1x36}{}\preg{36}{¿Por qué Wilcoxon y no una prueba de muestras independientes?}{Cada modelo comparte la semilla y la partición de su rival. Comparo diferencias emparejadas y sus rangos con signo. Una prueba independiente descartaría esa correspondencia. La interpretación de localización requiere considerar la simetría de las diferencias.}
+\hypertarget{p1x37}{}\preg{37}{¿Cinco semillas permiten un valor p bilateral menor que 0.05?}{Con cinco diferencias no nulas, el mínimo exacto bilateral de rangos con signo es 2 entre 32, igual a 0.0625. Por eso reservé Wilcoxon para diez semillas y distinguí el remuestreo de casos.}
+\hypertarget{p1x38}{}\preg{38}{¿Qué significa el ajuste de Holm?}{Dentro de cada comparación ordeno los tres valores p de las semanas principales y aplico umbrales sucesivos de 0.05 dividido por tres, dos y uno. El control corresponde a esa familia, no a toda exploración posterior.}
+\hypertarget{p1x39}{}\preg{39}{¿En qué resultado discrepan las pruebas?}{CMH frente a LSTM en semana 12 tiene p ajustado de 0.012 por bootstrap y 0.059 por Wilcoxon. El primero varía casos de prueba y el segundo ejecuciones. Describiría esa diferencia antes de recomendar una arquitectura.}
+\hypertarget{p1x40}{}\preg{40}{¿Seleccionar al primero y al segundo introduce sesgo?}{Sí, el orden se observa en los mismos datos. Interpreto el intervalo entre líderes como diagnóstico de estabilidad. Una confirmación fuerte fijaría los rivales por validación y repetiría el contraste en un periodo independiente.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 36 a 40 de 50
+
+\clearpage\pdfbookmark[1]{41 a 45. Experimento factorial}{b1x8}
+{\LARGE\bfseries Experimento factorial\par}
+{\small\color{vino}Tablas 5.3 y 5.19 a 5.21, pp. 62 y 85–88\par}
+\hypertarget{p1x41}{}\preg{41}{¿Cuál es el espacio factorial?}{Cruzo dos indicadores binarios, actividad futura y evaluaciones futuras. P0 desactiva ambos, P1 activa actividad, P2 evaluaciones y P3 ambos. La estructura permite preguntar si el efecto conjunto coincide con sumar efectos separados.}
+\hypertarget{p1x42}{}\preg{42}{¿Cómo calcula una interacción concreta?}{Para CMH en semana 4, resto 0.097 y 0.150 del cambio conjunto de 0.167. Resulta aproximadamente $-$0.080. En esa escala el incremento conjunto es menor que la suma de los individuales.}
+\hypertarget{p1x43}{}\preg{43}{¿Esa interacción negativa demuestra redundancia causal?}{Es compatible con señales compartidas y con el techo del AUC. También interviene el ajuste de cada algoritmo. El diseño mide una interacción en la métrica para esas transformaciones, sin identificar por sí solo una causa única.}
+\hypertarget{p1x44}{}\preg{44}{¿Se beneficia igual cada familia de modelos?}{En la semana 8, P2 eleva la media de logística de 0.775 a 0.914 y la del CMH de 0.783 a 0.882. Las mejoras difieren. Para contrastarlas formalmente remuestrearía la diferencia entre ambos cambios.}
+\hypertarget{p1x45}{}\preg{45}{¿La fuga más fuerte siempre es la más peligrosa?}{Depende del objetivo. En CMH, semana 8, P3 eleva más el AUC que P2, pero el ECE empeora 0.058 con P3 y 0.079 con P2. El criterio elegido cambia qué daño preocupa.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 41 a 45 de 50
+
+\clearpage\pdfbookmark[1]{46 a 50. Defensa de la contribución}{b1x9}
+{\LARGE\bfseries Defensa de la contribución\par}
+{\small\color{vino}Discusión y conclusiones, pp. 108–118\par}
+\hypertarget{p1x46}{}\preg{46}{¿Su conclusión se mantiene con un presupuesto pequeño?}{El protocolo puede aplicarse a una regresión logística y a un modelo de árboles con costo moderado. Mi comparación muestra que esas referencias son competitivas. Con menos recursos reduciría la búsqueda antes de sacrificar separación temporal.}
+\hypertarget{p1x47}{}\preg{47}{¿Qué experimento adicional haría con más CPU?}{Repetiría P0 a P3 con la máscara corregida y diez semillas emparejadas. Así podría examinar la variabilidad entre entrenamientos además de la incertidumbre por matrícula, manteniendo alineada la versión principal.}
+\hypertarget{p1x48}{}\preg{48}{¿Propondría un ensamble de las cinco salidas?}{Solo después de medir diversidad de errores en validación. Aprendería pesos con predicciones fuera de muestra y los congelaría antes de 2014J. La cercanía de AUC por sí sola no informa si los errores se complementan.}
+\hypertarget{p1x49}{}\preg{49}{¿Qué resultado cambiaría su recomendación de modelo?}{Una ventaja estable en periodos nuevos, con probabilidades útiles y un beneficio operativo superior al costo adicional. Hoy el CMH tardó 258 segundos frente a 27 de LSTM en la medición de entrenamiento y carece de superioridad general.}
+\hypertarget{p1x50}{}\preg{50}{¿Qué defendería como aporte de IA experimental?}{Cuantifiqué cómo cambia la comparación al modificar información y población. En semana 8 la ventaja del primero pasó de 0.004 con P0 a 0.025 con P2. El protocolo permite detectar cuándo una aparente ventaja depende de datos futuros.}
+\vfill\small\hyperlink{d1}{Volver a la estrategia de este bloque}\hfill Preguntas 46 a 50 de 50
+
+\clearpage\renewcommand{\docente}{Carlos Eduardo Atencio Torres}
+\hypertarget{d2}{}\pdfbookmark[0]{Carlos Eduardo Atencio Torres}{doc2}
+{\LARGE\bfseries Carlos Eduardo Atencio Torres\par}
+{\large\color{vino}IA, ciencia de datos y aprendizaje en línea\par}
+\smallskip
+En el directorio aparecen clasificación con BERT, aumento de corpus, agrupamiento en aprendizaje en línea y recomendación educativa. Tus referencias a IA y Ciencia de Datos motivan el énfasis en representar la historia y transferir el método. \href{https://dina.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=107542}{Perfil en CONCYTEC.}
+\sub{Tres preguntas para empezar}
+\hyperlink{p2x6}{\textbf{6.} ¿Qué añadió si LEAP ya truncaba antes de agregar?}\par
+\hyperlink{p2x11}{\textbf{11.} ¿Por qué no usar un codificador bidireccional como BERT?}\par
+\hyperlink{p2x37}{\textbf{37.} ¿Qué aísla mejor el experimento de mezcla?}\par
+\sub{Qué ampliar en la sustentación}
+Sustituye una frase del guion por la explicación que mejor responda al jurado. Conserva los diez minutos de exposición.
+\par\smallskip\textbf{\color{vino}Diapositiva 4. Delimitar la originalidad}\par Guía p. 5. Reconoce qué resolvieron LEAP y Wu. Explica que la prueba temporal secundaria de Wu difiere de exigir todos los controles simultáneamente. Muestra la columna de cohorte activa y explica por qué se recalcula.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 5 y 8. Representación y tiempo}\par Guía pp. 6, 9 y 14. Usa un prefijo de cuatro semanas para explicar la máscara causal. Si menciona BERT, distingue entre un codificador que ve el curso entero y uno que recibe únicamente el prefijo al corte.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 7 y 12. Transferencia y reproducción}\par Guía pp. 8, 13 y 22. Describe la excepción de calendario y la prueba estricta. Para Moodle, distingue entrega, disponibilidad para el tutor y llegada al sistema. Propón una validación futura de la política de apoyo.\par
+\sub{Respuesta de apertura para ensayar}
+El mismo protocolo permite evaluar un modelo nuevo si comparte corte, población y semestre de prueba. Antes de recomendar recursos educativos habría que comprobar además qué intervención ayuda a cada estudiante.
+\sub{Acceso directo por número}
+\hyperlink{p2x1}{1--5}\enspace \hyperlink{p2x6}{6--10}\enspace \hyperlink{p2x11}{11--15}\enspace \hyperlink{p2x16}{16--20}\enspace \hyperlink{p2x21}{21--25}\enspace \hyperlink{p2x26}{26--30}\enspace \hyperlink{p2x31}{31--35}\enspace \hyperlink{p2x36}{36--40}\enspace \hyperlink{p2x41}{41--45}\enspace \hyperlink{p2x46}{46--50}\enspace 
+\clearpage\pdfbookmark[1]{1 a 5. Problema educativo y alcance}{b2x0}
+{\LARGE\bfseries Problema educativo y alcance\par}
+{\small\color{vino}Secciones 1.2 y 1.3, pp. 2–6. Tabla 4.15, p. 54\par}
+\hypertarget{p2x1}{}\preg{1}{¿Su sistema predice el abandono de la universidad?}{Predice el desenlace de una matrícula concreta en un módulo. Retirarse de ese curso no implica dejar la institución. El alcance incluye retiro o reprobación del módulo y la unidad de evaluación se mantiene en ese nivel.}
+\hypertarget{p2x2}{}\preg{2}{¿Por qué predecir el desenlace final en vez del retiro de la próxima semana?}{Quería comparar el mismo objetivo en cortes sucesivos. El retiro inminente exigiría definir una ventana futura y nuevas etiquetas. Una persona que reprobará al final puede tener alto riesgo en mi tarea sin retirarse la semana siguiente.}
+\hypertarget{p2x3}{}\preg{3}{¿Se puede llamar temprana una predicción de semana 32?}{La uso para describir la trayectoria de información. La evidencia principal se concentra en las semanas 4, 8 y 12. La última predicción de la estudiante A ilustra que reconocer bien un desenlace tarde puede aportar poco margen de intervención.}
+\hypertarget{p2x4}{}\preg{4}{¿Por qué combinar dos desenlaces con intervenciones diferentes?}{Comparten una primera decisión posible, ofrecer contacto de apoyo. Para elegir entre asesoría académica y ayuda administrativa necesitaría distinguir causas o tipos de desenlace. Ese segundo nivel requiere etiquetas y validación propias.}
+\hypertarget{p2x5}{}\preg{5}{¿Qué evidencia tiene de que el tutor actuaría mejor?}{La tesis evalúa predicciones retrospectivas. El beneficio para el tutor se comprobaría registrando carga, anticipación, aceptación y resultados de una intervención. El protocolo aporta condiciones para evaluar candidatos antes de ese estudio.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 1 a 5 de 50
+
+\clearpage\pdfbookmark[1]{6 a 10. Comparación con LEAP y Wu}{b2x1}
+{\LARGE\bfseries Comparación con LEAP y Wu\par}
+{\small\color{vino}Tablas 2.1 y 2.2, pp. 15–16. Sección 5.4, pp. 104–107\par}
+\hypertarget{p2x6}{}\preg{6}{¿Qué añadió si LEAP ya truncaba antes de agregar?}{Apliqué el corte a familias tabulares y secuenciales con prueba posterior y cohorte activa. Separé fugas de actividad y evaluaciones y medí su efecto en calibración y orden. En P2 la logística subió del quinto al segundo en semana 8.}
+\hypertarget{p2x7}{}\preg{7}{¿Wu ya había resuelto el problema de la cohorte?}{Wu excluyó retiros anteriores al día 28. Mi regla se recalcula por semana, incluye la fecha de alta y se aplica también a la supervisión secuencial. Un estudiante elegible hoy puede dejar de serlo en el siguiente corte.}
+\hypertarget{p2x8}{}\preg{8}{¿Por qué una marca temporal positiva para Wu en la matriz?}{Su estudio incluye una prueba secundaria de 2013 a 2014. La evaluación principal agrupa por estudiante. Mi matriz reconoce la prueba adicional y la explicación oral aclara qué controles operan simultáneamente en cada trabajo.}
+\hypertarget{p2x9}{}\preg{9}{¿Podría superar a LEAP comparando sus valores del día 28?}{El horizonte coincide, pero varían población, disponibilidad de notas y partición. El 0.806 de LEAP y el 0.747 principal de boosting responden a diseños diferentes. Para comparar procedimientos adapto las reglas al mismo procesamiento.}
+\hypertarget{p2x10}{}\preg{10}{¿Qué aprendió del protocolo de Lim?}{Dejar fuera un módulo prueba transferencia curricular. Mi prueba principal pregunta por un semestre posterior. Un curso nuevo puede tener recursos y calendarios diferentes aunque empiece el mismo año. Conviene separar esos dos cambios de dominio.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 6 a 10 de 50
+
+\clearpage\pdfbookmark[1]{11 a 15. Representación secuencial y BERT}{b2x2}
+{\LARGE\bfseries Representación secuencial y BERT\par}
+{\small\color{vino}Figura 3.5, p. 27. Figuras 4.2 y 4.3, pp. 49 y 51\par}
+\hypertarget{p2x11}{}\preg{11}{¿Por qué no usar un codificador bidireccional como BERT?}{Sobre el curso completo permitiría que una salida temprana consultara semanas posteriores. Podría usarlo con prefijos truncados por corte. La máscara causal permite producir salidas para múltiples semanas en una pasada manteniendo la restricción temporal.}
+\hypertarget{p2x12}{}\preg{12}{¿Qué equivale aquí a un token?}{Una semana de actividad de una matrícula. Contiene 15 variables dinámicas que proyecto a dimensión 64. Añado contexto estático y posición. Agrupar por semana conserva la evolución gruesa y pierde el orden fino dentro de cada semana.}
+\hypertarget{p2x13}{}\preg{13}{¿El embedding de semana aprende el calendario de evaluaciones?}{Puede captar regularidades asociadas a la posición. Eso no identifica qué evento concreto originó el patrón. Para estudiarlo compararía la versión sin posición y separaría módulos con calendarios distintos, siguiendo la ablación del anexo A.}
+\hypertarget{p2x14}{}\preg{14}{¿El Transformer fue preentrenado con lenguaje natural?}{La entrada consiste en registros numéricos semanales. Los pesos se ajustan con el objetivo supervisado de riesgo. La conexión con un Transformer de texto está en el mecanismo de atención y en la representación de posiciones.}
+\hypertarget{p2x15}{}\preg{15}{¿Procesaría los textos de los foros en una ampliación?}{Solo si existen permisos y marcas temporales utilizables. OULAD ofrece recuentos de actividad en este estudio. Compararía texto frente a conteos con idéntica población y evitaría mensajes editados después del corte.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 11 a 15 de 50
+
+\clearpage\pdfbookmark[1]{16 a 20. Aumento de datos y particiones}{b2x3}
+{\LARGE\bfseries Aumento de datos y particiones\par}
+{\small\color{vino}Secciones 4.4 y 4.5, pp. 38–46. Extensiones de diseño\par}
+\hypertarget{p2x16}{}\preg{16}{¿Duplicar prefijos cortos ayudaría a entrenar?}{Cambiaría el peso de las primeras semanas. La supervisión multihorizonte ya aporta señales por semana activa. Compararía ponderación temprana frente a duplicación, manteniendo todos los prefijos de cada alumno en la misma partición.}
+\hypertarget{p2x17}{}\preg{17}{¿Qué fuga produciría separar ventanas al azar?}{Dos prefijos de la misma matrícula compartirían casi todos sus eventos y la misma etiqueta. Una ventana larga podría quedar en entrenamiento y una corta en prueba. Partir por persona antes de generar ventanas evita esa dependencia.}
+\hypertarget{p2x18}{}\preg{18}{¿Es válido aumentar datos desplazando fechas?}{Un desplazamiento puede mover una entrega más allá del vencimiento o una nota a otra semana. Exigiría preservar el orden de eventos y recalcular disponibilidad, retraso y máscara. Validaría siempre sobre casos reales del periodo posterior.}
+\hypertarget{p2x19}{}\preg{19}{¿Simular más clics sirve como aumento de datos?}{Añadir actividad futura en la auditoría prueba invariancia. Para entrenar con actividad sintética tendría que justificar que el cambio conserva el desenlace y representa conducta plausible. La auditoría por sí sola no respalda esa suposición.}
+\hypertarget{p2x20}{}\preg{20}{¿Cómo evaluaría un generador de secuencias educativas?}{Lo ajustaría solo en entrenamiento. Revisaría distribuciones por semana, coherencia entre entregas y plazos y posibles copias de estudiantes. El criterio final sería mejorar un semestre real reservado con el mismo protocolo.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 16 a 20 de 50
+
+\clearpage\pdfbookmark[1]{21 a 25. Flujo de datos y verificación}{b2x4}
+{\LARGE\bfseries Flujo de datos y verificación\par}
+{\small\color{vino}Algoritmos del capítulo 4, pp. 54–57. Tabla 5.10, p. 75\par}
+\hypertarget{p2x21}{}\preg{21}{¿Podría implementar su protocolo en tiempo real?}{En principio mantendría por matrícula contadores actualizados por evento y una cola de notas pendientes. Al cierre congelaría el estado y calcularía elegibilidad. La tesis opera por lotes. Verificaría equivalencia antes de afirmar funcionamiento en línea.}
+\hypertarget{p2x22}{}\preg{22}{¿Qué diferencia hay entre fecha de evento y fecha de ingestión?}{Una entrega puede ocurrir antes del corte y llegar al servidor analítico después. En un sistema real exigiría que el dato estuviera accesible al emitir la alerta. OULAD limita la reconstrucción a las fechas disponibles y supuestos declarados.}
+\hypertarget{p2x23}{}\preg{23}{¿Recalcularía la predicción de ayer al llegar un evento tardío?}{Guardaría la predicción original con su versión. Una reconstrucción corregida serviría para medir latencia, separada de lo que realmente pudo usar el tutor. Reemplazar la predicción histórica introduciría información retrospectiva.}
+\hypertarget{p2x24}{}\preg{24}{¿Qué probaría en el límite exacto de la semana?}{Con corte 28, una entrega del día 27 entra y una del 28 espera. Una baja el día 27 excluye la matrícula y una del 28 no la excluye todavía. Es un caso de prueba para detectar errores de frontera.}
+\hypertarget{p2x25}{}\preg{25}{¿Cómo replicaría el estudio desde cero?}{Fijaría el entorno del anexo B, procesaría los siete archivos, correría los controles y entrenaría por bloque y semilla. Después cotejaría cohortes, predicciones y tablas. Regenerar tablas desde archivos guardados verifica otra parte de la cadena.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 21 a 25 de 50
+
+\clearpage\pdfbookmark[1]{26 a 30. Comportamiento y agrupamiento}{b2x5}
+{\LARGE\bfseries Comportamiento y agrupamiento\par}
+{\small\color{vino}Tablas 4.7 y 4.10, pp. 42–43. Tabla 5.29, p. 103\par}
+\hypertarget{p2x26}{}\preg{26}{¿Agrupar estudiantes por comportamiento ayudaría a explicar errores?}{Podría descubrir grupos como actividad sostenida o caída reciente. Ajustaría los grupos con prefijos históricos y luego asignaría casos futuros. Compararía errores y calibración por grupo, evitando convertir agrupaciones exploratorias en causas.}
+\hypertarget{p2x27}{}\preg{27}{¿Qué pasaría si crea grupos con las 32 semanas?}{El grupo asignado en semana 4 ya reflejaría actividad posterior. Aunque el agrupamiento ignore las etiquetas, sus entradas revelarían futuro. Ajustaría y aplicaría la representación con el historial disponible al corte.}
+\hypertarget{p2x28}{}\preg{28}{¿Puede comparar directamente los clics de dos módulos?}{Dependen de cuántos recursos y tareas exige cada módulo. Incorporé contexto e intensidad relativa. Para examinar comparabilidad revisaría distribuciones condicionadas por módulo y transferiría el modelo a un módulo excluido.}
+\hypertarget{p2x29}{}\preg{29}{¿Un alumno con pocos clics está poco comprometido?}{Podría descargar recursos y estudiar fuera de línea. Los clics son señales parciales de interacción. Las entregas y el contexto complementan esa información. La tesis predice riesgo observado y deja abierta la interpretación pedagógica individual.}
+\hypertarget{p2x30}{}\preg{30}{¿Cómo mediría si un perfil de uso es estable?}{Compararía asignaciones y distribución de variables entre cortes y periodos, usando únicamente datos observables en cada fecha. Si el grupo cambia por el calendario de una materia, interpretaría su significado dentro de ese contexto.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 26 a 30 de 50
+
+\clearpage\pdfbookmark[1]{31 a 35. Selección de variables y controles}{b2x6}
+{\LARGE\bfseries Selección de variables y controles\par}
+{\small\color{vino}Tablas 5.22 y 5.29, pp. 90 y 103\par}
+\hypertarget{p2x31}{}\preg{31}{¿Qué información aporta más al inicio?}{En la semana 4 agregar variables estáticas sobre actividad aportó entre 0.053 y 0.068 de AUC según modelo. Este efecto muestra el valor del contexto en una etapa con poca historia disponible.}
+\hypertarget{p2x32}{}\preg{32}{¿El aporte estático corresponde exclusivamente al módulo?}{La familia combina atributos. Para aislar el módulo quitaría solo su codificación y mantendría el resto con las mismas semillas. La ganancia conjunta no permite repartir el efecto entre atributos correlacionados.}
+\hypertarget{p2x33}{}\preg{33}{¿Por qué las entregas pueden informar antes que las notas?}{La entrega deja un registro inmediato. La calificación depende del tiempo de corrección. En la ablación, las entregas aportan información tras la actividad y el contexto. Las notas muestran aporte desde la semana 12 en los cortes estudiados.}
+\hypertarget{p2x34}{}\preg{34}{¿Cambiar el orden de la ablación altera lo que atribuye a cada familia?}{Sí. El incremento mide cuánto añade una familia sobre las que ya están presentes. Si dos familias comparten señal, introducir una primero puede reducir el aporte marginal de la otra. Probaría órdenes alternativos para estudiar esa dependencia.}
+\hypertarget{p2x35}{}\preg{35}{¿Cómo distingue el efecto de eliminar notas y retrasarlas?}{Al eliminarlas retiro toda su señal. Al retrasarlas cambio desde cuándo pueden participar. Mantengo separadas esas variantes porque una responde a ausencia de datos y la otra a incertidumbre sobre el momento de publicación.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 31 a 35 de 50
+
+\clearpage\pdfbookmark[1]{36 a 40. Validación temporal y confusión}{b2x7}
+{\LARGE\bfseries Validación temporal y confusión\par}
+{\small\color{vino}Tablas 5.2, 5.24, 5.25 y 5.27, pp. 59, 93–94 y 100\par}
+\hypertarget{p2x36}{}\preg{36}{¿Por qué una prueba aleatoria puede resultar optimista sin fraude?}{Entrenamiento y prueba comparten la distribución temporal. Si cambian las prácticas académicas, el semestre posterior plantea otra dificultad. La partición aleatoria elevó el AUC de 0.016 a 0.043 frente al contraste temporal estudiado.}
+\hypertarget{p2x37}{}\preg{37}{¿Qué aísla mejor el experimento de mezcla?}{Mantiene la misma prueba y cambia qué periodos forman el entrenamiento. Así reduce la confusión por evaluar personas distintas. El aumento alcanzó 0.027. La comparación aleatoria completa también cambia la población evaluada.}
+\hypertarget{p2x38}{}\preg{38}{¿Entrenar con 2014B garantiza que se conocieran sus resultados?}{El margen estimado de un día frente a 2014J no satisface el supuesto de treinta días. Por eso repetí el análisis con presentaciones terminadas y cuantifiqué la sensibilidad a incluir 2014B.}
+\hypertarget{p2x39}{}\preg{39}{¿Por qué quitar CCC en la validación estricta?}{CCC carece de presentaciones anteriores a 2014. Mantenerlo al entrenar solo con 2013 mezclaría generalización temporal y transferencia a un módulo nuevo. La exclusión permite examinar un conjunto con experiencia previa.}
+\hypertarget{p2x40}{}\preg{40}{¿Puede atribuir la diferencia entre 2014B y 2014J solo al tiempo?}{Cambian también alumnos, módulos y tamaño del entrenamiento. Por ejemplo, el AUC de CMH en semana 12 difiere entre los dos diseños estrictos. La comparación muestra sensibilidad al periodo y su composición, sin aislar una causa única.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 36 a 40 de 50
+
+\clearpage\pdfbookmark[1]{41 a 45. Tutoría y recomendación}{b2x8}
+{\LARGE\bfseries Tutoría y recomendación\par}
+{\small\color{vino}Alcance, p. 4. Contribuciones y futuro, pp. 117–118\par}
+\hypertarget{p2x41}{}\preg{41}{¿Podría convertir el modelo en un recomendador de recursos?}{El riesgo indica a quién conviene revisar. Elegir un recurso exige conocer necesidades y estimar qué material ayuda. Registraría contexto, recurso ofrecido y efecto, y validaría la recomendación como una tarea separada.}
+\hypertarget{p2x42}{}\preg{42}{¿Qué información daría al estudiante A en la semana cuatro?}{Mostraría hechos disponibles, como el cambio de actividad y las entregas conocidas. El CMH estimó 0.161 pese a su desenlace posterior. Usaría el caso para discutir incertidumbre y evitaría convertir una puntuación en diagnóstico definitivo.}
+\hypertarget{p2x43}{}\preg{43}{¿Cómo evaluaría la usabilidad de las alertas?}{Pediría a tutores identificar casos prioritarios y explicar qué datos estaban disponibles. Mediría tiempo, errores de interpretación y carga. Son medidas de interacción adicionales a ROC-AUC y calibración.}
+\hypertarget{p2x44}{}\preg{44}{¿El tutor debería ver la probabilidad exacta?}{Solo con evidencia local de calibración y una explicación del horizonte. Si la finalidad es ordenar un cupo, una lista priorizada con razones observables puede ser más útil. Validaría la presentación con los propios tutores.}
+\hypertarget{p2x45}{}\preg{45}{¿Qué ocurre si el estudiante cambia su comportamiento al recibir una alerta?}{La intervención altera los datos y quizá el desenlace. Guardaría la fecha de contacto y evaluaría por separado el riesgo estimado y el beneficio del apoyo. Una recuperación posterior no prueba automáticamente que la alerta fuera falsa.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 41 a 45 de 50
+
+\clearpage\pdfbookmark[1]{46 a 50. Reproducción y defensa práctica}{b2x9}
+{\LARGE\bfseries Reproducción y defensa práctica\par}
+{\small\color{vino}Tablas 5.5 y 5.10, pp. 67 y 75. Anexo B, pp. 129–131\par}
+\hypertarget{p2x46}{}\preg{46}{¿Qué artefacto conservaría para comparar dos versiones?}{Guardaría la clave de matrícula, semana, etiqueta, elegibilidad, probabilidad, semilla y versión del procesamiento. Eso permite distinguir una variación del modelo de un cambio de población o de alineación.}
+\hypertarget{p2x47}{}\preg{47}{¿Por qué no comparar archivos de predicción por el número de fila?}{Al pasar de 29 196 a 29 195 matrículas puede desplazarse la posición de muchas filas. Alinearía por módulo, presentación y estudiante y comprobaría las etiquetas. El proyecto conserva metadatos de la versión anterior para ello.}
+\hypertarget{p2x48}{}\preg{48}{¿Puede reconstruir la caída de primero a quinto sin entrenar otra vez?}{Sí, si conservo las predicciones de P0 para todas las matrículas. En semana 12 calculo AUC con la máscara activa y después con todas, ordeno los cinco valores y comparo rangos. Es una reevaluación de la población.}
+\hypertarget{p2x49}{}\preg{49}{¿Qué resultado merece una réplica independiente?}{Repetiría el factorial de fuga bajo una fecha de publicación realmente registrada y con estudiantes de otra plataforma. Así comprobaría si sigue predominando la fuga de evaluaciones y si persiste el deterioro de calibración.}
+\hypertarget{p2x50}{}\preg{50}{¿Cómo defendería el aporte ante un equipo de software educativo?}{Entregaría reglas verificables para cada fecha, pruebas de que el futuro no altera el pasado y evidencia del costo de incumplirlas. Eso permite revisar un sistema de alerta antes de decidir qué modelo integrar en Moodle.}
+\vfill\small\hyperlink{d2}{Volver a la estrategia de este bloque}\hfill Preguntas 46 a 50 de 50
+
+\clearpage\renewcommand{\docente}{Yessenia Deysi Yari Ramos}
+\hypertarget{d3}{}\pdfbookmark[0]{Yessenia Deysi Yari Ramos}{doc3}
+{\LARGE\bfseries Yessenia Deysi Yari Ramos\par}
+{\large\color{vino}Visión computacional y robustez de representaciones\par}
+\smallskip
+Su ficha declara visión computacional, procesamiento de imágenes e IA. El curso de visión que mencionaste permite usar analogías con fotogramas, sujetos y resolución, manteniendo el problema de OULAD como objeto de cada respuesta. \href{https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=14141}{Perfil en CONCYTEC.}
+\sub{Tres preguntas para empezar}
+\hyperlink{p3x1}{\textbf{1.} ¿En qué se parece evaluar esta secuencia a trabajar con video?}\par
+\hyperlink{p3x13}{\textbf{13.} ¿Una semana previa a la matrícula queda totalmente invisible?}\par
+\hyperlink{p3x44}{\textbf{44.} ¿Qué ejemplo muestra peor calibración pese a mejor orden?}\par
+\sub{Qué ampliar en la sustentación}
+Sustituye una frase del guion por la explicación que mejor responda al jurado. Conserva los diez minutos de exposición.
+\par\smallskip\textbf{\color{vino}Diapositivas 5 y 6. Qué conserva la representación}\par Guía pp. 6–7. Compara dos historias con igual total y distinto orden. Explica por qué el registro faltante, la inactividad y una baja tienen significados diferentes. Para ilustrar dependencia, usa la analogía de fotogramas del mismo sujeto.\par
+\par\smallskip\textbf{\color{vino}Diapositiva 8. Qué protege cada máscara}\par Guía pp. 9 y 14. La máscara triangular protege del futuro. La activa selecciona semanas para pérdida y métricas. Reserva la precisión sobre posiciones previas al alta para la pregunta 13.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 9 y 10. Interpretar las curvas}\par Guía pp. 10–11 y 16. Señala la escala de cada panel y explica una barra de incertidumbre. Ten listo el ejemplo del CMH en P2, semana 8, donde suben al mismo tiempo el AUC y el error de calibración.\par
+\sub{Respuesta de apertura para ensayar}
+Una red causal aún puede recibir información futura si el agregado de la semana ya la contiene. Por eso modifiqué eventos posteriores y comprobé también las variables desde los archivos originales.
+\sub{Acceso directo por número}
+\hyperlink{p3x1}{1--5}\enspace \hyperlink{p3x6}{6--10}\enspace \hyperlink{p3x11}{11--15}\enspace \hyperlink{p3x16}{16--20}\enspace \hyperlink{p3x21}{21--25}\enspace \hyperlink{p3x26}{26--30}\enspace \hyperlink{p3x31}{31--35}\enspace \hyperlink{p3x36}{36--40}\enspace \hyperlink{p3x41}{41--45}\enspace \hyperlink{p3x46}{46--50}\enspace 
+\clearpage\pdfbookmark[1]{1 a 5. Del video a la secuencia educativa}{b3x0}
+{\LARGE\bfseries Del video a la secuencia educativa\par}
+{\small\color{vino}Figuras 3.1, 4.2 y 4.3, pp. 21, 49 y 51\par}
+\hypertarget{p3x1}{}\preg{1}{¿En qué se parece evaluar esta secuencia a trabajar con video?}{En ambos casos las observaciones cercanas de un mismo sujeto comparten información. Separar semanas o fotogramas al azar permitiría reconocer al sujeto. En OULAD separo estudiantes y además reservo un semestre posterior.}
+\hypertarget{p3x2}{}\preg{2}{¿Qué sería el equivalente de un fotograma en su representación?}{Cada paso resume una semana. Tiene conteos de actividad y variables de evaluación. La analogía sirve para explicar el orden temporal. Aquí las columnas tienen significado semántico y carecen de la vecindad espacial de los píxeles.}
+\hypertarget{p3x3}{}\preg{3}{¿Usaría una convolución bidimensional sobre semanas por variables?}{Tendría que justificar por qué dos columnas vecinas forman un patrón local trasladable. Reordenar columnas puede destruir esa premisa. Como alternativa evaluaría convolución temporal unidimensional con variables como canales.}
+\hypertarget{p3x4}{}\preg{4}{¿Por qué no modelar directamente los eventos irregulares?}{La semana ofrece cortes interpretables y una longitud común para los cinco métodos. A cambio pierdo tiempos exactos entre clics. Una evaluación por eventos exigiría alinear las salidas a los mismos cortes y controlar el costo.}
+\hypertarget{p3x5}{}\preg{5}{¿Cómo probaría si el orden semanal aporta señal?}{Entrenaría un control que altere el orden dentro de cada prefijo disponible, preservando sus valores y evitando semanas futuras. Compararía con la secuencia original en los mismos alumnos. Es una prueba adicional, distinta de la ablación de supervisión.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 1 a 5 de 50
+
+\clearpage\pdfbookmark[1]{6 a 10. Resolución y ventanas}{b3x1}
+{\LARGE\bfseries Resolución y ventanas\par}
+{\small\color{vino}Tablas 4.5 a 4.10, pp. 41–43. Ecuación 4.2, p. 45\par}
+\hypertarget{p3x6}{}\preg{6}{¿Qué se pierde al pasar de días a semanas?}{Pueden coincidir los clics totales de alguien que trabaja al inicio y de alguien que concentra todo al final. La fracción de días activos recupera parte del patrón. La secuencia intradiaria sigue fuera del modelo.}
+\hypertarget{p3x7}{}\preg{7}{¿Podría un corte semanal ocultar actividad de última hora?}{Sí, una entrega del día 27 entra en semana 4 y otra del día 28 aparece después. Es una consecuencia de definir la alerta al cierre. Compararía ventanas desplazadas para estudiar sensibilidad a esa frontera.}
+\hypertarget{p3x8}{}\preg{8}{¿Cuál es la unidad de los clics de OULAD?}{Son recuentos registrados por estudiante, recurso y día. El número de filas no equivale al número de clics. La tabla 4.5 permite ver por qué hay que agregar el valor de actividad antes de interpretar la intensidad.}
+\hypertarget{p3x9}{}\preg{9}{¿Qué ocurre si el curso tiene una semana sin actividad prevista?}{Una caída puede reflejar calendario y no riesgo individual. Examinaría patrones por módulo y fechas límite disponibles. El contexto ayuda, pero una semana vacía por sí sola resulta ambigua.}
+\hypertarget{p3x10}{}\preg{10}{¿Cómo compararía ventanas de dos y cuatro semanas?}{Fijaría el mismo día de predicción y la misma población, cambiando únicamente cuánto historial reciente se incluye. Comparar directamente las semanas 2 y 4 también cambia la información y la cohorte. Son preguntas diferentes.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 6 a 10 de 50
+
+\clearpage\pdfbookmark[1]{11 a 15. Máscaras y visibilidad}{b3x2}
+{\LARGE\bfseries Máscaras y visibilidad\par}
+{\small\color{vino}Secciones 4.5 y 4.6, pp. 45–50. Tabla 5.9, p. 72\par}
+\hypertarget{p3x11}{}\preg{11}{¿La máscara causal y la máscara activa son la misma?}{La causal restringe las posiciones que puede consultar la atención. La activa determina si una matrícula ya existe y sigue vigente en un corte, y qué términos entran en pérdida y métricas. Resuelven riesgos diferentes.}
+\hypertarget{p3x12}{}\preg{12}{¿La semana actual se puede atender a sí misma?}{Sí. Predigo al cierre y conozco los registros válidos de la propia semana. La diagonal queda visible. Si la predicción se formulara al inicio, tendría que desplazar las entradas para excluir lo todavía desconocido.}
+\hypertarget{p3x13}{}\preg{13}{¿Una semana previa a la matrícula queda totalmente invisible?}{En el CMH sus variables dinámicas normalizadas se ponen a cero, pero la atención causal puede consultar esa posición y siguen existiendo componentes de posición y contexto. Una máscara explícita adicional sería una variante para comprobar sensibilidad.}
+\hypertarget{p3x14}{}\preg{14}{¿Y qué sucede con las semanas posteriores al retiro?}{Para una semana activa anterior, esas posiciones son futuras y la atención causal las bloquea. Además, la máscara activa excluye los pasos posteriores de la pérdida y la evaluación. El control de cohorte relaja deliberadamente esta última selección.}
+\hypertarget{p3x15}{}\preg{15}{¿Cómo probaría la causalidad del modelo sin depender de sus gráficos?}{Mantendría fijo el prefijo y modificaría arbitrariamente los pasos posteriores con el modelo en evaluación. Las salidas tempranas deben coincidir dentro de tolerancia numérica. Después repetiría la comprobación desde los registros para cubrir también las variables.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 11 a 15 de 50
+
+\clearpage\pdfbookmark[1]{16 a 20. Regularización y generalización}{b3x3}
+{\LARGE\bfseries Regularización y generalización\par}
+{\small\color{vino}Tabla 5.6, p. 68. Tablas 5.17 y 5.18, pp. 82–83\par}
+\hypertarget{p3x16}{}\preg{16}{¿Hay riesgo de sobreajuste con setenta mil parámetros?}{Sí. El CMH tiene 73 345 parámetros y las semanas de una matrícula están correlacionadas. Usé dropout, decaimiento y parada por validación. La prueba posterior mide cómo se comporta el ajuste fuera del histórico.}
+\hypertarget{p3x17}{}\preg{17}{¿El dropout de 0.2 significa eliminar veinte por ciento de alumnos?}{Se refiere a anular aleatoriamente activaciones durante el entrenamiento. Todos los alumnos elegibles siguen en el conjunto. Al evaluar desactivo esa aleatoriedad para usar el modelo ajustado.}
+\hypertarget{p3x18}{}\preg{18}{¿Por qué una red pequeña puede superar a otra mayor?}{El tamaño añade capacidad y también dificultad de ajuste. Con 32 pasos y señales agregadas, una red recurrente puede aprovechar suficiente información. LSTM obtiene 0.785 frente a 0.783 de CMH en semana 8, una diferencia pequeña.}
+\hypertarget{p3x19}{}\preg{19}{¿La normalización utiliza información de prueba?}{Las medias y desviaciones se estiman con entrenamiento. Para las dinámicas uso semanas activas de ese conjunto. Aplico después la misma transformación a validación y prueba. La auditoría comparó esos estadísticos con los del histórico permitido.}
+\hypertarget{p3x20}{}\preg{20}{¿Qué haría ante una variable casi constante?}{Revisaría su distribución en entrenamiento. La implementación añade una constante pequeña al denominador para evitar división por cero. También comprobaría la escala de casos nuevos, pues estabilidad numérica y utilidad predictiva son cuestiones distintas.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 16 a 20 de 50
+
+\clearpage\pdfbookmark[1]{21 a 25. Cambio de dominio}{b3x4}
+{\LARGE\bfseries Cambio de dominio\par}
+{\small\color{vino}Tablas 5.2, 5.25 y 5.27, pp. 59, 94 y 100\par}
+\hypertarget{p3x21}{}\preg{21}{¿Cómo distinguiría cambio de dominio y fuga?}{Puede cambiar la distribución entre semestres aunque todas las variables respeten el tiempo. La fuga implica usar información indebida. La prueba posterior examina transferencia y el factorial introduce contaminación para medir su impacto por separado.}
+\hypertarget{p3x22}{}\preg{22}{¿Qué cambia al evaluar 2014B en lugar de 2014J?}{Cambian semestre, módulos comparables y datos de entrenamiento. En la prueba estricta de 2014B entrené con 2013B. Para 2014J sin CCC usé 2013B y 2013J. Son escenarios de robustez y no repeticiones idénticas.}
+\hypertarget{p3x23}{}\preg{23}{¿Cómo distinguiría cambio de prevalencia y cambio de concepto?}{Compararía la proporción de positivos y luego el riesgo observado dentro de perfiles semejantes entre periodos. Una variación de la primera no demuestra que cambió la relación entre variables y desenlace. Para esa segunda pregunta hacen falta resultados posteriores.}
+\hypertarget{p3x24}{}\preg{24}{¿Qué indica una caída al retirar un módulo completo?}{Sugiere dificultad para transferir a contextos curriculares distintos. También influyen el tamaño del conjunto histórico y la composición del módulo excluido. Interpretaría ese resultado junto con la prueba temporal, que plantea otra forma de transferencia.}
+\hypertarget{p3x25}{}\preg{25}{¿Aplicaría adaptación de dominio usando las etiquetas de 2014J?}{Utilizarlas para ajustar y después llamar a 2014J prueba externa invalidaría esa interpretación. Separaría un periodo para adaptación y otro posterior para evaluación. Toda adaptación con datos de destino debe declararse en el diseño.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 21 a 25 de 50
+
+\clearpage\pdfbookmark[1]{26 a 30. Ablaciones de representación}{b3x5}
+{\LARGE\bfseries Ablaciones de representación\par}
+{\small\color{vino}Tablas 5.28 y 5.29, pp. 102–103. Tabla A.1, p. 127\par}
+\hypertarget{p3x26}{}\preg{26}{¿Cómo separó el efecto de la arquitectura del efecto de supervisar cada semana?}{Comparé la misma familia de redes con pérdida en todas las semanas activas y solo en la última. En la semana 4 el AUC del CMH cayó 0.090 con el último paso. El entrenamiento explica parte del rendimiento temprano.}
+\hypertarget{p3x27}{}\preg{27}{¿Qué resultado obtuvo con las otras redes?}{La caída de semana 4 al supervisar solo el último paso fue 0.046 en LSTM y 0.045 en GRU. El patrón en tres arquitecturas sugiere que alinear la pérdida con las salidas tempranas es importante.}
+\hypertarget{p3x28}{}\preg{28}{¿Eliminar variables estáticas equivale a anonimizar?}{No. Una secuencia de actividad puede seguir siendo singular y algunos atributos funcionan como sustitutos de otros. La ablación mide información predictiva. La privacidad requiere examinar además identificadores, combinaciones raras y acceso.}
+\hypertarget{p3x29}{}\preg{29}{¿Cómo detectaría dependencia excesiva de una variable?}{Compararía una ablación con reentrenamiento y una perturbación en prueba que conserve valores plausibles. La primera mide capacidad de compensar la ausencia. La segunda mide cuánto depende de la variable el modelo ya ajustado.}
+\hypertarget{p3x30}{}\preg{30}{¿Qué aprendería al quitar la posición semanal del Transformer?}{Evaluaría si el índice explícito aporta sobre el contenido y las restricciones causales. La ablación del anexo A estudia esa decisión. Incluso sin posición aprendida, variables acumuladas y plazos pueden revelar el avance del curso.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 26 a 30 de 50
+
+\clearpage\pdfbookmark[1]{31 a 35. Lectura crítica de curvas}{b3x6}
+{\LARGE\bfseries Lectura crítica de curvas\par}
+{\small\color{vino}Figuras 3.6, 5.3 y 5.4, pp. 29, 78 y 81\par}
+\hypertarget{p3x31}{}\preg{31}{¿Por qué el AUC ilustrativo de la figura 3.6 difiere de su tabla principal?}{La figura 3.6 calcula el AUC después de promediar las probabilidades de las diez semillas y obtiene 0.787. La tabla 5.12 calcula primero cada AUC y luego su media, 0.783. El orden de los pares puede cambiar al promediar.}
+\hypertarget{p3x32}{}\preg{32}{¿Qué punto de la curva ROC elegiría si las falsas alarmas son costosas?}{Fijaría un máximo admisible de falsos positivos y elegiría en validación el umbral que logre mayor sensibilidad dentro de ese límite. Luego comprobaría la tasa real en el semestre posterior.}
+\hypertarget{p3x33}{}\preg{33}{¿Una curva ROC puede cruzar a otra aunque su AUC sea mayor?}{Sí. El área resume todos los umbrales. Un modelo puede tener mejor área global y menor sensibilidad en la región que tolera el tutor. Estudiaría esa región antes de convertir un liderazgo medio en política.}
+\hypertarget{p3x34}{}\preg{34}{¿Qué significa un punto debajo de la diagonal de calibración?}{Si el eje horizontal es probabilidad predicha y el vertical frecuencia observada, el modelo sobreestima el riesgo en ese grupo. Miraría además cuántas matrículas forman el punto antes de interpretar una desviación grande.}
+\hypertarget{p3x35}{}\preg{35}{¿Diez intervalos de ECE bastan para descartar errores locales?}{Un promedio ponderado puede ocultar grupos pequeños o errores que se compensan dentro del intervalo. Usé diez intervalos uniformes. Complementaría con recuentos, curvas y sensibilidad a agrupaciones alternativas, sobre todo cerca del umbral de acción.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 31 a 35 de 50
+
+\clearpage\pdfbookmark[1]{36 a 40. Falsos positivos y casos difíciles}{b3x7}
+{\LARGE\bfseries Falsos positivos y casos difíciles\par}
+{\small\color{vino}Tabla 4.15, p. 54. Tablas 5.12 y 5.20, pp. 78 y 86\par}
+\hypertarget{p3x36}{}\preg{36}{¿La estudiante A fue un falso negativo?}{Depende del umbral. En semana 4 el CMH le asignó 0.161 y terminó reprobando. Con un umbral hipotético de 0.5 habría sido un falso negativo. El análisis principal evita imponer esa política.}
+\hypertarget{p3x37}{}\preg{37}{¿Todos los modelos se equivocaron igual con ella?}{En semana 8 boosting le asignó 0.758 y el CMH 0.234. El caso muestra trayectorias individuales muy distintas incluso con AUC agregados cercanos. Un ejemplo individual no establece superioridad poblacional.}
+\hypertarget{p3x38}{}\preg{38}{¿Cómo analizaría falsos positivos persistentes?}{Fijaría el umbral fuera de prueba, agruparía por estudiante y contaría alertas consecutivas entre quienes finalmente aprobaron. Revisaría calendario y perfiles de actividad. Así separaría alertas aisladas de carga repetitiva.}
+\hypertarget{p3x39}{}\preg{39}{¿Puede la falta de registros parecer una señal útil por error?}{Una interrupción de plataforma puede generar ceros en muchos alumnos. Buscaría caídas simultáneas por módulo y día y contrastaría con incidencias técnicas. OULAD por sí solo no permite atribuir todo silencio al comportamiento individual.}
+\hypertarget{p3x40}{}\preg{40}{¿Un mejor Brier garantiza menos falsos negativos?}{Brier mide el error cuadrático de probabilidades en todos los casos. Los falsos negativos dependen de dónde coloco el umbral. En semana 8 LSTM lidera en Brier, pero para contar omisiones necesitaría definir esa regla.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 36 a 40 de 50
+
+\clearpage\pdfbookmark[1]{41 a 45. Robustez a contaminación}{b3x8}
+{\LARGE\bfseries Robustez a contaminación\par}
+{\small\color{vino}Figura 5.6 y tablas 5.19 a 5.21, pp. 85–88\par}
+\hypertarget{p3x41}{}\preg{41}{¿La fuga equivale a añadir ruido aleatorio?}{En P1 y P2 introduzco información posterior vinculada al desenlace. Ese cambio puede mejorar artificialmente la separación. El ruido aleatorio plantea otra pregunta sobre sensibilidad a perturbaciones sin información privilegiada.}
+\hypertarget{p3x42}{}\preg{42}{¿Puede señalar qué variables se mantuvieron limpias?}{En P1 mantuve los clics semanales por tipo y alteré tres agregados. En P2 conservé el calendario de límites vencidos y alteré cinco variables. La etiqueta final, la baja como predictor y el examen final quedaron excluidos.}
+\hypertarget{p3x43}{}\preg{43}{¿Por qué estudiar ambas fugas si ya conoce cada una por separado?}{Los efectos pueden solaparse. En semana 4 el CMH mejora 0.097 por actividad y 0.150 por evaluaciones, pero 0.167 al combinarlas. El factorial identifica que sumar ambas mejoras exageraría el efecto conjunto.}
+\hypertarget{p3x44}{}\preg{44}{¿Qué ejemplo muestra peor calibración pese a mejor orden?}{En la semana 8, la fuga de evaluaciones mejora el ROC-AUC de CMH en 0.102 y aumenta su ECE en 0.079. El modelo ordena mejor los pares con información privilegiada y sus probabilidades se alejan de las frecuencias observadas.}
+\hypertarget{p3x45}{}\preg{45}{¿Cómo comprobaría sensibilidad a una fuga más sutil?}{Variaría gradualmente la ventana futura o la proporción de matrículas afectadas y repetiría el contraste pareado. Mis cifras corresponden a agregados de curso completo. No permiten interpolar el efecto de adelantar solamente un día.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 41 a 45 de 50
+
+\clearpage\pdfbookmark[1]{46 a 50. Despliegue y validación independiente}{b3x9}
+{\LARGE\bfseries Despliegue y validación independiente\par}
+{\small\color{vino}Tablas 5.18 y 5.27, pp. 83 y 100. Futuro, p. 118\par}
+\hypertarget{p3x46}{}\preg{46}{¿Necesitaría una GPU para ejecutar las predicciones?}{Los experimentos se hicieron en CPU. La tabla 5.18 informa 1.23 segundos de inferencia para CMH sobre el lote y los cortes medidos. Para prometer latencia en producción habría que incluir extracción, carga y concurrencia.}
+\hypertarget{p3x47}{}\preg{47}{¿Compararía velocidad por alumno dividiendo el tiempo del lote?}{Esa división estima costo medio bajo procesamiento por lotes. Una solicitud aislada incluye gastos fijos y puede aprovechar menos paralelismo. Mediría ambos escenarios en el sistema de destino.}
+\hypertarget{p3x48}{}\preg{48}{¿Cómo validaría un cambio de plataforma educativa?}{Comprobaría equivalencia de recursos y marcas temporales, reconstruiría la regla activa local y reservaría una edición futura. Reportaría cobertura de variables, calibración y rendimiento por curso antes de transferir cualquier conclusión.}
+\hypertarget{p3x49}{}\preg{49}{¿Mostraría los pesos de atención como explicación al tutor?}{Podría mostrarlos como una descripción del cálculo interno. Para justificar importancia verificaría qué cambia al perturbar semanas plausibles y contrastaría métodos. Un peso alto por sí solo no demuestra la causa del desenlace.}
+\hypertarget{p3x50}{}\preg{50}{¿Qué le pediría al siguiente estudio para considerar robusta la alerta?}{Fechas observadas de disponibilidad, prueba institucional independiente y medición del tiempo útil antes de la baja. La cercanía entre modelos en OULAD es un resultado de referencia. La utilidad operativa requiere evaluar la intervención.}
+\vfill\small\hyperlink{d3}{Volver a la estrategia de este bloque}\hfill Preguntas 46 a 50 de 50
+
+\clearpage\renewcommand{\docente}{Juan Carlos Gutiérrez Cáceres}
+\hypertarget{d4}{}\pdfbookmark[0]{Juan Carlos Gutiérrez Cáceres}{doc4}
+{\LARGE\bfseries Juan Carlos Gutiérrez Cáceres\par}
+{\large\color{vino}Redes neuronales y reconocimiento de patrones\par}
+\smallskip
+El perfil incluye aprendizaje profundo, redes complejas, reconocimiento de patrones y sistemas dinámicos. El curso de IA que indicaste orienta la simulación hacia los mecanismos del CMH, los controles experimentales y los límites de la interpretación. \href{https://ctivitae.concytec.gob.pe/appDirectorioCTI/VerDatosInvestigador.do?id_investigador=14249}{Perfil en CONCYTEC.}
+\sub{Tres preguntas para empezar}
+\hyperlink{p4x8}{\textbf{8.} ¿Por qué divide el producto escalar entre cuatro?}\par
+\hyperlink{p4x23}{\textbf{23.} ¿Qué gradiente recibe un logit inactivo?}\par
+\hyperlink{p4x41}{\textbf{41.} ¿Puede el CMH perder frente a boosting y el primer puesto seguir incierto?}\par
+\sub{Qué ampliar en la sustentación}
+Sustituye una frase del guion por la explicación que mejor responda al jurado. Conserva los diez minutos de exposición.
+\par\smallskip\textbf{\color{vino}Diapositivas 5 y 8. Del patrón a la salida}\par Guía pp. 6, 9 y 14. Prepara un dibujo de una semana con proyección dinámica, contexto y posición. Explica la consulta de la semana cuatro y reserva las dimensiones por cabeza para la repregunta.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 8 y 9. Supervisión y costo}\par Guía pp. 9–10, 15 y 18. Contrasta el entrenamiento semanal con el último paso. Ten a mano la caída de 0.090 en semana 4 para CMH. Compara el costo con LSTM y señala el alcance de la medición en CPU.\par
+\par\smallskip\textbf{\color{vino}Diapositivas 10 y 12. Alcance de la evidencia}\par Guía pp. 11, 13 y 17. Distingue la comparación entre líderes del contraste CMH frente a boosting. Si pregunta por grafos, explica cómo reconstruir las aristas al corte antes de calcular centralidades.\par
+\sub{Respuesta de apertura para ensayar}
+La arquitectura define qué dependencias puede representar. La supervisión define qué salidas reciben señal de aprendizaje. Al cambiar solo la supervisión del CMH, el AUC de la semana cuatro cayó 0.090.
+\sub{Acceso directo por número}
+\hyperlink{p4x1}{1--5}\enspace \hyperlink{p4x6}{6--10}\enspace \hyperlink{p4x11}{11--15}\enspace \hyperlink{p4x16}{16--20}\enspace \hyperlink{p4x21}{21--25}\enspace \hyperlink{p4x26}{26--30}\enspace \hyperlink{p4x31}{31--35}\enspace \hyperlink{p4x36}{36--40}\enspace \hyperlink{p4x41}{41--45}\enspace \hyperlink{p4x46}{46--50}\enspace 
+\clearpage\pdfbookmark[1]{1 a 5. Qué patrón aprende el clasificador}{b4x0}
+{\LARGE\bfseries Qué patrón aprende el clasificador\par}
+{\small\color{vino}Capítulo 3, pp. 19–28. Tabla 4.14, p. 53\par}
+\hypertarget{p4x1}{}\preg{1}{¿Cómo formaliza el patrón que desea reconocer?}{Para cada matrícula activa y semana estimo la probabilidad de terminar en retiro o reprobación condicionada al historial disponible y al contexto inicial. El resultado objetivo se mantiene fijo. La información condicionante cambia con el tiempo.}
+\hypertarget{p4x2}{}\preg{2}{¿Es una serie temporal univariada?}{La entrada dinámica es multivariada, con 15 componentes por semana. Se añaden 48 componentes estáticos. Predigo una etiqueta final binaria usando prefijos sucesivos, en lugar de extrapolar el próximo conteo de clics.}
+\hypertarget{p4x3}{}\preg{3}{¿Qué diferencia hay entre la trayectoria y el estado de riesgo?}{La trayectoria contiene las observaciones acumuladas. El estado interno resume parte de esa historia. La probabilidad de riesgo es una proyección escalar del estado. Dos trayectorias distintas pueden producir probabilidades similares.}
+\hypertarget{p4x4}{}\preg{4}{¿Es razonable suponer que el proceso es estacionario?}{El calendario de tareas y la composición de la cohorte cambian. El protocolo conserva la semana y evalúa por corte, sin exigir que el riesgo permanezca constante. Las diferencias entre periodos justifican comprobar transferencia.}
+\hypertarget{p4x5}{}\preg{5}{¿Puede hablar de causalidad porque su Transformer es causal?}{El término indica que cada posición solo consulta el presente y el pasado. Eso preserva la dirección temporal. Estimar si estudiar más evita reprobar requeriría tratar confusión e intervención, algo distinto del objetivo predictivo.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 1 a 5 de 50
+
+\clearpage\pdfbookmark[1]{6 a 10. Álgebra de la atención}{b4x1}
+{\LARGE\bfseries Álgebra de la atención\par}
+{\small\color{vino}Figuras 3.5 y 4.2, pp. 27 y 49. Tabla 5.6, p. 68\par}
+\hypertarget{p4x6}{}\preg{6}{¿De dónde provienen Q, K y V?}{Son proyecciones aprendidas de la representación semanal. La consulta de una semana se compara con las claves disponibles. Los pesos obtenidos combinan los vectores de valor para producir una representación contextual.}
+\hypertarget{p4x7}{}\preg{7}{¿Cuánto mide cada cabeza?}{La dimensión del modelo es 64 y hay cuatro cabezas. Cada una usa 16 componentes por posición. Con 32 semanas, la matriz de afinidades por cabeza tiene 32 filas y 32 columnas antes de aplicar la restricción causal.}
+\hypertarget{p4x8}{}\preg{8}{¿Por qué divide el producto escalar entre cuatro?}{El factor es la raíz de la dimensión de clave. Aquí la raíz de 16 es cuatro. Escalar limita el crecimiento típico de los puntajes y reduce la tendencia de softmax a concentrarse prematuramente.}
+\hypertarget{p4x9}{}\preg{9}{¿Qué ocurre exactamente en la fila de la semana cuatro?}{En esa fila las claves de las semanas uno a cuatro pueden recibir peso. Los puntajes de la cinco en adelante se llevan a menos infinito antes de softmax. La suma de los pesos permitidos es uno antes del dropout.}
+\hypertarget{p4x10}{}\preg{10}{¿Cuántos pares de posiciones son visibles en una cabeza?}{Con la diagonal incluida son 32 por 33 dividido entre dos, es decir, 528 pares permitidos. La implementación densa calcula inicialmente 1 024 puntajes por cabeza. Enmascarar no garantiza ahorrar el cálculo de los demás.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 6 a 10 de 50
+
+\clearpage\pdfbookmark[1]{11 a 15. Representación y arquitectura}{b4x2}
+{\LARGE\bfseries Representación y arquitectura\par}
+{\small\color{vino}Sección 4.6, pp. 46–53. Anexo A, pp. 126–127\par}
+\hypertarget{p4x11}{}\preg{11}{¿Cómo combina atributos estáticos y dinámicos con tamaños distintos?}{Proyecto por separado las 15 variables semanales y las 48 estáticas al mismo espacio de dimensión 64. Sumo ambas representaciones y el vector de posición. El contexto estático se reutiliza en los distintos pasos.}
+\hypertarget{p4x12}{}\preg{12}{¿Por qué no concatenar siempre como en las recurrentes?}{La proyección separada produce componentes compatibles para la suma y mantiene dimensión 64. En las recurrentes concatené 63 entradas. Para atribuir una ventaja a la fusión tendría que compararla dentro de una misma arquitectura.}
+\hypertarget{p4x13}{}\preg{13}{¿Para qué sirve la conexión residual?}{Suma la entrada del bloque con la transformación aprendida. Facilita conservar información y proporciona una ruta directa a los gradientes. El CMH usa dos bloques. Su contribución aislada requeriría retirar esa conexión y repetir el ajuste.}
+\hypertarget{p4x14}{}\preg{14}{¿La normalización de capa es igual al escalado del conjunto?}{El escalado usa estadísticas ajustadas en entrenamiento sobre las variables de entrada. La normalización de capa opera dentro de la red sobre componentes de una representación. Resuelven problemas de escala en etapas distintas.}
+\hypertarget{p4x15}{}\preg{15}{¿Cómo se obtiene una probabilidad al final del bloque?}{Normalizo el estado semanal, aplico una proyección lineal con sesgo y convierto el logit mediante la sigmoide. El resultado queda entre cero y uno. Su calibración debe comprobarse empíricamente con frecuencias observadas.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 11 a 15 de 50
+
+\clearpage\pdfbookmark[1]{16 a 20. Memoria recurrente y dinámica}{b4x3}
+{\LARGE\bfseries Memoria recurrente y dinámica\par}
+{\small\color{vino}Figuras 3.2 a 3.4, pp. 24–25. Figura 4.3, p. 51\par}
+\hypertarget{p4x16}{}\preg{16}{¿Cuál es el estado de una LSTM?}{Mantiene una memoria de celda y un estado oculto. Las compuertas de olvido y entrada controlan qué se conserva y añade. La compuerta de salida regula qué se expone al siguiente cálculo y a la predicción.}
+\hypertarget{p4x17}{}\preg{17}{¿Qué simplifica una GRU?}{Integra la memoria en un estado oculto y usa compuertas de reinicio y actualización. La implementación tiene 24 833 parámetros frente a 33 089 de LSTM. Menos parámetros no garantizan menor tiempo en cada plataforma.}
+\hypertarget{p4x18}{}\preg{18}{¿Por qué puede ser problemática una BiLSTM?}{Si procesa el curso completo, el estado inverso de la semana cuatro incorpora semanas posteriores. Sería válida para un prefijo realmente truncado y una salida al final del prefijo. Habría que repetir ese procedimiento por corte.}
+\hypertarget{p4x19}{}\preg{19}{¿Una red recurrente sólo depende del último dato?}{El siguiente estado usa la entrada actual y el estado previo, que resume historia. Esa memoria puede perder detalles. El Transformer dispone de acceso directo a representaciones anteriores permitidas y ofrece otra forma de modelar dependencias.}
+\hypertarget{p4x20}{}\preg{20}{¿Puede interpretar el estado oculto como una medida real de motivación?}{Es una representación ajustada para predecir el resultado final. Para asociar una dimensión con motivación harían falta medidas externas y validación. Los clics y las entregas por sí solos admiten varias explicaciones.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 16 a 20 de 50
+
+\clearpage\pdfbookmark[1]{21 a 25. Pérdida y propagación del gradiente}{b4x4}
+{\LARGE\bfseries Pérdida y propagación del gradiente\par}
+{\small\color{vino}Sección 4.6, pp. 48–54. Tabla 5.28, p. 102\par}
+\hypertarget{p4x21}{}\preg{21}{¿Cómo define la pérdida multihorizonte?}{Aplico entropía cruzada binaria ponderada a cada logit semanal con la misma etiqueta final. Multiplico por el indicador de actividad, sumo y divido entre la cantidad de pares activos. Así entreno explícitamente las salidas tempranas.}
+\hypertarget{p4x22}{}\preg{22}{¿Repetir la etiqueta final en cada semana introduce fuga?}{La etiqueta histórica se usa para calcular la pérdida durante el entrenamiento. El riesgo de fuga aparecería si se incorpora como entrada o si sus resultados históricos aún no estaban publicados al entrenar. El calendario se examinó por separado.}
+\hypertarget{p4x23}{}\preg{23}{¿Qué gradiente recibe un logit inactivo?}{Su término directo de pérdida queda multiplicado por cero. Una posición anterior aún podría influir en una salida posterior mediante el estado o la atención. Conviene distinguir el enmascaramiento de la pérdida de las rutas internas de información.}
+\hypertarget{p4x24}{}\preg{24}{¿Por qué una red supervisada al final puede fallar temprano?}{La optimización recompensa directamente el último estado y puede apoyarse en señales tardías. Al usar solo el último paso activo, el AUC de semana 4 cayó 0.090 en CMH. El objetivo de aprendizaje importa para el horizonte.}
+\hypertarget{p4x25}{}\preg{25}{¿Cómo determina el último paso si hubo matrícula tardía?}{Busco el índice más alto con máscara activa. Contar los unos y restar uno presupone que la actividad empieza en la primera posición. Una matrícula activa solo en las semanas tres y cuatro ilustra por qué ese atajo falla.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 21 a 25 de 50
+
+\clearpage\pdfbookmark[1]{26 a 30. Redes complejas como extensión}{b4x5}
+{\LARGE\bfseries Redes complejas como extensión\par}
+{\small\color{vino}Estructura OULAD, pp. 39–43. Diseños hipotéticos para ampliar la tesis\par}
+\hypertarget{p4x26}{}\preg{26}{¿Podría formular OULAD como una red bipartita?}{Sí. Un lado representaría estudiantes y el otro recursos. Una arista indicaría interacción acumulada hasta el corte. Para conservar la tarea definiría además módulo, edición y semana. Esta extensión no fue parte de los cinco modelos.}
+\hypertarget{p4x27}{}\preg{27}{¿Dónde se filtraría el futuro en una red de interacciones?}{Incluso si corto los clics del alumno objetivo, una centralidad calculada sobre el grafo final incorpora interacciones futuras de otros. Reconstruiría el grafo disponible en cada corte y auditaría sus estadísticas.}
+\hypertarget{p4x28}{}\preg{28}{¿Qué problema tendría conectar alumnos por recursos compartidos?}{Los recursos obligatorios pueden crear similitud entre casi todos los estudiantes. Analizaría popularidad, ponderación y módulo antes de atribuir afinidad. También comprobaría si esa relación añade señal sobre los conteos ya disponibles.}
+\hypertarget{p4x29}{}\preg{29}{¿Podría usar una red neuronal de grafos con alumnos nuevos?}{Plantearía un método inductivo que aprenda una función sobre atributos y vecinos admisibles. Los estudiantes de prueba entrarían con la información disponible al corte. Declararía si el procedimiento consulta otras interacciones del mismo periodo.}
+\hypertarget{p4x30}{}\preg{30}{¿Cómo compararía una GNN con el CMH sin favorecerla?}{Mantendría estudiantes, periodos, cortes y etiquetas. Añadiría una referencia con los mismos agregados de red. Así separaría, hasta donde permita el diseño, el valor de las relaciones del valor del algoritmo que las procesa.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 26 a 30 de 50
+
+\clearpage\pdfbookmark[1]{31 a 35. No linealidad y complejidad}{b4x6}
+{\LARGE\bfseries No linealidad y complejidad\par}
+{\small\color{vino}Tablas 5.12 y 5.18, pp. 78 y 83. Tabla 5.29, p. 103\par}
+\hypertarget{p4x31}{}\preg{31}{¿El buen desempeño de la logística implica que la tarea es lineal?}{Las entradas ya incluyen transformaciones, máximos y resúmenes temporales. La logística es lineal en el logit sobre esa representación. Un resultado competitivo no demuestra linealidad respecto de los registros crudos.}
+\hypertarget{p4x32}{}\preg{32}{¿Qué interacción podría aprender un árbol?}{Podría separar primero por tareas pendientes y luego por caída de actividad. Así el mismo descenso de clics puede recibir distinta valoración según el cumplimiento. Es una hipótesis ilustrativa, no una regla extraída de los árboles entrenados.}
+\hypertarget{p4x33}{}\preg{33}{¿Por qué la complejidad cuadrática de atención no decide aquí?}{La secuencia tiene 32 pasos. El costo incluye proyecciones, capas internas y entrenamiento. El tiempo medido del CMH fue mayor, pero no puedo atribuir toda la diferencia al término cuadrático sin perfilar cada operación.}
+\hypertarget{p4x34}{}\preg{34}{¿Es legítimo comparar parámetros de árboles y redes?}{Los pesos densos y los nodos de árboles representan operaciones distintas. Además, las familias tabulares tienen clasificadores por corte. Prefiero comparar tiempo de entrenamiento, memoria e inferencia bajo la misma tarea y detallar cómo cuento cada modelo.}
+\hypertarget{p4x35}{}\preg{35}{¿Qué explicaría que el CMH consuma más memoria?}{Almacena estados intermedios y matrices de atención durante el ajuste. La tabla 5.18 registra un incremento de pico de 137 MB para CMH y 133 MB para LSTM. Para aislar componentes necesitaría perfilar asignaciones y tamaños de lote.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 31 a 35 de 50
+
+\clearpage\pdfbookmark[1]{36 a 40. Patrones temporales y sensibilidad}{b4x7}
+{\LARGE\bfseries Patrones temporales y sensibilidad\par}
+{\small\color{vino}Tablas 5.20, 5.22 y 5.27, pp. 86, 90 y 100\par}
+\hypertarget{p4x36}{}\preg{36}{¿Cómo distinguiría tendencia y nivel de actividad?}{Dos estudiantes pueden tener la misma media con trayectorias opuestas. La intensidad relativa compara con la historia previa y la secuencia conserva el orden. Evaluaría pares con niveles parecidos y distinta trayectoria para probar sensibilidad.}
+\hypertarget{p4x37}{}\preg{37}{¿Podría demostrar que la dinámica es caótica?}{No tengo evidencia para ello. Observo secuencias cortas, agregadas y afectadas por calendarios externos. Una diferencia de predicciones ante una perturbación puede reflejar sensibilidad del clasificador, insuficiente para identificar caos en el proceso educativo.}
+\hypertarget{p4x38}{}\preg{38}{¿Un riesgo semanal debe subir de forma monótona?}{Puede disminuir tras una entrega o recuperación de actividad. En la estudiante A, el CMH pasa de 0.277 en semana 2 a 0.161 en semana 4. La etiqueta final permanece fija y la estimación se actualiza con nueva evidencia.}
+\hypertarget{p4x39}{}\preg{39}{¿Qué control aislaría un cambio brusco de actividad?}{Alteraría un tramo pasado dentro de un historial plausible y recalcularía también sus variables derivadas. Observaría cambios de riesgo en cortes posteriores. El ejercicio mide sensibilidad del modelo, no el efecto causal de modificar hábitos.}
+\hypertarget{p4x40}{}\preg{40}{¿Qué significa estabilidad temporal en sus conclusiones?}{Se mantiene la proximidad entre arquitecturas en las pruebas estrictas, con brechas menores que 0.024. El nivel absoluto y el líder varían. La estabilidad que defiendo corresponde a esa conclusión comparativa.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 36 a 40 de 50
+
+\clearpage\pdfbookmark[1]{41 a 45. Interpretación de resultados y sesgos}{b4x8}
+{\LARGE\bfseries Interpretación de resultados y sesgos\par}
+{\small\color{vino}Tablas 5.13, 5.19, 5.20 y 5.26, pp. 79 y 85–97\par}
+\hypertarget{p4x41}{}\preg{41}{¿Puede el CMH perder frente a boosting y el primer puesto seguir incierto?}{Sí. En semana 8 el segundo es LSTM. El contraste CMH frente a boosting de la tabla 5.13 enfrenta otro par. Una ventaja frente al tercero puede coexistir con incertidumbre frente al segundo.}
+\hypertarget{p4x42}{}\preg{42}{¿Los cinco modelos son estadísticamente indistinguibles?}{Algunas comparaciones concretas sí presentan diferencias, como CMH frente a GRU en semana 8. La afirmación central distingue la brecha pequeña entre extremos y la incertidumbre entre los dos primeros. No establece equivalencia entre todos.}
+\hypertarget{p4x43}{}\preg{43}{¿Por qué obtener 0.929 en semana 4 sería sospechoso aquí?}{En la tabla 5.19 corresponde a boosting con ambas fugas, frente a 0.747 en P0. Sé que es una cifra contaminada por cómo se construyeron los agregados. Un AUC alto aislado no basta para diagnosticar fuga en otro estudio.}
+\hypertarget{p4x44}{}\preg{44}{¿Es correcto dividir 0.178 entre 0.015 y decir que el protocolo importa doce veces más?}{Compararía órdenes de magnitud. Una cifra es un cambio por contaminación y la otra un límite de dispersión entre modelos, con bloques y agregaciones diferentes. Su cociente no estima una importancia relativa universal.}
+\hypertarget{p4x45}{}\preg{45}{¿Qué ocurriría si promediara los rankings de las semanas?}{Obtendría un resumen que asigna el mismo peso a cada horizonte y pierde las distancias. Dos casi empates y una ventaja amplia podrían parecer equivalentes a cambios menores. Por eso muestro posición, rango e intervalo por corte.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 41 a 45 de 50
+
+\clearpage\pdfbookmark[1]{46 a 50. Defensa final y trabajo futuro}{b4x9}
+{\LARGE\bfseries Defensa final y trabajo futuro\par}
+{\small\color{vino}Capítulo 6, pp. 115–118. Anexo A, pp. 126–127\par}
+\hypertarget{p4x46}{}\preg{46}{¿En qué sentido su Transformer es una adaptación?}{Uso bloques conocidos con atención causal, proyección de actividad y contexto, posición semanal y salidas de riesgo en múltiples horizontes. El aporte defendido es la evaluación reproducible y la cuantificación de decisiones, no una operación de atención inédita.}
+\hypertarget{p4x47}{}\preg{47}{¿Qué pasaría si otro investigador propone una arquitectura superior?}{Podría evaluarla con los mismos cortes y población, midiendo diferencias pareadas y costo. Una mejora robusta actualizaría la comparación de modelos. Las reglas para impedir que el futuro entre en el pasado seguirían siendo necesarias.}
+\hypertarget{p4x48}{}\preg{48}{¿Qué experimento distinguiría falta de datos y falta de capacidad?}{Construiría curvas de aprendizaje con subconjuntos crecientes de estudiantes históricos y varias capacidades de red. Mantendría el semestre de prueba fijo y seleccionaría en validación. Comparar brechas de entrenamiento y validación orientaría la interpretación.}
+\hypertarget{p4x49}{}\preg{49}{¿Qué aportaría un modelo de supervivencia?}{Permitiría estudiar tiempo hasta un evento y riesgo condicionado a seguir activo. Definiría por separado retiro y finalización, además de censura. Mi tarea actual estima un desenlace final desde distintos prefijos. Cambiar el objetivo exige nuevas métricas.}
+\hypertarget{p4x50}{}\preg{50}{¿Cuál es su conclusión científica más defendible en una frase?}{En los cortes principales de OULAD, la distancia entre cinco modelos fue menor que 0.015 de ROC-AUC, mientras que adelantar agregados elevó esa métrica entre 0.059 y 0.178. La validez de la comparación depende de controlar qué información estaba disponible.}
+\vfill\small\hyperlink{d4}{Volver a la estrategia de este bloque}\hfill Preguntas 46 a 50 de 50
+\end{document}

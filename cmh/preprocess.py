@@ -43,6 +43,8 @@ KEY = ["code_module", "code_presentation", "id_student"]
 
 def _read(raw_dir, name, **kw):
     path = os.path.join(raw_dir, name)
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        path += ".gz"                          # también acepta los CSV comprimidos (studentVle.csv.gz)
     df = pd.read_csv(path, na_values=["?", ""], **kw)
     return df
 
@@ -68,12 +70,13 @@ def build_enrollments(info: pd.DataFrame, reg: pd.DataFrame, n_weeks: int) -> pd
     """Une demografía + matrícula, define la etiqueta y descarta matrículas sin semanas válidas."""
     enr = info.merge(reg, on=KEY, how="left")
     enr["y"] = enr["final_result"].isin(["Withdrawn", "Fail"]).astype(np.int8)
-    alive = alive_mask(enr["date_unregistration"].to_numpy(), n_weeks)
-    keep = alive.any(axis=1)          # quien se retiró antes del día 7 no tiene ningún corte útil
+    alive = alive_mask(enr["date_unregistration"].to_numpy(), n_weeks,
+                       enr["date_registration"].to_numpy())
+    keep = alive.any(axis=1)          # sin ninguna semana activa (retiro antes del día 7 o matrícula de un solo día)
     n_drop = int((~keep).sum())
     enr = enr.loc[keep].reset_index(drop=True)
     enr["idx"] = np.arange(len(enr), dtype=np.int64)
-    print(f"[preprocess] matrículas: {len(enr)} (descartadas {n_drop} retiradas antes de la semana 1)")
+    print(f"[preprocess] matrículas: {len(enr)} (descartadas {n_drop} sin ninguna semana activa)")
     return enr
 
 
@@ -118,7 +121,7 @@ def weekly_clicks(svle, vle, enr, T):
     return clicks, days, pre_log
 
 
-def weekly_assessments(assess, sass, enr, T, score_lag_days, use_scores):
+def weekly_assessments(assess, sass, enr, T, score_lag_days, use_scores, score_anchor="entrega"):
     """
     Características de evaluaciones continuas (TMA/CMA). El examen final se EXCLUYE
     porque ocurre al final del curso y su nota prácticamente define la etiqueta.
@@ -166,7 +169,10 @@ def weekly_assessments(assess, sass, enr, T, score_lag_days, use_scores):
     score_cnt = np.zeros((N, T), dtype=np.float32)
     if use_scores:
         sc = s.loc[s["score"].notna()].copy()
-        sc["wk_av"] = ((sc["date_submitted"] + score_lag_days) // 7).clip(lower=0).astype(np.int64)
+        base = sc["date_submitted"]
+        if score_anchor == "limite":                       # la OU devuelve la nota tras la fecha límite
+            base = np.maximum(sc["date_submitted"], sc["date"].fillna(sc["date_submitted"]))
+        sc["wk_av"] = ((base + score_lag_days) // 7).clip(lower=0).astype(np.int64)
         sc = sc.loc[sc["wk_av"] < T]
         np.add.at(score_sum, (sc["idx"].to_numpy(), sc["wk_av"].to_numpy()),
                   sc["score"].to_numpy().astype(np.float32))
@@ -207,7 +213,8 @@ def build_dataset(cfg: DataConfig) -> dict:
     T = cfg.n_weeks
     tb = load_tables(cfg.raw_dir)
     enr = build_enrollments(tb["info"], tb["reg"], T)
-    alive = alive_mask(enr["date_unregistration"].to_numpy(), T)
+    alive = alive_mask(enr["date_unregistration"].to_numpy(), T,
+                       enr["date_registration"].to_numpy())
 
     print("[preprocess] agregando clics semanales ...")
     clicks, days, pre_log = weekly_clicks(tb["svle"], tb["vle"], enr, T)
@@ -222,7 +229,7 @@ def build_dataset(cfg: DataConfig) -> dict:
 
     print("[preprocess] características de evaluaciones ...")
     dyn.update(weekly_assessments(tb["assess"], tb["sass"], enr, T,
-                                  cfg.score_lag_days, cfg.use_scores))
+                                  cfg.score_lag_days, cfg.use_scores, cfg.score_anchor))
 
     dyn_names = list(dyn)
     X_dyn = np.stack([dyn[k].astype(np.float32) for k in dyn_names], axis=-1)   # [N,T,F]
@@ -236,6 +243,8 @@ def build_dataset(cfg: DataConfig) -> dict:
         meta_code_presentation=enr["code_presentation"].astype(str).to_numpy(),
         meta_id_student=enr["id_student"].to_numpy(),
         meta_final_result=enr["final_result"].astype(str).to_numpy(),
+        meta_date_registration=enr["date_registration"].to_numpy(np.float64),
+        meta_date_unregistration=enr["date_unregistration"].to_numpy(np.float64),
     )
     return out
 

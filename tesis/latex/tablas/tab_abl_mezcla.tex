@@ -1,0 +1,41 @@
+\begin{table}[H]
+\centering
+\caption{Mezcla de periodos (E2): diferencia (entrenamiento mezclado $-$ temporal) con la misma mitad de 2014J como prueba y el mismo tamaño de entrenamiento (media $\pm$ d.e. entre las semillas 0 a 3).}
+\label{tab:abl-mezcla}
+\scriptsize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Modelo & Sem. & $\Delta$ ROC-AUC & $\Delta$ PR-AUC & $\Delta$ Brier & $\Delta$ ECE \\
+\midrule
+CMH-Transformer & 4 & +0.003 $\pm$ 0.001 & +0.002 $\pm$ 0.003 & 0.000 $\pm$ 0.006 & +0.004 $\pm$ 0.031 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.025 $\pm$ 0.004 & +0.037 $\pm$ 0.004 & $-$0.014 $\pm$ 0.008 & $-$0.005 $\pm$ 0.034 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.021 $\pm$ 0.002 & +0.031 $\pm$ 0.004 & $-$0.013 $\pm$ 0.009 & $-$0.009 $\pm$ 0.039 \\
+\midrule
+LSTM & 4 & $-$0.001 $\pm$ 0.002 & $-$0.002 $\pm$ 0.003 & $-$0.005 $\pm$ 0.001 & $-$0.032 $\pm$ 0.009 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.009 $\pm$ 0.002 & +0.011 $\pm$ 0.001 & $-$0.008 $\pm$ 0.002 & $-$0.028 $\pm$ 0.012 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.011 $\pm$ 0.000 & +0.016 $\pm$ 0.004 & $-$0.012 $\pm$ 0.003 & $-$0.025 $\pm$ 0.018 \\
+\midrule
+GRU & 4 & +0.001 $\pm$ 0.002 & +0.001 $\pm$ 0.003 & $-$0.005 $\pm$ 0.000 & $-$0.032 $\pm$ 0.011 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.015 $\pm$ 0.003 & +0.026 $\pm$ 0.006 & $-$0.014 $\pm$ 0.001 & $-$0.029 $\pm$ 0.005 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.013 $\pm$ 0.004 & +0.027 $\pm$ 0.008 & $-$0.014 $\pm$ 0.002 & $-$0.018 $\pm$ 0.004 \\
+\midrule
+Regresión logística & 4 & +0.009 $\pm$ 0.002 & +0.012 $\pm$ 0.004 & $-$0.008 $\pm$ 0.001 & $-$0.023 $\pm$ 0.005 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.019 $\pm$ 0.003 & +0.041 $\pm$ 0.004 & $-$0.015 $\pm$ 0.002 & $-$0.017 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.016 $\pm$ 0.001 & +0.033 $\pm$ 0.002 & $-$0.015 $\pm$ 0.001 & $-$0.014 $\pm$ 0.001 \\
+\midrule
+\textit{Gradient boosting} & 4 & +0.005 $\pm$ 0.003 & +0.005 $\pm$ 0.004 & $-$0.004 $\pm$ 0.002 & $-$0.015 $\pm$ 0.009 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.024 $\pm$ 0.002 & +0.036 $\pm$ 0.004 & $-$0.019 $\pm$ 0.001 & $-$0.024 $\pm$ 0.005 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.027 $\pm$ 0.002 & +0.049 $\pm$ 0.003 & $-$0.029 $\pm$ 0.000 & $-$0.042 $\pm$ 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}

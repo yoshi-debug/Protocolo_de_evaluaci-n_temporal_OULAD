@@ -42,3 +42,39 @@ def test_alive_mask_is_prefix():
     for row in al:                                                  # prefijo de Trues
         k = row.sum()
         assert row[:k].all() and not row[k:].any()
+
+
+def test_alive_mask_checks_registration():
+    """Corrección D2: una matrícula no está activa antes de su fecha de matrícula."""
+    u = np.array([np.nan, np.nan, np.nan, 20.0])
+    r = np.array([-30.0, 10.0, np.nan, 8.0])
+    al = alive_mask(u, 5, r)
+    assert al[0].all()                                              # matriculada antes del inicio
+    assert al[1].tolist() == [False, True, True, True, True]        # matrícula día 10 (semana 2)
+    assert al[2].all()                                              # fecha desconocida -> desde el inicio
+    assert al[3].tolist() == [False, True, False, False, False]     # matrícula día 8, retiro día 20
+    for row in al:                                                  # bloque contiguo de Trues
+        idx = np.flatnonzero(row)
+        assert len(idx) == 0 or (idx == np.arange(idx[0], idx[-1] + 1)).all()
+
+
+def test_inactive_weeks_carry_no_information():
+    """Semanas inactivas (antes de la matrícula y después del retiro): tras normalizar, sus
+    variables dinámicas valen 0 sea cual sea el dato crudo, de modo que no transmiten información
+    de la matrícula a las semanas activas (ni al modelo secuencial ni a los agregados tabulares)."""
+    from cmh.dataset import Standardizer
+    rng = np.random.default_rng(1)
+    N, T, F, S = 6, 10, 4, 3
+    X = rng.normal(size=(N, T, F)).astype(np.float32)
+    Xs = rng.normal(size=(N, S)).astype(np.float32)
+    u = np.array([np.nan, 40.0, np.nan, 25.0, np.nan, np.nan])     # retiros
+    r = np.array([-10.0, -5.0, 15.0, 8.0, 30.0, np.nan])           # matrículas tardías en 2, 3 y 4
+    al = alive_mask(u, T, r)
+    sc = Standardizer().fit(X, al, Xs)
+    Xa, _ = sc.transform(X.copy(), al, Xs)
+    X2 = X.copy()
+    X2[~al] = rng.normal(scale=50.0, size=X2[~al].shape)            # basura en las semanas inactivas
+    Xb, _ = sc.transform(X2, al, Xs)
+    assert np.array_equal(Xa, Xb)                                   # entradas idénticas
+    assert (Xa[~al] == 0).all()
+    assert not al[2, :2].any() and al[2, 2:].all()                  # semanas 1-2 antes de la matrícula

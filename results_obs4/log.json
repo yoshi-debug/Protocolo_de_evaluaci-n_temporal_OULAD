@@ -1,0 +1,986 @@
+{
+ "fuga_semillas": "{('cmh_transformer', 'P0'): 5, ('cmh_transformer', 'P1'): 5, ('cmh_transformer', 'P2'): 5, ('cmh_transformer', 'P3'): 5, ('gru', 'P0'): 5, ('gru', 'P1'): 5, ('gru', 'P2'): 5, ('gru', 'P3'): 5, ('hgb', 'P0'): 5, ('hgb', 'P1'): 5, ('hgb', 'P2'): 5, ('hgb', 'P3'): 5, ('logreg', 'P0'): 5, ('logreg', 'P1'): 5, ('logreg', 'P2'): 5, ('logreg', 'P3'): 5, ('lstm', 'P0'): 5, ('lstm', 'P1'): 5, ('lstm', 'P2'): 5, ('lstm', 'P3'): 5}",
+ "fuga": "ok",
+ "notas_semillas": {
+  "cmh_transformer": {
+   "0d": 3,
+   "14d": 3,
+   "21d": 3,
+   "7d": 3,
+   "lim": 3,
+   "sin": 3
+  },
+  "gru": {
+   "0d": 3,
+   "14d": 3,
+   "21d": 3,
+   "7d": 3,
+   "lim": 3,
+   "sin": 3
+  },
+  "hgb": {
+   "0d": 3,
+   "14d": 3,
+   "21d": 3,
+   "7d": 3,
+   "lim": 3,
+   "sin": 3
+  },
+  "logreg": {
+   "0d": 3,
+   "14d": 3,
+   "21d": 3,
+   "7d": 3,
+   "lim": 3,
+   "sin": 3
+  },
+  "lstm": {
+   "0d": 3,
+   "14d": 3,
+   "21d": 3,
+   "7d": 3,
+   "lim": 3,
+   "sin": 3
+  }
+ },
+ "notas_rango_auc": {
+  "2": {
+   "cmh_transformer": 0.0092,
+   "gru": 0.0012,
+   "hgb": 0.0012,
+   "logreg": 0.0076,
+   "lstm": 0.0014
+  },
+  "4": {
+   "cmh_transformer": 0.0148,
+   "gru": 0.0059,
+   "hgb": 0.0097,
+   "logreg": 0.0292,
+   "lstm": 0.0019
+  },
+  "6": {
+   "cmh_transformer": 0.0049,
+   "gru": 0.0054,
+   "hgb": 0.0112,
+   "logreg": 0.0175,
+   "lstm": 0.0021
+  },
+  "8": {
+   "cmh_transformer": 0.0064,
+   "gru": 0.0043,
+   "hgb": 0.0026,
+   "logreg": 0.0199,
+   "lstm": 0.0023
+  },
+  "10": {
+   "cmh_transformer": 0.0112,
+   "gru": 0.0107,
+   "hgb": 0.0063,
+   "logreg": 0.0273,
+   "lstm": 0.0057
+  },
+  "12": {
+   "cmh_transformer": 0.0044,
+   "gru": 0.0087,
+   "hgb": 0.008,
+   "logreg": 0.0077,
+   "lstm": 0.0067
+  },
+  "16": {
+   "cmh_transformer": 0.0033,
+   "gru": 0.0028,
+   "hgb": 0.0121,
+   "logreg": 0.0088,
+   "lstm": 0.0029
+  },
+  "20": {
+   "cmh_transformer": 0.0028,
+   "gru": 0.0032,
+   "hgb": 0.0034,
+   "logreg": 0.008,
+   "lstm": 0.0025
+  },
+  "24": {
+   "cmh_transformer": 0.0059,
+   "gru": 0.0044,
+   "hgb": 0.007,
+   "logreg": 0.0049,
+   "lstm": 0.0032
+  },
+  "28": {
+   "cmh_transformer": 0.0018,
+   "gru": 0.0016,
+   "hgb": 0.0023,
+   "logreg": 0.0033,
+   "lstm": 0.0019
+  },
+  "32": {
+   "cmh_transformer": 0.0024,
+   "gru": 0.0015,
+   "hgb": 0.003,
+   "logreg": 0.0023,
+   "lstm": 0.0021
+  }
+ },
+ "notas_orden": {
+  "4-0d": [
+   "hgb",
+   "lstm",
+   "gru",
+   "logreg",
+   "cmh_transformer"
+  ],
+  "4-7d": [
+   "lstm",
+   "gru",
+   "hgb",
+   "cmh_transformer",
+   "logreg"
+  ],
+  "4-14d": [
+   "hgb",
+   "cmh_transformer",
+   "lstm",
+   "gru",
+   "logreg"
+  ],
+  "4-21d": [
+   "hgb",
+   "cmh_transformer",
+   "logreg",
+   "gru",
+   "lstm"
+  ],
+  "4-lim": [
+   "logreg",
+   "cmh_transformer",
+   "hgb",
+   "gru",
+   "lstm"
+  ],
+  "4-sin": [
+   "logreg",
+   "cmh_transformer",
+   "hgb",
+   "gru",
+   "lstm"
+  ],
+  "8-0d": [
+   "logreg",
+   "hgb",
+   "lstm",
+   "cmh_transformer",
+   "gru"
+  ],
+  "8-7d": [
+   "hgb",
+   "lstm",
+   "cmh_transformer",
+   "logreg",
+   "gru"
+  ],
+  "8-14d": [
+   "hgb",
+   "lstm",
+   "cmh_transformer",
+   "gru",
+   "logreg"
+  ],
+  "8-21d": [
+   "hgb",
+   "lstm",
+   "cmh_transformer",
+   "gru",
+   "logreg"
+  ],
+  "8-lim": [
+   "hgb",
+   "lstm",
+   "cmh_transformer",
+   "gru",
+   "logreg"
+  ],
+  "8-sin": [
+   "cmh_transformer",
+   "logreg",
+   "gru",
+   "hgb",
+   "lstm"
+  ],
+  "12-0d": [
+   "logreg",
+   "hgb",
+   "cmh_transformer",
+   "lstm",
+   "gru"
+  ],
+  "12-7d": [
+   "logreg",
+   "hgb",
+   "cmh_transformer",
+   "lstm",
+   "gru"
+  ],
+  "12-14d": [
+   "logreg",
+   "hgb",
+   "cmh_transformer",
+   "lstm",
+   "gru"
+  ],
+  "12-21d": [
+   "cmh_transformer",
+   "logreg",
+   "hgb",
+   "lstm",
+   "gru"
+  ],
+  "12-lim": [
+   "logreg",
+   "hgb",
+   "cmh_transformer",
+   "lstm",
+   "gru"
+  ],
+  "12-sin": [
+   "cmh_transformer",
+   "hgb",
+   "logreg",
+   "gru",
+   "lstm"
+  ]
+ },
+ "cohorte_n_prev": {
+  "('n', 'activa')": {
+   "4": 9219.0,
+   "8": 8881.0,
+   "12": 8572.0
+  },
+  "('n', 'todas')": {
+   "4": 10204.0,
+   "8": 10204.0,
+   "12": 10204.0
+  },
+  "('prev', 'activa')": {
+   "4": 0.408,
+   "8": 0.386,
+   "12": 0.363
+  },
+  "('prev', 'todas')": {
+   "4": 0.465,
+   "8": 0.465,
+   "12": 0.465
+  }
+ },
+ "mezcla_semillas": {
+  "mezclado": {
+   "cmh_transformer": 4,
+   "gru": 4,
+   "hgb": 4,
+   "logreg": 4,
+   "lstm": 4
+  },
+  "temporal": {
+   "cmh_transformer": 4,
+   "gru": 4,
+   "hgb": 4,
+   "logreg": 4,
+   "lstm": 4
+  }
+ },
+ "mezcla_delta": {
+  "auc": {
+   "('cmh_transformer', 4)": 0.0026,
+   "('cmh_transformer', 8)": 0.0249,
+   "('cmh_transformer', 12)": 0.0207,
+   "('gru', 4)": 0.0007,
+   "('gru', 8)": 0.0153,
+   "('gru', 12)": 0.0126,
+   "('hgb', 4)": 0.0053,
+   "('hgb', 8)": 0.0243,
+   "('hgb', 12)": 0.0266,
+   "('logreg', 4)": 0.0086,
+   "('logreg', 8)": 0.0186,
+   "('logreg', 12)": 0.0161,
+   "('lstm', 4)": -0.0007,
+   "('lstm', 8)": 0.0087,
+   "('lstm', 12)": 0.011
+  },
+  "prauc": {
+   "('cmh_transformer', 4)": 0.0021,
+   "('cmh_transformer', 8)": 0.0367,
+   "('cmh_transformer', 12)": 0.0314,
+   "('gru', 4)": 0.0006,
+   "('gru', 8)": 0.0265,
+   "('gru', 12)": 0.0267,
+   "('hgb', 4)": 0.0046,
+   "('hgb', 8)": 0.0355,
+   "('hgb', 12)": 0.0487,
+   "('logreg', 4)": 0.012,
+   "('logreg', 8)": 0.0406,
+   "('logreg', 12)": 0.0327,
+   "('lstm', 4)": -0.0019,
+   "('lstm', 8)": 0.011,
+   "('lstm', 12)": 0.0161
+  },
+  "brier": {
+   "('cmh_transformer', 4)": -0.0003,
+   "('cmh_transformer', 8)": -0.0137,
+   "('cmh_transformer', 12)": -0.0131,
+   "('gru', 4)": -0.0047,
+   "('gru', 8)": -0.014,
+   "('gru', 12)": -0.0142,
+   "('hgb', 4)": -0.0045,
+   "('hgb', 8)": -0.0191,
+   "('hgb', 12)": -0.0292,
+   "('logreg', 4)": -0.0084,
+   "('logreg', 8)": -0.0147,
+   "('logreg', 12)": -0.0151,
+   "('lstm', 4)": -0.0049,
+   "('lstm', 8)": -0.0079,
+   "('lstm', 12)": -0.0121
+  },
+  "ece": {
+   "('cmh_transformer', 4)": 0.0043,
+   "('cmh_transformer', 8)": -0.0051,
+   "('cmh_transformer', 12)": -0.0093,
+   "('gru', 4)": -0.0316,
+   "('gru', 8)": -0.0292,
+   "('gru', 12)": -0.0182,
+   "('hgb', 4)": -0.0148,
+   "('hgb', 8)": -0.0238,
+   "('hgb', 12)": -0.0418,
+   "('logreg', 4)": -0.0226,
+   "('logreg', 8)": -0.0173,
+   "('logreg', 12)": -0.0141,
+   "('lstm', 4)": -0.0316,
+   "('lstm', 8)": -0.0284,
+   "('lstm', 12)": -0.0252
+  }
+ },
+ "cohorte_delta": {
+  "auc": {
+   "('cmh_transformer', 4)": 0.0155,
+   "('cmh_transformer', 8)": 0.0161,
+   "('cmh_transformer', 12)": 0.0051,
+   "('gru', 4)": 0.021,
+   "('gru', 8)": 0.0135,
+   "('gru', 12)": -0.0026,
+   "('hgb', 4)": 0.013,
+   "('hgb', 8)": 0.0135,
+   "('hgb', 12)": 0.0129,
+   "('logreg', 4)": 0.026,
+   "('logreg', 8)": 0.0103,
+   "('logreg', 12)": -0.0302,
+   "('lstm', 4)": 0.0165,
+   "('lstm', 8)": 0.0127,
+   "('lstm', 12)": -0.0035
+  },
+  "prauc": {
+   "('cmh_transformer', 4)": 0.0542,
+   "('cmh_transformer', 8)": 0.0555,
+   "('cmh_transformer', 12)": 0.0463,
+   "('gru', 4)": 0.0581,
+   "('gru', 8)": 0.05,
+   "('gru', 12)": 0.0369,
+   "('hgb', 4)": 0.0431,
+   "('hgb', 8)": 0.0401,
+   "('hgb', 12)": 0.0405,
+   "('logreg', 4)": 0.064,
+   "('logreg', 8)": 0.0449,
+   "('logreg', 12)": 0.0132,
+   "('lstm', 4)": 0.0507,
+   "('lstm', 8)": 0.0495,
+   "('lstm', 12)": 0.0372
+  },
+  "brier": {
+   "('cmh_transformer', 4)": -0.0039,
+   "('cmh_transformer', 8)": -0.0019,
+   "('cmh_transformer', 12)": 0.0064,
+   "('gru', 4)": -0.0049,
+   "('gru', 8)": 0.0003,
+   "('gru', 12)": 0.0061,
+   "('hgb', 4)": -0.0037,
+   "('hgb', 8)": -0.0064,
+   "('hgb', 12)": -0.0117,
+   "('logreg', 4)": -0.01,
+   "('logreg', 8)": -0.0033,
+   "('logreg', 12)": 0.0157,
+   "('lstm', 4)": -0.0039,
+   "('lstm', 8)": 0.0032,
+   "('lstm', 12)": 0.009
+  },
+  "ece": {
+   "('cmh_transformer', 4)": -0.0296,
+   "('cmh_transformer', 8)": -0.0134,
+   "('cmh_transformer', 12)": -0.0076,
+   "('gru', 4)": -0.0334,
+   "('gru', 8)": -0.0107,
+   "('gru', 12)": -0.024,
+   "('hgb', 4)": -0.044,
+   "('hgb', 8)": -0.027,
+   "('hgb', 12)": -0.0175,
+   "('logreg', 4)": -0.0369,
+   "('logreg', 8)": -0.0283,
+   "('logreg', 12)": -0.0403,
+   "('lstm', 4)": -0.0416,
+   "('lstm', 8)": -0.0157,
+   "('lstm', 12)": -0.0269
+  }
+ },
+ "gaps_ci": {
+  "('fuga', 'P0', 4, 'hgb', 'cmh_transformer')": [
+   -0.00047765504834903214,
+   0.008146130508733126
+  ],
+  "('fuga', 'P0', 8, 'hgb', 'lstm')": [
+   -0.0009308842597082006,
+   0.008886207970342501
+  ],
+  "('fuga', 'P0', 12, 'logreg', 'hgb')": [
+   -0.005775452760094177,
+   0.0012704393451419672
+  ],
+  "('fuga', 'P1', 4, 'hgb', 'cmh_transformer')": [
+   0.005176848862131089,
+   0.012534028435033111
+  ],
+  "('fuga', 'P1', 8, 'hgb', 'cmh_transformer')": [
+   0.004146806220393914,
+   0.01027115471356029
+  ],
+  "('fuga', 'P1', 12, 'hgb', 'logreg')": [
+   0.0038768191572017274,
+   0.010838504050856035
+  ],
+  "('fuga', 'P2', 4, 'hgb', 'lstm')": [
+   0.01017416197893493,
+   0.015540925045934791
+  ],
+  "('fuga', 'P2', 8, 'hgb', 'logreg')": [
+   0.02291627605928443,
+   0.029617095072873193
+  ],
+  "('fuga', 'P2', 12, 'hgb', 'logreg')": [
+   0.014244087282162223,
+   0.020579703929093893
+  ],
+  "('fuga', 'P3', 4, 'hgb', 'lstm')": [
+   0.003282679126332691,
+   0.009263042775044764
+  ],
+  "('fuga', 'P3', 8, 'hgb', 'logreg')": [
+   0.015440797872455064,
+   0.020888715350311327
+  ],
+  "('fuga', 'P3', 12, 'hgb', 'logreg')": [
+   0.003389818441324949,
+   0.009563854931340099
+  ],
+  "('cohorte', 'P0 (activas)', 4, 'hgb', 'cmh_transformer')": [
+   -0.00047765504834903214,
+   0.008146130508733126
+  ],
+  "('cohorte', 'P0 (activas)', 8, 'hgb', 'lstm')": [
+   -0.0009308842597082006,
+   0.008886207970342501
+  ],
+  "('cohorte', 'P0 (activas)', 12, 'logreg', 'hgb')": [
+   -0.005775452760094177,
+   0.0012704393451419672
+  ],
+  "('cohorte', 'Todas las matrículas', 4, 'logreg', 'gru')": [
+   -0.0024179497817956143,
+   0.004164899107211831
+  ],
+  "('cohorte', 'Todas las matrículas', 8, 'hgb', 'cmh_transformer')": [
+   -0.0009719174550626736,
+   0.006561451319700902
+  ],
+  "('cohorte', 'Todas las matrículas', 12, 'hgb', 'cmh_transformer')": [
+   0.0011615107277156617,
+   0.00964991682596903
+  ]
+ },
+ "rangos_cambios": [
+  {
+   "contraste": "P0 → P1",
+   "week": 4,
+   "modelos_que_cambian": 2,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P1",
+   "week": 8,
+   "modelos_que_cambian": 2,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P1",
+   "week": 12,
+   "modelos_que_cambian": 2,
+   "primero_antes": "logreg",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P2",
+   "week": 4,
+   "modelos_que_cambian": 2,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P2",
+   "week": 8,
+   "modelos_que_cambian": 4,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P2",
+   "week": 12,
+   "modelos_que_cambian": 2,
+   "primero_antes": "logreg",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P3",
+   "week": 4,
+   "modelos_que_cambian": 3,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P3",
+   "week": 8,
+   "modelos_que_cambian": 4,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "P0 → P3",
+   "week": 12,
+   "modelos_que_cambian": 4,
+   "primero_antes": "logreg",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "Activas → todas",
+   "week": 4,
+   "modelos_que_cambian": 5,
+   "primero_antes": "hgb",
+   "primero_despues": "logreg"
+  },
+  {
+   "contraste": "Activas → todas",
+   "week": 8,
+   "modelos_que_cambian": 2,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "Activas → todas",
+   "week": 12,
+   "modelos_que_cambian": 5,
+   "primero_antes": "logreg",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "Temporal → mezclado",
+   "week": 4,
+   "modelos_que_cambian": 5,
+   "primero_antes": "cmh_transformer",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "Temporal → mezclado",
+   "week": 8,
+   "modelos_que_cambian": 4,
+   "primero_antes": "hgb",
+   "primero_despues": "hgb"
+  },
+  {
+   "contraste": "Temporal → mezclado",
+   "week": 12,
+   "modelos_que_cambian": 4,
+   "primero_antes": "logreg",
+   "primero_despues": "hgb"
+  }
+ ],
+ "crono_semillas": {
+  "cmh_transformer": {
+   "2014B (ent. 2013B)": 5,
+   "2014J (ent. 2013B, 2013J, 2014B)": 5,
+   "2014J* (ent. 2013B, 2013J)": 5,
+   "2014J* (ent. 2013B, 2013J, 2014B)": 5
+  },
+  "gru": {
+   "2014B (ent. 2013B)": 5,
+   "2014J (ent. 2013B, 2013J, 2014B)": 5,
+   "2014J* (ent. 2013B, 2013J)": 5,
+   "2014J* (ent. 2013B, 2013J, 2014B)": 5
+  },
+  "hgb": {
+   "2014B (ent. 2013B)": 5,
+   "2014J (ent. 2013B, 2013J, 2014B)": 5,
+   "2014J* (ent. 2013B, 2013J)": 5,
+   "2014J* (ent. 2013B, 2013J, 2014B)": 5
+  },
+  "logreg": {
+   "2014B (ent. 2013B)": 5,
+   "2014J (ent. 2013B, 2013J, 2014B)": 5,
+   "2014J* (ent. 2013B, 2013J)": 5,
+   "2014J* (ent. 2013B, 2013J, 2014B)": 5
+  },
+  "lstm": {
+   "2014B (ent. 2013B)": 5,
+   "2014J (ent. 2013B, 2013J, 2014B)": 5,
+   "2014J* (ent. 2013B, 2013J)": 5,
+   "2014J* (ent. 2013B, 2013J, 2014B)": 5
+  }
+ },
+ "crono_auc": {
+  "('2014B (ent. 2013B)', 4, 'cmh_transformer')": 0.7634,
+  "('2014B (ent. 2013B)', 4, 'gru')": 0.7639,
+  "('2014B (ent. 2013B)', 4, 'hgb')": 0.7458,
+  "('2014B (ent. 2013B)', 4, 'logreg')": 0.7633,
+  "('2014B (ent. 2013B)', 4, 'lstm')": 0.7545,
+  "('2014B (ent. 2013B)', 8, 'cmh_transformer')": 0.8262,
+  "('2014B (ent. 2013B)', 8, 'gru')": 0.822,
+  "('2014B (ent. 2013B)', 8, 'hgb')": 0.8024,
+  "('2014B (ent. 2013B)', 8, 'logreg')": 0.8231,
+  "('2014B (ent. 2013B)', 8, 'lstm')": 0.8086,
+  "('2014B (ent. 2013B)', 12, 'cmh_transformer')": 0.8614,
+  "('2014B (ent. 2013B)', 12, 'gru')": 0.8609,
+  "('2014B (ent. 2013B)', 12, 'hgb')": 0.8506,
+  "('2014B (ent. 2013B)', 12, 'logreg')": 0.8642,
+  "('2014B (ent. 2013B)', 12, 'lstm')": 0.8498,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'cmh_transformer')": 0.7455,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'gru')": 0.744,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'hgb')": 0.7467,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'logreg')": 0.7418,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'lstm')": 0.7442,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'cmh_transformer')": 0.7834,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'gru')": 0.7783,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'hgb')": 0.7895,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'logreg')": 0.7752,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'lstm')": 0.7859,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'cmh_transformer')": 0.812,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'gru')": 0.8044,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'hgb')": 0.8121,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'logreg')": 0.8127,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'lstm')": 0.8075,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'cmh_transformer')": 0.7441,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'gru')": 0.7446,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'hgb')": 0.7391,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'logreg')": 0.7298,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'lstm')": 0.7446,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'cmh_transformer')": 0.7764,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'gru')": 0.7702,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'hgb')": 0.78,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'logreg')": 0.7647,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'lstm')": 0.7832,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'cmh_transformer')": 0.8008,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'gru')": 0.7963,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'hgb')": 0.8009,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'logreg')": 0.8045,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'lstm')": 0.8027,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'cmh_transformer')": 0.7437,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'gru')": 0.7444,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'hgb')": 0.7441,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'logreg')": 0.7385,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'lstm')": 0.7451,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'cmh_transformer')": 0.7741,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'gru')": 0.7699,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'hgb')": 0.7804,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'logreg')": 0.7651,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'lstm')": 0.7795,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'cmh_transformer')": 0.8046,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'gru')": 0.7998,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'hgb')": 0.803,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'logreg')": 0.8068,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'lstm')": 0.8028
+ },
+ "crono_rango": {
+  "('2014B (ent. 2013B)', 4)": 0.018,
+  "('2014B (ent. 2013B)', 8)": 0.0239,
+  "('2014B (ent. 2013B)', 12)": 0.0145,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4)": 0.0049,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8)": 0.0143,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12)": 0.0083,
+  "('2014J* (ent. 2013B, 2013J)', 4)": 0.0148,
+  "('2014J* (ent. 2013B, 2013J)', 8)": 0.0185,
+  "('2014J* (ent. 2013B, 2013J)', 12)": 0.0083,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4)": 0.0066,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8)": 0.0153,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12)": 0.007
+ },
+ "crono_primero": {
+  "('2014B (ent. 2013B)', 4)": [
+   "2014B (ent. 2013B)",
+   4,
+   "gru"
+  ],
+  "('2014B (ent. 2013B)', 8)": [
+   "2014B (ent. 2013B)",
+   8,
+   "cmh_transformer"
+  ],
+  "('2014B (ent. 2013B)', 12)": [
+   "2014B (ent. 2013B)",
+   12,
+   "logreg"
+  ],
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4)": [
+   "2014J (ent. 2013B, 2013J, 2014B)",
+   4,
+   "hgb"
+  ],
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8)": [
+   "2014J (ent. 2013B, 2013J, 2014B)",
+   8,
+   "hgb"
+  ],
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12)": [
+   "2014J (ent. 2013B, 2013J, 2014B)",
+   12,
+   "logreg"
+  ],
+  "('2014J* (ent. 2013B, 2013J)', 4)": [
+   "2014J* (ent. 2013B, 2013J)",
+   4,
+   "gru"
+  ],
+  "('2014J* (ent. 2013B, 2013J)', 8)": [
+   "2014J* (ent. 2013B, 2013J)",
+   8,
+   "lstm"
+  ],
+  "('2014J* (ent. 2013B, 2013J)', 12)": [
+   "2014J* (ent. 2013B, 2013J)",
+   12,
+   "logreg"
+  ],
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4)": [
+   "2014J* (ent. 2013B, 2013J, 2014B)",
+   4,
+   "lstm"
+  ],
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8)": [
+   "2014J* (ent. 2013B, 2013J, 2014B)",
+   8,
+   "hgb"
+  ],
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12)": [
+   "2014J* (ent. 2013B, 2013J, 2014B)",
+   12,
+   "logreg"
+  ]
+ },
+ "crono_brier": {
+  "('2014B (ent. 2013B)', 4, 'cmh_transformer')": 0.1994,
+  "('2014B (ent. 2013B)', 4, 'gru')": 0.1977,
+  "('2014B (ent. 2013B)', 4, 'hgb')": 0.2067,
+  "('2014B (ent. 2013B)', 4, 'logreg')": 0.2051,
+  "('2014B (ent. 2013B)', 4, 'lstm')": 0.2025,
+  "('2014B (ent. 2013B)', 8, 'cmh_transformer')": 0.1697,
+  "('2014B (ent. 2013B)', 8, 'gru')": 0.1707,
+  "('2014B (ent. 2013B)', 8, 'hgb')": 0.1816,
+  "('2014B (ent. 2013B)', 8, 'logreg')": 0.1697,
+  "('2014B (ent. 2013B)', 8, 'lstm')": 0.1773,
+  "('2014B (ent. 2013B)', 12, 'cmh_transformer')": 0.1495,
+  "('2014B (ent. 2013B)', 12, 'gru')": 0.1486,
+  "('2014B (ent. 2013B)', 12, 'hgb')": 0.1594,
+  "('2014B (ent. 2013B)', 12, 'logreg')": 0.1538,
+  "('2014B (ent. 2013B)', 12, 'lstm')": 0.1548,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'cmh_transformer')": 0.2029,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'gru')": 0.2019,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'hgb')": 0.2032,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'logreg')": 0.2086,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 4, 'lstm')": 0.2026,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'cmh_transformer')": 0.1881,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'gru')": 0.1875,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'hgb')": 0.1875,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'logreg')": 0.1952,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 8, 'lstm')": 0.1799,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'cmh_transformer')": 0.1725,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'gru')": 0.1793,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'hgb')": 0.182,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'logreg')": 0.1793,
+  "('2014J (ent. 2013B, 2013J, 2014B)', 12, 'lstm')": 0.1735,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'cmh_transformer')": 0.1978,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'gru')": 0.1976,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'hgb')": 0.1984,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'logreg')": 0.2087,
+  "('2014J* (ent. 2013B, 2013J)', 4, 'lstm')": 0.2015,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'cmh_transformer')": 0.187,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'gru')": 0.1908,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'hgb')": 0.1868,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'logreg')": 0.1989,
+  "('2014J* (ent. 2013B, 2013J)', 8, 'lstm')": 0.1783,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'cmh_transformer')": 0.1756,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'gru')": 0.1871,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'hgb')": 0.188,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'logreg')": 0.1846,
+  "('2014J* (ent. 2013B, 2013J)', 12, 'lstm')": 0.1773,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'cmh_transformer')": 0.1984,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'gru')": 0.197,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'hgb')": 0.1985,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'logreg')": 0.2045,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 4, 'lstm')": 0.1983,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'cmh_transformer')": 0.1914,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'gru')": 0.1896,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'hgb')": 0.1909,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'logreg')": 0.2009,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 8, 'lstm')": 0.1787,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'cmh_transformer')": 0.1767,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'gru')": 0.184,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'hgb')": 0.1896,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'logreg')": 0.185,
+  "('2014J* (ent. 2013B, 2013J, 2014B)', 12, 'lstm')": 0.176
+ },
+ "familias_semillas": {
+  "cmh_transformer": {
+   "act__est": 3,
+   "act__noest": 10,
+   "act_ent__est": 5,
+   "act_ent__noest": 3,
+   "all__est": 5,
+   "all__noest": 10
+  },
+  "gru": {
+   "act__est": 3,
+   "act__noest": 3,
+   "act_ent__est": 5,
+   "act_ent__noest": 3,
+   "all__est": 5,
+   "all__noest": 3
+  },
+  "hgb": {
+   "act__est": 3,
+   "act__noest": 3,
+   "act_ent__est": 10,
+   "act_ent__noest": 3,
+   "all__est": 5,
+   "all__noest": 3
+  },
+  "logreg": {
+   "act__est": 3,
+   "act__noest": 3,
+   "act_ent__est": 10,
+   "act_ent__noest": 3,
+   "all__est": 5,
+   "all__noest": 3
+  },
+  "lstm": {
+   "act__est": 3,
+   "act__noest": 3,
+   "act_ent__est": 10,
+   "act_ent__noest": 3,
+   "all__est": 5,
+   "all__noest": 3
+  }
+ },
+ "familias_auc": {
+  "('act__est', 'cmh_transformer', 4)": 0.7386,
+  "('act__est', 'cmh_transformer', 8)": 0.776,
+  "('act__est', 'cmh_transformer', 12)": 0.7854,
+  "('act__est', 'gru', 4)": 0.7359,
+  "('act__est', 'gru', 8)": 0.7737,
+  "('act__est', 'gru', 12)": 0.7806,
+  "('act__est', 'hgb', 4)": 0.7357,
+  "('act__est', 'hgb', 8)": 0.7621,
+  "('act__est', 'hgb', 12)": 0.7737,
+  "('act__est', 'logreg', 4)": 0.7423,
+  "('act__est', 'logreg', 8)": 0.7741,
+  "('act__est', 'logreg', 12)": 0.7804,
+  "('act__est', 'lstm', 4)": 0.7339,
+  "('act__est', 'lstm', 8)": 0.7717,
+  "('act__est', 'lstm', 12)": 0.778,
+  "('act__noest', 'cmh_transformer', 4)": 0.6828,
+  "('act__noest', 'cmh_transformer', 8)": 0.7376,
+  "('act__noest', 'cmh_transformer', 12)": 0.7494,
+  "('act__noest', 'gru', 4)": 0.678,
+  "('act__noest', 'gru', 8)": 0.7367,
+  "('act__noest', 'gru', 12)": 0.7435,
+  "('act__noest', 'hgb', 4)": 0.6828,
+  "('act__noest', 'hgb', 8)": 0.7235,
+  "('act__noest', 'hgb', 12)": 0.7416,
+  "('act__noest', 'logreg', 4)": 0.6744,
+  "('act__noest', 'logreg', 8)": 0.7241,
+  "('act__noest', 'logreg', 12)": 0.7332,
+  "('act__noest', 'lstm', 4)": 0.679,
+  "('act__noest', 'lstm', 8)": 0.7354,
+  "('act__noest', 'lstm', 12)": 0.7424,
+  "('act_ent__est', 'cmh_transformer', 4)": 0.7478,
+  "('act_ent__est', 'cmh_transformer', 8)": 0.7903,
+  "('act_ent__est', 'cmh_transformer', 12)": 0.8034,
+  "('act_ent__est', 'gru', 4)": 0.7442,
+  "('act_ent__est', 'gru', 8)": 0.7852,
+  "('act_ent__est', 'gru', 12)": 0.7989,
+  "('act_ent__est', 'hgb', 4)": 0.7466,
+  "('act_ent__est', 'hgb', 8)": 0.7843,
+  "('act_ent__est', 'hgb', 12)": 0.7999,
+  "('act_ent__est', 'logreg', 4)": 0.7508,
+  "('act_ent__est', 'logreg', 8)": 0.7877,
+  "('act_ent__est', 'logreg', 12)": 0.7996,
+  "('act_ent__est', 'lstm', 4)": 0.74,
+  "('act_ent__est', 'lstm', 8)": 0.7819,
+  "('act_ent__est', 'lstm', 12)": 0.7948,
+  "('act_ent__noest', 'cmh_transformer', 4)": 0.7036,
+  "('act_ent__noest', 'cmh_transformer', 8)": 0.758,
+  "('act_ent__noest', 'cmh_transformer', 12)": 0.7731,
+  "('act_ent__noest', 'gru', 4)": 0.7074,
+  "('act_ent__noest', 'gru', 8)": 0.7718,
+  "('act_ent__noest', 'gru', 12)": 0.7848,
+  "('act_ent__noest', 'hgb', 4)": 0.7105,
+  "('act_ent__noest', 'hgb', 8)": 0.7677,
+  "('act_ent__noest', 'hgb', 12)": 0.7806,
+  "('act_ent__noest', 'logreg', 4)": 0.7096,
+  "('act_ent__noest', 'logreg', 8)": 0.7564,
+  "('act_ent__noest', 'logreg', 12)": 0.7721,
+  "('act_ent__noest', 'lstm', 4)": 0.7072,
+  "('act_ent__noest', 'lstm', 8)": 0.7707,
+  "('act_ent__noest', 'lstm', 12)": 0.7816,
+  "('all__est', 'cmh_transformer', 4)": 0.7455,
+  "('all__est', 'cmh_transformer', 8)": 0.7834,
+  "('all__est', 'cmh_transformer', 12)": 0.812,
+  "('all__est', 'gru', 4)": 0.744,
+  "('all__est', 'gru', 8)": 0.7783,
+  "('all__est', 'gru', 12)": 0.8044,
+  "('all__est', 'hgb', 4)": 0.7467,
+  "('all__est', 'hgb', 8)": 0.7895,
+  "('all__est', 'hgb', 12)": 0.8121,
+  "('all__est', 'logreg', 4)": 0.7418,
+  "('all__est', 'logreg', 8)": 0.7752,
+  "('all__est', 'logreg', 12)": 0.8127,
+  "('all__est', 'lstm', 4)": 0.7442,
+  "('all__est', 'lstm', 8)": 0.7859,
+  "('all__est', 'lstm', 12)": 0.8075,
+  "('all__noest', 'cmh_transformer', 4)": 0.6987,
+  "('all__noest', 'cmh_transformer', 8)": 0.759,
+  "('all__noest', 'cmh_transformer', 12)": 0.7993,
+  "('all__noest', 'gru', 4)": 0.6987,
+  "('all__noest', 'gru', 8)": 0.7629,
+  "('all__noest', 'gru', 12)": 0.8072,
+  "('all__noest', 'hgb', 4)": 0.7099,
+  "('all__noest', 'hgb', 8)": 0.7771,
+  "('all__noest', 'hgb', 12)": 0.8085,
+  "('all__noest', 'logreg', 4)": 0.7003,
+  "('all__noest', 'logreg', 8)": 0.7534,
+  "('all__noest', 'logreg', 12)": 0.799,
+  "('all__noest', 'lstm', 4)": 0.7016,
+  "('all__noest', 'lstm', 8)": 0.7639,
+  "('all__noest', 'lstm', 12)": 0.8002
+ },
+ "inscripcion_tardia": {
+  "n_por_semana": {
+   "4": 5,
+   "8": 2,
+   "12": 1
+  },
+  "max_abs_dauc": 0.00015529639937683637
+ }
+}

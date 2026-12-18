@@ -1,0 +1,36 @@
+\begin{table}[H]
+\centering
+\caption{E2. Efecto aislado de mezclar periodos: misma cohorte de prueba (mitad de 2014J) y mismo tamaño de entrenamiento (media $\pm$ d.e.). $\Delta$ = mezclado $-$ temporal; * = significativo por Wilcoxon pareado por semilla con corrección de Holm.}
+\label{tab:e2}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c cc c cc@{}}
+\toprule
+Modelo & Semillas & Sem. & AUC temporal & AUC mezclado & $\Delta$ AUC & ECE temporal & ECE mezclado \\
+\midrule
+CMH-Transformer & 3 & 4 & 0.751 $\pm$ 0.001 & 0.754 $\pm$ 0.002 & +0.002 & 0.077 & 0.085 \\
+\cmidrule(lr){3-8}
+ &  & 8 & 0.781 $\pm$ 0.002 & 0.806 $\pm$ 0.002 & +0.024 & 0.065 & 0.068 \\
+\cmidrule(lr){3-8}
+ &  & 12 & 0.809 $\pm$ 0.001 & 0.830 $\pm$ 0.001 & +0.020 & 0.064 & 0.064 \\
+\midrule
+LSTM & 10 & 4 & 0.751 $\pm$ 0.001 & 0.750 $\pm$ 0.002 & $-$0.001 & 0.084 & 0.058 \\
+\cmidrule(lr){3-8}
+ &  & 8 & 0.787 $\pm$ 0.003 & 0.795 $\pm$ 0.003 & +0.008* & 0.057 & 0.037 \\
+\cmidrule(lr){3-8}
+ &  & 12 & 0.805 $\pm$ 0.003 & 0.814 $\pm$ 0.002 & +0.009* & 0.081 & 0.069 \\
+\midrule
+Regresión logística & 10 & 4 & 0.745 $\pm$ 0.001 & 0.754 $\pm$ 0.001 & +0.009* & 0.097 & 0.076 \\
+\cmidrule(lr){3-8}
+ &  & 8 & 0.778 $\pm$ 0.001 & 0.796 $\pm$ 0.001 & +0.019* & 0.092 & 0.075 \\
+\cmidrule(lr){3-8}
+ &  & 12 & 0.816 $\pm$ 0.002 & 0.833 $\pm$ 0.001 & +0.017* & 0.108 & 0.094 \\
+\midrule
+\textit{Gradient boosting} & 10 & 4 & 0.751 $\pm$ 0.002 & 0.754 $\pm$ 0.003 & +0.003* & 0.085 & 0.072 \\
+\cmidrule(lr){3-8}
+ &  & 8 & 0.795 $\pm$ 0.002 & 0.817 $\pm$ 0.002 & +0.022* & 0.087 & 0.062 \\
+\cmidrule(lr){3-8}
+ &  & 12 & 0.813 $\pm$ 0.002 & 0.841 $\pm$ 0.002 & +0.027* & 0.113 & 0.073 \\
+\bottomrule
+\end{tabular}}
+\end{table}

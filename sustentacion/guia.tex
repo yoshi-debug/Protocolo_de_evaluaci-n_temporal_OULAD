@@ -1,0 +1,379 @@
+% Compilar con pdfLaTeX después de sustentacion.tex. Requiere sustentacion.pdf.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,fancyhdr,xcolor,amsmath}
+\usepackage[margin=20mm,top=22mm,bottom=21mm,headheight=15pt]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Guía de sustentación y preguntas del jurado},pdfauthor={Josue Gabriel Sumare Uscca}}
+\definecolor{azul}{HTML}{122D46}
+\definecolor{verde}{HTML}{006E69}
+\definecolor{vino}{HTML}{962642}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}Ciencia de la Computación \quad UNSA}
+\fancyhead[R]{\small\color{azul}Predicción temprana en OULAD}
+\fancyfoot[L]{\small Josue Gabriel Sumare Uscca}
+\fancyfoot[R]{\small Guía de sustentación \quad\textbf{\thepage}}
+\setlength\parindent{0pt}\setlength\parskip{5pt}
+\renewcommand{\arraystretch}{1.26}
+\newcommand{\titulo}[1]{\pdfbookmark[1]{#1}{pag\thepage}{\LARGE\bfseries\color{azul}#1\par}\smallskip}
+\newcommand{\q}[1]{\par\medskip{\large\bfseries\color{verde}#1\par}\nopagebreak}
+\newcommand{\lamina}[4]{\clearpage\titulo{#1. #2}
+\begin{minipage}[c]{.53\linewidth}\setlength{\fboxsep}{1pt}\fcolorbox{azul!20}{white}{\includegraphics[page=#1,width=.975\linewidth]{sustentacion.pdf}}\end{minipage}\hfill
+\begin{minipage}[c]{.43\linewidth}\raggedright\textbf{\color{vino}#3}\par\medskip\small #4\end{minipage}\par\q{Guion oral}}
+\newcommand{\tema}[2]{\clearpage\titulo{#1}{\small\color{vino}#2\par}}
+\begin{document}\raggedright\color{azul}
+\titulo{Guía para la sustentación}
+{\large Protocolo de evaluación temporal para la predicción temprana del riesgo académico en OULAD\par}
+\q{Cómo ensayar los diez minutos}
+Lee en voz alta solo los párrafos con hora. Las indicaciones «En pantalla» son para ti. Reserva las cifras exactas para las preguntas. Usa el resto para explicar las figuras y practicar las repreguntas. Los tiempos son objetivos de ensayo e incluyen las pausas para señalar la pantalla. Si a los 6 minutos y 10 segundos todavía estás en el diseño experimental, pasa al resultado principal.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Tramo & Diapositivas & Duración & Cierre\\\midrule
+Portada & 1 & 0:15 & 0:15\\
+1. Problema & 2 & 0:45 & 1:00\\
+2. Objetivos & 3 & 0:30 & 1:30\\
+3. Antecedentes & 4 & 1:00 & 2:30\\
+4. Propuesta & 5--7 & 3:00 & 5:30\\
+5. Evaluación & 8 & 0:40 & 6:10\\
+6. Resultados & 9--11 & 2:25 & 8:35\\
+7. Conclusiones & 12 & 1:15 & 9:50\\\bottomrule
+\end{tabular*}
+\end{center}
+Quedan diez segundos de margen. Los cinco minutos posteriores corresponden al jurado. Para una respuesta de treinta segundos, empieza con la conclusión, ofrece un dato y explica su alcance.
+\q{Dónde encontrar cada explicación}
+Páginas 2--13 de esta guía: una página por diapositiva. Las referencias al lado de cada miniatura usan la numeración impresa de la tesis. Para abrir una página arábiga en el archivo de 148 páginas, suma 17. Por ejemplo, la página 78 es la página 95 del visor.
+ 
+Páginas 14--22: modelos y atención, entrenamiento, métricas, inferencia estadística, experimentos, preguntas de defensa y cifras para repasar. Las dos últimas páginas contienen casos para ensayar con tres jurados y una propuesta de validación local. Los marcadores del PDF permiten saltar a cada tema.
+\q{La distinción que protege tu argumento}
+La comparación principal usa diez semillas y la regla corregida de matrícula. Los controles de fuga y cohorte usan cinco y la versión anterior. Compara dentro de cada experimento. En la lámina 9 gana por media \textit{gradient boosting}. En la 11 la regresión logística empieza primera por un margen mínimo. La página 77 de la tesis explica la diferencia.
+\q{Si debes acortar la exposición}
+Conserva el caso de la nota, la definición de cohorte activa y los resultados de las láminas 9 a 11. Omite primero el detalle de las dimensiones y los recuentos intermedios de la auditoría. Cierra explicando qué se puede afirmar sobre OULAD.
+
+\lamina{1}{La pregunta que abre la defensa}{0:00 a 0:15 \quad 15 segundos}{Portada del PDF, p. 1 del visor. Resumen, p. i. Motivación y alcance, pp. 1--4. El título, el autor y el asesor corresponden a la portada.}
+\textbf{\color{vino}0:00}\quad Buenos días, miembros del jurado. Soy Josue Gabriel Sumare Uscca. ¿Cuánto cambia nuestra elección de modelo si cambiamos la manera de evaluar el riesgo académico temprano?\par
+\textbf{En pantalla.} Formula la pregunta mirando al jurado. Pasa a la siguiente lámina sin leer todo el título.\par
+\q{Qué debe entender el jurado}
+OULAD significa \textit{Open University Learning Analytics Dataset}. Reúne registros académicos y de actividad en el entorno virtual de la Open University del Reino Unido. Su estructura permite reconstruir el pasado de una matrícula desde un archivo que ya contiene el curso terminado.
+ 
+Una matrícula es la combinación de estudiante, módulo y presentación del curso. Una misma persona puede tener más de una. Una presentación es una edición de un módulo en un periodo, por ejemplo BBB en 2014J. En la tesis, B indica febrero y J octubre. El año forma parte del código.
+\q{¿Qué predices exactamente?}
+Para cada matrícula activa estimo la probabilidad de que su resultado final sea reprobación o retiro. Agrupo \textit{Fail} y \textit{Withdrawn} como clase 1, y \textit{Pass} y \textit{Distinction} como clase 0. La pregunta es la misma en cada corte. Lo que crece es la historia disponible.
+\q{¿Por qué reunir retiro y reprobación?}
+Ambos desenlaces motivarían una posible oferta de apoyo y permiten comparar con trabajos sobre riesgo conjunto. Se pierde información sobre sus diferentes causas. Si la institución necesitara intervenciones distintas, evaluaría etiquetas separadas y validaría cada tarea.
+\q{Transición}
+Pasa a la estudiante A al terminar la pregunta. El ejemplo permite explicar la fuga antes de introducir las siglas.
+
+\lamina{2}{La nota de la estudiante A}{0:15 a 1:00 \quad 45 segundos}{Tablas 4.4--4.6, pp. 40--41. Tabla 4.7, p. 42, y tabla 4.9, p. 43. Línea de tiempo adaptada. Antecedentes del día 28, tabla 2.1, p. 15. Resultado individual en la tabla 4.15, p. 54.}
+\textbf{\color{vino}0:15}\quad La estudiante A entregó una tarea el día seis. En el archivo aparece su nota de cien. Imaginemos que queremos emitir una alerta el día catorce. ¿Podemos usar esa calificación?\par
+\textbf{\color{vino}0:32}\quad OULAD omite la fecha de publicación. Con catorce días de espera, la nota entra el día veinte. Adelantarla sería usar información futura. Incluir a alguien que ya se retiró también cambiaría la tarea.\par
+\textbf{\color{vino}0:49}\quad Distintos estudios evalúan el mismo día del curso con reglas diferentes. ¿Cómo podemos comparar sus resultados de manera justa?\par
+\textbf{En pantalla.} Marca con el puntero los días 6, 14 y 20 en ese orden. Haz una pausa justo en el corte.\par
+\q{Cómo recorrer la línea de tiempo}
+Señala la entrega en el carril superior. Detente en la línea vertical del día 14. La entrega ya se conoce, pero el punto de la nota queda a la derecha. El día 6 más 14 da 20. Para la semana 3 el corte es 21 y $20<21$. El día límite de entrega era el 19. Son tres fechas con funciones distintas.
+ 
+El rango publicado va de 0.661 con módulo excluido en Lim a 0.806 en LEAP. Es una comparación descriptiva entre tareas distintas. La estudiante terminó en \textit{Fail}. En la semana 4 el CMH le asignaba 0.161 y en la 32 llegó a 0.990. Una estimación tardía alta puede dejar poco tiempo para actuar.
+\q{¿Cómo justificas esos catorce días?}
+El manual de la Open University de 2012 fija diez días hábiles desde el límite para las tareas del tutor. La mediana de entrega es un día antes del límite (p. 44). Los 14 días desde la entrega son una aproximación. Repetí el análisis con 0, 7, 14 y 21 días, con otra referencia de fecha y sin notas. Al variar de 0 a 21 días, la diferencia de ROC-AUC en la semana 12 llegó como máximo a 0.009. La tabla 5.22, p. 90, documenta el análisis.
+\q{¿Usar la nota el mismo día equivale a P2?}
+El retraso cero permite usar una nota desde su entrega. P2 incorpora también entregas y notas que ocurrieron después del corte. La diferencia es crucial para interpretar los tamaños de efecto.
+
+\lamina{3}{Objetivo y preguntas de investigación}{1:00 a 1:30 \quad 30 segundos}{Objetivo general y específicos, pp. 4--5. Preguntas e hipótesis, tabla 1.1, pp. 5--6. Decisiones del protocolo, tabla 4.1, p. 34.}
+\textbf{\color{vino}1:00}\quad Mi objetivo fue diseñar y evaluar un protocolo temporal para predecir qué matrículas terminarán en reprobación o retiro. OULAD reúne los registros de la Open University británica.\par
+\textbf{\color{vino}1:15}\quad Primero verifiqué los datos disponibles y la generalización a un semestre posterior. Luego medí cómo cambian el desempeño y el orden de cinco modelos al modificar las reglas.\par
+\textbf{En pantalla.} Recorre primero la rama izquierda y después la derecha. La primera define el protocolo y la segunda lo convierte en una pregunta experimental.\par
+\q{Cómo relacionar los objetivos con la evidencia}
+\textbf{OE1.} Implementación y verificación. La prueba consiste en reconstruir las variables y comprobar la separación entre estudiantes. Láminas 5--7 y tablas 5.9--5.10.
+ 
+\textbf{OE2.} Comparación bajo condiciones comunes. Incluye discriminación, calidad de probabilidades y costo. Láminas 8--9 y tablas 5.12--5.18.
+ 
+\textbf{OE3.} Cuantificación de las decisiones de evaluación. Cambiar entradas y cambiar población son intervenciones experimentales distintas. Láminas 10--11 y tablas 5.19--5.26.
+ 
+\textbf{OE4.} Robustez. Otras ventanas de entrenamiento, supervisión y familias de variables permiten examinar la dependencia de la conclusión. Lámina 12 y tablas 5.27--5.29.
+\q{¿Cuál es tu variable dependiente?}
+Hay dos niveles. El clasificador predice una etiqueta binaria por matrícula. En el experimento comparo resultados como ROC-AUC, PR-AUC, Brier, ECE y posición según el modelo y la condición. El periodo de prueba y el corte definen el contexto de cada comparación.
+\q{¿Qué sería un resultado contrario a tu argumento?}
+Si al alterar la evaluación las métricas y el orden permanecieran estables, habría poca evidencia de sensibilidad. De hecho, el efecto del retraso de las notas es reducido. La magnitud depende del control que se modifica.
+
+\lamina{4}{Qué aporta el estudio frente a LEAP y Wu}{1:30 a 2:30 \quad 60 segundos}{Secciones 2.5.1 y 2.5.2, pp. 12--14. Tablas 2.1 y 2.2, pp. 15--16. Comparación con protocolos adaptados, pp. 104--107. Aportes, pp. 117--118.}
+\textbf{\color{vino}1:30}\quad Esta matriz resume tres decisiones. La fuga en variables aparece cuando usamos el futuro. La fuga del desenlace aparece, por ejemplo, si premiamos al modelo por reconocer un retiro que ya ocurrió. La generalización temporal pregunta cómo funciona en otro semestre.\par
+\textbf{\color{vino}1:51}\quad LEAP ya cuantificó la fuga en variables, pero incluyó retirados y dividió aleatoriamente las matrículas. Wu excluyó las bajas al día veintiocho y también realizó una prueba temporal secundaria.\par
+\textbf{\color{vino}2:08}\quad Mi aporte fue reunir estos controles en once cortes comunes, comparar modelos tabulares y secuenciales y auditar el proceso. Así pude medir qué decisiones producen diferencias importantes y cuáles tienen un efecto pequeño.\par
+\textbf{En pantalla.} Lee la matriz por columnas. Detente en «Secundaria» para reconocer el control temporal de Wu. La marca de corte solo indica restricción temporal, no igualdad en la disponibilidad de notas.\par
+\q{Qué citar oralmente}
+Basta con «LEAP, de Le y colaboradores» y «Wu y colaboradores». Ambos corresponden a 2026 en la bibliografía de la tesis. El trabajo de Lê et al. sobre entrenamiento en 2013 y prueba en 2014 es otra referencia. La tabla 2.2 distingue ambas.
+\q{¿Qué hicieron ya los antecedentes?}
+LEAP trunca antes de agregar y mide también la inflación por fuga. Wu añade una validación temporal secundaria de 2013 a 2014. Lim (2026) estudia transferencia a un módulo nuevo y excluye notas en su modelo principal. El contraste aquí es una presentación futura, con separación por estudiante y múltiples cortes.
+\q{¿Por qué no basta con citar sus AUC?}
+Cada cifra depende del horizonte, la población y la partición. Por eso adapté protocolos publicados al mismo procesamiento. Las tablas 5.30 y 5.31 comparan estas adaptaciones. Presentarlas como réplicas exactas exigiría reproducir también sus decisiones originales de variables y entrenamiento.
+\q{Frase de enlace}
+«Veamos cómo reconstruí una semana sin consultar el resto del curso».
+
+\lamina{5}{Cómo se construye una semana}{2:30 a 3:30 \quad 60 segundos}{Figura 4.1, p. 35, y tabla 4.2, p. 37. Fuentes y variables, pp. 39--44. Selección de matrículas, p. 58. La lámina condensa el proceso en cuatro operaciones.}
+\textbf{\color{vino}2:30}\quad Partí de unas 32 mil 600 matrículas. Para poder evaluar una alerta necesitaba al menos una semana activa. Con ese requisito quedaron unas 29 mil 200 matrículas elegibles. De ellas, alrededor de 10 mil 200 correspondían a 2014J, el semestre que reservé para la prueba.\par
+\textbf{\color{vino}2:55}\quad Abajo está el procesamiento. Integré siete archivos y corté los eventos antes de calcular los agregados. La Open University daba a los tutores diez días hábiles desde la fecha límite. Aproximé esa ventana con catorce días naturales desde la entrega.\par
+\textbf{\color{vino}3:17}\quad Con esos datos combino la actividad de cada semana con el contexto de la matrícula. Así actualizo la predicción de riesgo a medida que avanza el curso.\par
+\textbf{En pantalla.} Señala las cifras superiores y luego recorre las cuatro etapas inferiores. El paso de 29\,195 a 10\,203 selecciona el periodo de prueba. Los demás registros tienen otra función.\par
+\q{De dónde sale cada dato}
+\texttt{studentInfo} contiene contexto y resultado. \texttt{studentRegistration} identifica altas y bajas. \texttt{studentVle} y \texttt{vle} relacionan clics y recursos. \texttt{assessments} y \texttt{studentAssessment} aportan calendario, entrega y nota. \texttt{courses} describe la duración. Los identificadores de recurso y evaluación permiten relacionar las tablas correspondientes.
+\q{¿Por qué quedan 29\,195 matrículas?}
+Se excluyen 3\,397 bajas anteriores al día 7 y otra matrícula que empezó y terminó dentro de la misma semana sin llegar activa al cierre. La cuenta es $32\,593-3\,397-1=29\,195$. El filtro se aplica antes de separar entrenamiento y prueba.
+\q{¿Cómo proteges el preprocesamiento?}
+De las 15 variables dinámicas, nueve describen actividad y seis evaluaciones. La media y la desviación de la normalización proceden del entrenamiento. Un indicador diferencia una nota aún ausente de una nota observada. La fecha de retiro controla elegibilidad y el desenlace final sirve como etiqueta. Ambos quedan fuera de los predictores.
+
+\lamina{6}{La población cambia cada semana}{3:30 a 4:25 \quad 55 segundos}{Panel izquierdo de la figura 5.1, p. 60. Ecuación 4.2, p. 45. Recuentos exactos de la comparación principal en el resumen temporal del proyecto, semanas 4 y 12.}
+\textbf{\color{vino}3:30}\quad ¿Quién puede recibir una alerta? Cada punto de esta curva representa las matrículas que ya empezaron y siguen activas. A medida que avanza el semestre, esa población disminuye. Lo importante es cómo cambia el grupo al que evaluamos.\par
+\textbf{\color{vino}3:52}\quad Supongamos que alguien se retiró en la segunda semana. En la cuarta, la ausencia de actividad posterior podría revelar su retiro. Contarlo como un acierto premiaría al modelo por detectar un hecho consumado.\par
+\textbf{\color{vino}4:10}\quad Por eso recalculo la población en cada corte. Al final mostraré cuánto cambia la clasificación cuando se incluyen esas bajas usando exactamente las mismas predicciones.\par
+\textbf{En pantalla.} Sigue la pendiente sin leer los recuentos. Al explicar el retiro, centra la atención en el momento en que aún se podía ofrecer apoyo.\par
+\q{Cómo señalar la curva}
+El eje horizontal representa la semana y el vertical cuenta matrículas activas. La flecha señala el descenso. El panel derecho de la figura original, disponible en la tesis, muestra la prevalencia. La prevalencia disminuye en parte porque quienes se retiran abandonan el denominador. La curva por sí sola no mide el efecto de una intervención ni una mejora individual.
+\q{La ecuación en palabras}
+Si $r$ es el día de matrícula y $u$ el de retiro, la matrícula participa cuando $r<7t$ y, además, $u$ está ausente o $u\geq 7t$. Para la semana 4, una baja el día 27 excluye la matrícula. Una baja el día 28 ya cae fuera de la ventana de días 0 a 27. Un alta el día 28 comienza a contar después.
+\q{¿Usas información futura al consultar la baja?}
+La decisión al corte solo requiere saber si la baja ya ocurrió. Una fecha posterior y una baja ausente dan la misma respuesta en ese momento. El valor de la fecha nunca entra como predictor. La máscara también limita las semanas que contribuyen a la pérdida de las redes.
+
+\lamina{7}{Separación temporal y auditoría}{4:25 a 5:30 \quad 65 segundos}{Tablas 5.1 y 5.2, p. 59. Pruebas y auditoría, pp. 70--76, tablas 5.9 y 5.10. Comprobación cronológica, pp. 98--100.}
+\textbf{\color{vino}4:25}\quad Para probar la generalización reservé 2014J. De los tres semestres anteriores excluí las matrículas de quienes aparecían en prueba. Después separé entrenamiento y validación por estudiante.\par
+\textbf{\color{vino}4:41}\quad Para auditar el proceso, corté los archivos originales y reconstruí las variables. Después las comparé con los valores del procesamiento completo para esas mismas semanas. Coincidieron en todos los casos comprobados. La auditoría también detectó las fugas que introduje a propósito y me permitió corregir la inclusión de semanas anteriores a la matrícula.\par
+\textbf{\color{vino}5:10}\quad El calendario reveló otro problema. Entre 2014B y 2014J estimé un día, insuficiente para garantizar que todas las calificaciones finales estuvieran listas. Por eso repetí la prueba usando solo semestres terminados.\par
+\textbf{En pantalla.} Empieza por el lado izquierdo. Al pasar a la auditoría distingue las pruebas automáticas de la reconstrucción de datos reales. Cierra con el calendario.\par
+\q{Qué significan las cifras}
+Con la semilla 0, $14\,358+3\,098+10\,203=27\,659$. La diferencia respecto de 29\,195 son 1\,536 matrículas históricas de estudiantes presentes en la prueba. La validación selecciona configuraciones y épocas. La prueba estima el rendimiento posterior. La unidad de las 17\,087\,250 comprobaciones es un valor de variable en una matrícula y un corte.
+\q{¿Puedes afirmar que la auditoría pasó por completo?}
+Las 21 pruebas automáticas pasaron. La auditoría sobre datos reales encontró la excepción de calendario frente al margen supuesto de 30 días para etiquetas finales. Hay que distinguirlo de los 14 días para publicar una tarea. Las fechas de inicio son aproximadas porque OULAD identifica el mes.
+\q{¿Cómo sabes que la auditoría detecta un error?}
+En la semana 8 las discrepancias provocadas fueron 586\,221 con actividad futura, 490\,799 con evaluaciones futuras y 1\,077\,020 con ambas. Añadir 3\,000 clics posteriores al día 56 bajo las reglas correctas produjo cero discrepancias. Son controles positivos y negativos del procedimiento.
+
+\lamina{8}{Cómo evalué los cinco modelos}{5:30 a 6:10 \quad 40 segundos}{Figuras 4.2 y 4.3, pp. 49 y 51. Tabla 4.14, p. 53. Métricas, pp. 28--31 y 60--61. Tablas 5.5 y 5.6, pp. 67--68.}
+\textbf{\color{vino}5:30}\quad Con el protocolo definido y auditado, pasé a evaluar los cinco modelos. Las redes de la izquierda conservan la secuencia semanal. Los modelos tabulares de la derecha resumen esa historia en cada corte. Todos reciben información disponible hasta el mismo momento.\par
+\textbf{\color{vino}5:52}\quad En la comparación principal usé diez semillas y once cortes, con énfasis en las semanas cuatro, ocho y doce. Medí cómo ordenaban el riesgo, qué tan bien calibraban las probabilidades y cuánto costaba entrenarlos y obtener predicciones.\par
+\textbf{En pantalla.} Señala el encabezado de Evaluación y pasa de las dos familias a la fila de métricas. Las semanas destacadas serán las columnas de la tabla siguiente.\par
+\q{Cómo justificar la comparación}
+Los modelos comparten los datos de origen, el horizonte, la etiqueta, la partición y la regla de actividad dentro de cada bloque. Las representaciones son distintas. Cada modelo tabular resume las 15 variables por media, valor actual y máximo, y añade 48 estáticas. Así obtiene $15\times3+48=93$ columnas. Hay once clasificadores por familia y semilla.
+ 
+LSTM y GRU concatenan $15+48=63$ valores por paso. El CMH proyecta por separado las 15 dinámicas y las 48 estáticas, añade la posición semanal y produce hasta 32 probabilidades. Las métricas comparables usan los cortes 2, 4, 6, 8, 10, 12, 16, 20, 24, 28 y 32.
+\q{¿Por qué tres semanas principales?}
+Equivalen a 28, 56 y 84 días. Permiten comparar etapas tempranas y mantener una familia definida de contrastes estadísticos. Los once cortes muestran la trayectoria completa. La semana óptima para intervenir dependería del tiempo que necesita un tutor y del costo de los errores.
+\q{¿Cómo leo la expresión $32\times(15+48)$?}
+Son 32 pasos con 15 variables que varían y 48 de contexto. En el CMH el contexto se proyecta por separado y se suma en cada paso. La máscara triangular se aplica en el Transformer. Las recurrentes avanzan en un solo sentido. Es una adaptación de un Transformer estándar. La innovación que defiendes es el protocolo de evaluación y la evidencia sobre sus decisiones. En la página 14 de esta guía se desarrolla la arquitectura.
+
+\lamina{9}{Qué demuestran las diferencias pequeñas}{6:10 a 7:00 \quad 50 segundos}{Figura 5.3 y tabla 5.12, p. 78. Tablas 5.13--5.16, pp. 79--81. Primer y segundo lugar, tabla 5.26, p. 97, fila de máscara corregida.}
+\textbf{\color{vino}6:10}\quad Las curvas casi se superponen. El ROC-AUC mide qué tan bien ordena cada modelo a los estudiantes según su riesgo. En las tres semanas principales, menos de 0.015 separó al mejor del peor.\par
+\textbf{\color{vino}6:29}\quad Gradient boosting lidera los tres cortes, pero el intervalo de su ventaja sobre el segundo incluye cero. Con estos datos, una ventaja nula sigue siendo plausible.\par
+\textbf{\color{vino}6:44}\quad Al considerar la calidad de las probabilidades, LSTM tuvo el menor error de calibración en la semana ocho. Además, entrenar el Transformer tomó casi diez veces más tiempo que entrenar LSTM.\par
+\textbf{En pantalla.} Señala las columnas de las tres semanas y luego el pie de calibración y costo. Deja los intervalos completos para una repregunta.\par
+\q{Cómo leer la figura}
+El eje vertical empieza cerca de 0.72. Las líneas casi coinciden y ascienden al acumularse información. La población activa también cambia. La tabla conserva el ROC-AUC medio de tres cortes. Los costos que aparecen debajo proceden de una medición separada con la máscara anterior. CMH corresponde al Transformer, Logística a regresión logística y Boosting al modelo de árboles.
+\q{¿Por qué en la semana 8 se ve una diferencia de 0.014 o 0.015?}
+Las medias sin redondear son aproximadamente 0.79010 y 0.77557. La resta da 0.01453, inferior a 0.015. Al redondear la diferencia a tres decimales se obtiene 0.015. Al restar los valores ya redondeados se obtiene 0.014. Usa la precisión completa para la comparación.
+\q{¿Qué modelo ofrece probabilidades más fiables?}
+En la semana 8, LSTM presenta Brier 0.180 y ECE 0.045 frente a 0.187 y 0.084 de \textit{gradient boosting}. Este último obtiene PR-AUC 0.732 frente a 0.730 de LSTM. Las dimensiones del desempeño pueden favorecer a modelos distintos.
+\q{Precisión estadística}
+La tabla 5.13 compara CMH con cada rival. Para la ventaja del primero sobre el segundo, remite al bloque de máscara corregida de la tabla 5.26.
+
+\lamina{10}{El experimento de fuga}{7:00 a 7:50 \quad 50 segundos}{Diseño factorial, tabla 5.3, pp. 62--63. Figura 5.6 original, p. 85. Tablas 5.19--5.21, pp. 85--88. Cálculo de medias, p. 61.}
+\textbf{\color{vino}7:00}\quad Introduje tres errores deliberados. Los puntos azules usan actividad futura, los naranjas usan evaluaciones futuras y los rosados combinan ambas. Cada panel corresponde a una semana.\par
+\textbf{\color{vino}7:15}\quad La fuga elevó el ROC-AUC entre 0.059 y 0.178. Incluso el aumento más pequeño superó la distancia entre modelos. El punto rosado de abajo a la izquierda muestra el mayor efecto.\par
+\textbf{\color{vino}7:33}\quad Con evaluaciones futuras, las tres redes también empeoraron su calibración. Podían ordenar mejor los casos y, al mismo tiempo, asignar probabilidades menos fiables. ¿Qué ocurre si solo cambio a quién evalúo?\par
+\textbf{En pantalla.} Señala el punto rosado inferior del primer panel. Al hablar de calibración aclara que el gráfico muestra AUC y el ECE procede de la tabla 5.20.\par
+\q{Dónde señalar y cómo leer las barras}
+Cada punto es una diferencia respecto a P0. Las barras horizontales representan IC del 95\,\% por \textit{bootstrap} pareado. El panel de semana 12 tiene otra escala. Compara los números de los ejes. El mínimo corresponde a CMH en semana 12 con P1. En la semana 8, la regresión logística pasa del quinto puesto en P0 al segundo en P2.
+\q{¿Qué alteraste exactamente?}
+P1 cambia tres de nueve variables de actividad, entre ellas la racha de inactividad. P2 cambia cinco de seis variables de evaluaciones. P3 combina ambos cambios. Los agregados se calculan con todo el curso y se colocan en semanas anteriores. Cada variante exige reentrenamiento. El examen final, el retiro como predictor y la etiqueta quedan fuera.
+\q{¿Por qué la resta de la tabla da otro número?}
+La tabla 5.19 promedia cinco AUC por condición. La resta $0.929-0.747=0.182$ es correcta para ese resumen. En la tabla 5.20 se promedian primero las probabilidades de cada matrícula y después se calcula el AUC. El resultado es $+0.178$. Promediar puede cambiar el orden de los pares y, con él, el AUC.
+
+\lamina{11}{Del primero al quinto con las mismas predicciones}{7:50 a 8:35 \quad 45 segundos}{Figura 5.9 y tabla 5.23, p. 91. Interpretación, p. 95. Figuras 5.11--5.12 y tabla 5.26, pp. 96--97. Corrección de la cohorte, p. 77.}
+\textbf{\color{vino}7:50}\quad En la semana doce mantuve las mismas predicciones. En este experimento con la regla anterior, la regresión logística quedó primera por muy poco entre las matrículas activas. Al incluir a quienes ya se habían retirado, cayó del primer al quinto lugar.\par
+\textbf{\color{vino}8:11}\quad La distancia entre el mejor y el peor se multiplicó por más de cinco. Cambió la proporción de casos en riesgo y también la pregunta. ¿De qué sirve reconocer un retiro que ya ocurrió si queremos ofrecer apoyo a tiempo?\par
+\textbf{En pantalla.} Recorre la fila de posiciones de izquierda a derecha. Después muestra el cambio de brecha y recuerda que el primer puesto inicial era casi un empate.\par
+\q{Qué permanece fijo}
+Se reutilizan las probabilidades de P0 para las matrículas disponibles. Cambia el subconjunto sobre el que se calcula la métrica. El conjunto completo añade 1\,632 matrículas y eleva la prevalencia observada de 36.3\,\% a 46.5\,\%. La composición y la dificultad también cambian. El ROC-AUC de logística baja 0.030 y el de \textit{gradient boosting} sube 0.013.
+\q{¿Antes no habías dicho que ganaba boosting?}
+La lámina 9 usa diez semillas y la máscara corregida. Aquí el control emparejado usa cinco semillas y la versión anterior, que comprobaba el retiro y omitía exigir el alta al corte. La diferencia inicial es 0.001 e incluye cero en su intervalo. Con todas las matrículas, la ventaja de \textit{gradient boosting} es 0.008 y el intervalo excluye cero.
+\q{¿Cuánto afectó corregir el alta?}
+En cuatro cortes, la auditoría encontró 90 pares matrícula--semana prematuros de 107\,946. La corrección cambió el AUC medio hasta 0.0012. La semana 12 pasó de 8\,572 a 8\,571 matrículas activas. Este ajuste es distinto de incluir deliberadamente todas las bajas. La caída al quinto puesto pertenece al cambio de población.
+
+\lamina{12}{Conclusiones y alcance}{8:35 a 9:50 \quad 75 segundos}{Tabla 5.27, p. 100. Robustez, pp. 98--103. Limitaciones, pp. 111--113. Conclusiones, contribuciones y trabajos futuros, pp. 115--118.}
+\textbf{\color{vino}8:35}\quad En OULAD, la información futura elevó el ROC-AUC más que la distancia observada entre los cinco modelos. Incluir a retirados llegó a cambiar el primer y el último puesto. En cambio, modificar el retraso supuesto de las notas tuvo un efecto pequeño.\par
+\textbf{\color{vino}8:58}\quad Mi aporte es un protocolo reproducible para comprobar qué información estaba disponible en cada corte y medir el efecto de cambiar las reglas. Al repetir la evaluación con semestres ya terminados, los modelos siguieron muy cerca entre sí, aunque cambió quién quedó primero.\par
+\textbf{\color{vino}9:23}\quad El alcance actual es una institución. Como siguiente paso propongo validar el protocolo en Moodle de la UNSA, usando fechas reales de publicación. Después habría que medir si una tutoría a tiempo mejora el resultado académico. Esa es la diferencia entre anticipar un riesgo y demostrar el beneficio de intervenir. Muchas gracias.\par
+\textbf{En pantalla.} Vuelve a la pregunta inicial. Separa la validación cronológica ya realizada de la propuesta futura en Moodle de la UNSA.\par
+\q{Qué respalda la robustez}
+En una prueba se entrena con 2013B y se evalúa 2014B. En la otra se entrena con 2013B y 2013J y se evalúa 2014J sin CCC, que carece de historia anterior a 2014. Los cinco modelos quedan a menos de 0.024 entre sí dentro de cada corte estudiado. Añadir 2014B al entrenamiento cambia el ROC-AUC entre $-0.004$ y $+0.009$ en la prueba comparable.
+\q{¿Qué parte se mantiene y qué parte cambia?}
+La cercanía entre modelos se mantiene. La cifra absoluta, el orden y la calibración pueden variar por periodo. En la semana 12, por ejemplo, el CMH alcanza 0.861 en 2014B y 0.801 en 2014J sin CCC bajo las dos pruebas estrictas. Las poblaciones son distintas.
+\q{¿Por qué no aseguras que se redujo la deserción?}
+La investigación es retrospectiva. Estima el riesgo final y compara predicciones. Para demostrar beneficio habría que definir una intervención, el presupuesto de tutorías y un grupo comparable, y medir desenlaces posteriores. Tampoco se midió el tiempo hasta la primera alerta.
+\q{Al terminar}
+Deja la conclusión visible. Si piden un ejemplo concreto, vuelve a la lámina 11 para población o a la 10 para fuga en variables.
+
+\tema{Modelos, memoria y atención}{Marco teórico, pp. 23--28. Figuras 3.2--3.5 y 4.2--4.3. Implementación, pp. 46--54.}
+\q{¿Qué es un modelo tabular?}
+Recibe una fila con columnas de significado fijo. Para la semana cuatro se podría incluir el máximo de clics, el promedio y el último valor. Dos historias como $(8,2,4)$ y $(2,8,4)$ producen idéntico máximo, media y último valor para esa variable. Una secuencia conserva también cuál de los dos primeros valores llegó antes.
+ 
+\textbf{Regresión logística.} Aprende un peso por columna y un intercepto. Calcula $z=b+\sum_j w_jx_j$ y aplica $\sigma(z)=1/(1+e^{-z})$. Con $z=0$ devuelve 0.5. Es una referencia lineal en la escala de logaritmo de las razones de probabilidades.
+ 
+\textbf{Gradient boosting.} Suma árboles pequeños de forma sucesiva. Cada árbol sigue una dirección que reduce la pérdida del conjunto anterior. Puede captar interacciones, por ejemplo que una reducción de clics tenga efectos distintos según las tareas entregadas. La implementación agrupa valores en histogramas para buscar divisiones.
+\q{¿Qué significa «no tabular» en esta tesis?}
+Aquí hablamos de modelos secuenciales. Una LSTM mantiene un estado de memoria y controla cuánto conserva, incorpora y expone mediante compuertas. Una GRU usa un estado oculto con compuertas de actualización y reinicio. Ambas recorren la historia semanal. La LSTM de esta tesis tiene 33\,089 parámetros y la GRU 24\,833.
+\q{¿Qué hace la atención del Transformer?}
+Cada semana genera una consulta $Q$, una clave $K$ y un valor $V$. La consulta actual se compara con las claves disponibles. La función \textit{softmax} convierte los puntajes en pesos que suman uno y la salida combina los valores según esos pesos.
+\[
+ \text{Atención}(Q,K,V)=\mathrm{softmax}\left(QK^\top/\sqrt{d_k}+M\right)V .
+\]
+Para $j>t$, la máscara $M_{tj}$ vale $-\infty$ y el peso futuro se vuelve cero. En las demás posiciones vale cero. El factor $\sqrt{d_k}$ estabiliza la escala de los puntajes. Cuatro cabezas procesan 16 dimensiones cada una. Dos bloques combinan atención y una red interna de 128 unidades con conexiones residuales y normalización.
+\q{¿Por qué la atención causal no basta para evitar la fuga?}
+CMH significa \textit{Causal Multi-Horizon}. En semana 4 puede consultar las semanas 1 a 4. Si una columna de la semana 2 ya contiene la media final del curso, la máscara la deja pasar. Además, la atención causal restringe el tiempo disponible. Por sí sola no identifica efectos causales de estudiar o de recibir una tutoría.
+
+\tema{Entrenamiento y reproducibilidad}{Sección 3.3, pp. 22--23. Tablas 5.6--5.8, pp. 68--70. Tablas 5.17--5.18, pp. 82--83.}
+\q{¿Qué distingue un parámetro de un hiperparámetro?}
+Un parámetro se aprende de los datos, como un coeficiente logístico o un peso de la matriz de consultas. Un hiperparámetro controla la arquitectura o el aprendizaje, por ejemplo la tasa de aprendizaje o el número de cabezas. El CMH tiene 73\,345 parámetros entrenables, dos bloques, cuatro cabezas y dimensión 64.
+\q{¿Qué es una semilla y qué incertidumbre captura?}
+Es el número que inicia un generador seudoaleatorio. Puede cambiar la separación interna entre entrenamiento y validación, los pesos iniciales y el orden de los lotes. Las semillas 0 a 9 permiten observar la estabilidad del procedimiento principal. Las personas de prueba de 2014J siguen siendo las mismas. Diez semillas no representan diez universidades.
+\q{¿Cómo aprendieron las redes?}
+La etiqueta final se compara con cada predicción de semana activa mediante entropía cruzada binaria ponderada. Si $y=1$, la pérdida incluye $-w\log(p)$, con $w=n_{\rm neg}/n_{\rm pos}$ del entrenamiento. Para $y=0$ incluye $-\log(1-p)$. Se promedia sobre los pares activos. Las matrículas con más semanas activas contribuyen más términos.
+ 
+Una época recorre el entrenamiento. Un lote agrupa hasta 128 ejemplos. AdamW actualiza pesos con tasa 0.001 y decaimiento 0.0001. Se recorta la norma del gradiente a 1. Se permiten 40 épocas y se detiene el entrenamiento tras seis épocas sin mejorar el ROC-AUC medio de validación. El \textit{dropout} desactiva aleatoriamente activaciones durante el aprendizaje, con tasa 0.2 en CMH y 0.3 en las recurrentes.
+\q{¿Cómo elegiste los hiperparámetros?}
+La configuración principal se fijó de antemano. La regresión usa $C=1$ y el modelo de árboles, 300 iteraciones y tasa 0.05. La búsqueda adicional comparó cuatro configuraciones de logística, ocho de árboles, seis por recurrente y cuatro del CMH. La selección se hizo en validación. El cambio de AUC en prueba llegó a 0.005. El alcance es la rejilla ensayada.
+\q{¿Qué costo tendría elegir el Transformer?}
+En las mediciones de CPU con la versión anterior, entrenar el CMH tomó 258 segundos por semilla, LSTM 27, GRU 45, logística 29 y boosting 37. Los dos últimos tiempos incluyen los once cortes. La inferencia de logística tomó 0.14 segundos frente a 1.23 del CMH. Son tiempos del equipo medido.
+
+\tema{Métricas que debes poder explicar}{Sección 3.5, pp. 28--31. Figura 3.6, p. 29. Tablas 5.12, 5.15 y 5.16, pp. 78--81.}
+\q{¿Qué significa un ROC-AUC de 0.790?}
+Si tomo al azar una matrícula que terminó en riesgo y otra que aprobó, el modelo ordena a la primera por encima de la segunda en aproximadamente el 79\,\% de las comparaciones, dando medio crédito a los empates. Es una medida de ordenamiento. Para hablar de porcentaje de aciertos se necesitaría fijar un umbral.
+ 
+La curva ROC varía el umbral y enfrenta sensibilidad $VP/(VP+FN)$ con tasa de falsas alarmas $FP/(FP+VN)$. VP y VN son verdaderos positivos y negativos. FP y FN son falsos positivos y negativos. Un orden aleatorio da 0.5 en esperanza y uno perfecto da 1.
+\q{¿Para qué sirve PR-AUC?}
+La precisión indica qué parte de las alertas corresponde a positivos reales, $VP/(VP+FP)$. La exhaustividad o sensibilidad indica qué parte de los positivos detectamos. La tesis usa \textit{average precision}, que pondera la precisión por los incrementos de exhaustividad. La prevalencia es la referencia de un orden aleatorio en muestras grandes.
+ 
+Ejemplo didáctico. Si 20 de 100 estudiantes están en riesgo, se emiten 15 alertas y 12 aciertan, la precisión es $12/15=80\,\%$ y la exhaustividad es $12/20=60\,\%$. Este es un punto de la curva. La tesis compara los modelos a través de los umbrales.
+\q{¿Qué miden Brier y ECE?}
+Brier es $\frac1n\sum_i(p_i-y_i)^2$. Una probabilidad de 0.8 aporta 0.04 si el evento ocurre y 0.64 si no ocurre. Más bajo es mejor. Combina la capacidad de separar casos y la calidad de las probabilidades.
+ 
+El ECE o error esperado de calibración agrupa las probabilidades en diez intervalos de igual amplitud. En cada grupo compara el riesgo medio predicho y la frecuencia observada, y pondera el error absoluto por el tamaño del grupo. Si un grupo representa el 20\,\% y predice 0.70 frente a 0.50 observado, aporta $0.20\times0.20=0.04$ al ECE. El resultado depende de los intervalos.
+\q{¿Puede subir el AUC y empeorar la calibración?}
+Sí. Elevar al cuadrado todas las probabilidades conserva el orden y reduce los valores intermedios. Si estaban calibradas, ese cambio puede deteriorarlas. En la tabla 5.20, CMH en semana 8 con P2 aumenta 0.102 en AUC y 0.079 en ECE. El segundo aumento es desfavorable.
+
+\tema{Intervalos, bootstrap y Wilcoxon}{Secciones 3.5.2 y 5.2.3, pp. 30--31 y 60--61. Tablas 5.13, 5.14 y 5.26, pp. 79--80 y 97.}
+\q{¿Cómo funciona el bootstrap pareado?}
+Primero promedio las probabilidades de las semillas para cada matrícula. Luego extraigo, con reemplazo, tantos índices como matrículas haya. Uso exactamente los mismos índices para ambos modelos, recalculo los dos AUC y guardo su diferencia. Repito 2\,000 veces en la comparación principal y 1\,000 para fuga y para primero frente a segundo. Así mantengo la dificultad compartida de cada caso.
+ 
+El remuestreo por estudiante selecciona personas y arrastra todas sus matrículas. Atiende la posible dependencia entre cursos de un mismo estudiante. La tabla 5.14 permite cotejar los dos procedimientos. El remuestreo de prueba mantiene los modelos entrenados fijos.
+\q{¿Qué significa que un intervalo del 95\,\% incluya cero?}
+La diferencia observada admite una ventaja nula bajo ese análisis. Por ejemplo, CMH menos LSTM en semana 4 da $+0.001$ con intervalo $[-0.001,+0.004]$. Los datos admiten ventajas pequeñas en ambos sentidos. Demostrar equivalencia exigiría definir un margen aceptable y hacer la prueba correspondiente.
+\q{¿Qué aporta Wilcoxon de rangos con signo?}
+Emparejo por semilla los AUC de dos modelos y calculo sus diferencias. Ordeno las magnitudes absolutas, asigno rangos y recupero los signos. Si los rangos se concentran en un sentido, hay evidencia de una diferencia sistemática. La interpretación como desplazamiento central supone diferencias independientes entre pares y aproximadamente simétricas.
+ 
+Aquí se estudia la variabilidad entre entrenamientos con prueba compartida. Con cinco pares sin ceros, el mínimo valor bilateral exacto es $2/2^5=0.0625$. Por eso la tesis usa Wilcoxon con diez semillas. Un intervalo por matrícula puede excluir cero aun con cinco semillas, pues evalúa otra fuente de variación.
+\q{¿Qué es el valor p y por qué usar Holm?}
+El valor $p$ mide cuán extremos serían los resultados bajo la hipótesis nula y los supuestos de la prueba. Holm controla el error familiar al contrastar las semanas 4, 8 y 12 dentro de cada comparación. Para tres valores ordenados se comprueban sucesivamente $0.05/3$, $0.05/2$ y $0.05$, deteniéndose al primer fallo.
+ 
+En semana 12, CMH frente a LSTM tiene $p=0.012$ en bootstrap y $p=0.059$ en Wilcoxon, ya corregidos. La evidencia de esa diferencia depende de la fuente de variación considerada.
+
+\tema{Experimentos y alcance de las hipótesis}{Tabla 1.1, pp. 5--6. Tablas 5.3 y 5.5, pp. 62 y 67. Discusión, pp. 108--113.}
+\q{¿Qué significa diseño factorial?}
+Dos factores binarios producen cuatro combinaciones. Uno decide si la actividad usa el futuro y el otro si las evaluaciones lo usan. Todos los modelos se prueban en la misma cohorte activa de 2014J dentro de este bloque.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}\toprule
+Condición & Actividad & Evaluaciones & Cambio de ROC-AUC\\\midrule
+P0 & Al corte & Al corte & Referencia\\
+P1 & Curso completo$^*$ & Al corte & +0.059 a +0.102\\
+P2 & Al corte & Curso completo$^*$ & +0.060 a +0.168\\
+P3 & Curso completo$^*$ & Curso completo$^*$ & +0.083 a +0.178\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small $^*$Solo los agregados intervenidos. Rangos sobre cinco modelos y tres semanas. Tablas 5.19--5.21, pp. 85--88.}
+\q{¿Los efectos se suman?}
+La interacción es $I=M(P3)-M(P1)-M(P2)+M(P0)$. Para CMH en semana 4, con los cambios redondeados de la tabla 5.20, $0.167-0.097-0.150=-0.080$. La ganancia conjunta es menor que la suma. Ambas familias pueden aportar información redundante y el AUC tiene un límite superior.
+\q{¿Qué hipótesis recibieron respaldo?}
+\textbf{H1.} La superioridad prevista del CMH quedó sin respaldo. La comparación sigue siendo informativa sobre el tamaño de las diferencias.
+ 
+\textbf{H2.} Respaldo parcial. Mezclar periodos elevó el AUC hasta 0.027. Cambiar la cohorte lo movió entre $-0.030$ y $+0.026$. Una partición aleatoria mide generalización dentro de una distribución mezclada y puede cambiar también los casos de prueba.
+ 
+\textbf{H3.} La supervisión semanal favoreció la predicción temprana. Entrenar solo en el último paso activo redujo el AUC de semana 4 en 0.090 para CMH, 0.046 para LSTM y 0.045 para GRU.
+ 
+\textbf{H4.} Las características estáticas aportaron entre 0.053 y 0.068 en semana 4 sobre la actividad. Las entregas aportaron después y las notas mostraron aporte desde la semana 12. Véanse las tablas 5.28--5.29, pp. 102--103.
+\q{¿Qué fue exploratorio?}
+La tesis distingue las hipótesis iniciales de los análisis de fuga, orden, periodos y familias diseñados tras los primeros resultados. Presenta estos últimos como evidencia adicional de robustez, con el alcance de las variantes ensayadas.
+
+\tema{Preguntas del jurado y respuestas breves}{Respuestas para practicar en 20 a 30 segundos. Ajusta la extensión al tiempo que quede.}
+\q{¿Esto no pertenece al pipeline habitual de ciencia de datos?}
+Sí, separar periodos es una práctica conocida. Pero una nota correcta y limpia puede publicarse después de la alerta. Mi contribución fue definir y auditar esas reglas en OULAD y medir su impacto. Incluso manteniendo las predicciones, incluir a retirados llevó a la regresión logística del primer al quinto puesto en la semana doce.
+\q{LEAP ya midió la fuga. ¿Qué encontraste tú?}
+Extendí el análisis a modelos secuenciales y a una prueba en un semestre posterior. En la semana ocho, al incorporar evaluaciones futuras, la regresión logística pasó del quinto al segundo lugar. Además, en el Transformer subió el AUC y empeoró la calibración. La fuga afecta también qué modelo elegiríamos y cuánto confiaríamos en sus probabilidades.
+\q{Si boosting ya ganaba, ¿qué cambió?}
+En la semana ocho, dentro del experimento de cinco semillas, su ventaja sobre el segundo pasó de 0.004 a 0.025 con fuga de evaluaciones. El intervalo inicial incluía el cero y el posterior lo excluyó. En la semana doce del mismo experimento incluso cambió el primero, de logística a boosting. La tabla 5.26 separa las condiciones.
+\q{¿Por qué afirmar que el protocolo pesa más?}
+La distancia máxima entre modelos en los tres cortes principales fue inferior a 0.015. En el experimento de fuga, el menor aumento fue 0.059. Comparo magnitudes observadas en OULAD. El retraso de las notas tuvo un efecto mucho menor. La conclusión se refiere a las decisiones de mayor impacto.
+\q{¿Qué modelo recomendarías a una universidad?}
+Primero preguntaría si se prioriza ordenar alumnos para un cupo limitado o comunicar probabilidades. En semana ocho, boosting lideró por AUC y LSTM tuvo mejor calibración observada. Validaría localmente una línea base logística frente a esos candidatos y mediría cuántos casos se detectan con el cupo real.
+\q{¿Por qué presentar un modelo cuya hipótesis no se sostuvo?}
+Porque permite comprobar si la complejidad aporta una mejora bajo condiciones comparables. El CMH costó más tiempo de entrenamiento y su ventaja general no se sostuvo. Este resultado ayuda a justificar cuándo conviene evaluar alternativas más simples.
+\q{¿Se podría aplicar fuera de OULAD?}
+El procedimiento puede adaptarse si hay fechas de actividad, altas, retiros y desenlaces. Habría que reconstruir las reglas de publicación locales, validar en otra cohorte y evaluar posibles diferencias entre grupos antes de atribuirle utilidad operativa.
+
+\tema{Repaso antes de entrar a la sala}{Referencias rápidas a la paginación impresa y a las páginas del visor de la tesis.}
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+Evidencia & Impresa & Visor & Referencia\\\midrule
+Objetivos e hipótesis & 4--6 & 21--23 & Tabla 1.1\\
+Antecedentes & 16 & 33 & Tabla 2.2\\
+Flujo del protocolo & 35 & 52 & Figura 4.1\\
+Ejemplo de nota & 43 & 60 & Tabla 4.9\\
+Regla de actividad & 45 & 62 & Ecuación 4.2\\
+Arquitectura del CMH & 49 & 66 & Figura 4.2\\
+División por periodos & 59 & 76 & Tablas 5.1 y 5.2\\
+Cambio de población & 60 & 77 & Figura 5.1\\
+Dos formas de promediar & 61 & 78 & Sección 5.2.3\\
+Auditoría y calendario & 75 & 92 & Tabla 5.10\\
+Corrección del alta & 77 & 94 & Tabla 5.11\\
+Resultados principales & 78 & 95 & Tabla 5.12 y fig. 5.3\\
+Estadística pareada & 79--80 & 96--97 & Tablas 5.13 y 5.14\\
+Costo computacional & 83 & 100 & Tabla 5.18\\
+Fuga de información & 85--86 & 102--103 & Fig. 5.6 y tabla 5.20\\
+Cambio de cohorte & 91 & 108 & Tabla 5.23\\
+Cambios de posición & 95--97 & 112--114 & Fig. 5.12 y tabla 5.26\\
+Validación estricta & 100 & 117 & Tabla 5.27\\
+Conclusiones y aportes & 115--118 & 132--135 & Capítulo 6\\\bottomrule
+\end{tabular*}
+\end{center}
+\q{Tres distinciones para contestar con precisión}
+\textbf{Fuga y cohorte.} El cambio del quinto al segundo corresponde a variables futuras en semana 8. El del primero al quinto corresponde a incluir retirados en semana 12. Ambos se refieren a regresión logística.
+ 
+\textbf{Escala de la métrica.} Una variación de 0.178 son 0.178 unidades de ROC-AUC. Evita traducirla a porcentaje de estudiantes acertados. La ilustración de los 100 estudiantes de esta guía es pedagógica.
+ 
+\textbf{Validez y aplicación.} OULAD permite evaluar predicciones retrospectivas. Una política de alertas requeriría umbral, disponibilidad de tutores, análisis de falsas alarmas y evaluación de su efecto. Al responder, distingue lo medido de lo que queda por comprobar.
+\tema{Simulacro con tres jurados}{Cinco minutos compartidos. Practica cada respuesta inicial en 25 a 30 segundos y reserva el resto para escuchar la repregunta.}
+\q{Jurado 1. ¿Qué parte de la propuesta es tuya?}
+\textbf{Respuesta.} Los controles temporales tienen antecedentes. Mi contribución fue aplicarlos juntos en OULAD, comprobarlos desde los archivos originales y medir qué cambia al modificarlos. Usé los mismos casos de prueba para comparar las fuentes de fuga. También conservé las predicciones para estudiar el efecto de evaluar a retirados. Ese último cambio llevó a la regresión logística del primer al quinto lugar en la semana doce.
+ 
+\textbf{Repregunta. ¿Por qué aparecen tres marcas positivas para Wu?} La columna de prueba temporal reconoce una evaluación adicional. En Wu, la partición principal agrupa por estudiante. Su prueba secundaria pasa de 2013 a 2014 y reporta aparte el efecto de excluir repetidores. En mi comparación principal los controles operan conjuntamente en once cortes y con estudiantes separados. Abre la tabla 2.2, p. 16.
+\q{Jurado 2. ¿Por qué cambian los tamaños de prueba?}
+\textbf{Respuesta.} El protocolo corregido conserva 10\,203 matrículas de 2014J. Los análisis con cinco semillas usaron la versión anterior con 10\,204. Además, el número activo cambia cada semana. En la semana doce son 8\,571 en la comparación principal y 8\,572 en el control anterior. Cada efecto se calcula comparando variantes del mismo bloque.
+ 
+\textbf{Repregunta. ¿Qué representan 93, 289 y 90?} Las 93 son matrículas con registro tardío. Entre sus semanas detecté 289 pares prematuros al revisar las 32 semanas completas. Al restringirme a los cortes 2, 4, 8 y 12 aparecen 90 pares entre 107\,946. Añadí la condición de alta al corte, repetí la auditoría y reentrené la comparación principal. Véanse pp. 45--46 y 77.
+\q{Jurado 3. ¿Es confiable un AUC alto con mala calibración?}
+\textbf{Respuesta.} Para priorizar casos importa cómo se ordenan. Para comunicar una probabilidad importa cuánto coincide con la frecuencia real. En la semana ocho del Transformer, añadir evaluaciones futuras aumentó el AUC en 0.102 y empeoró el ECE en 0.079. Una decisión basada en esa probabilidad requiere comprobar ambos aspectos y verificar la disponibilidad de los datos.
+ 
+\textbf{Repregunta. ¿Qué elegirías si dos modelos empatan?} Antes definiría la tarea y un margen de interés práctico. Si prima velocidad, mediría inferencia en el equipo local. Si prima riesgo absoluto, validaría calibración. Si el cupo es limitado, mediría precisión y cobertura entre los primeros casos. La tabla 5.18, p. 83, ofrece tiempos de referencia.
+
+\tema{Cómo defender una aplicación en la UNSA}{Propuesta futura para la discusión. La evidencia experimental de la tesis corresponde a OULAD. Véanse pp. 39, 115--118.}
+\q{¿Cómo adaptarías el protocolo a Moodle?}
+Definiría junto con la institución qué cuenta como retiro o reprobación y en qué fecha el tutor puede actuar. Vincularía los registros del curso con las altas y bajas oficiales. Distinguiría el momento de entrega, la corrección y la publicación visible para el actor que utiliza la alerta. Usaría identificadores seudónimos y los datos autorizados para esa finalidad.
+ 
+La regla de las notas puede verificarse localmente si existe la marca de publicación. Para una alerta en la semana cuatro cortaría los eventos al cierre institucional de esa semana y comprobaría que cualquier evento añadido después deja intactas las predicciones anteriores.
+\q{¿Cómo evaluarías una alerta con recursos limitados?}
+Ejemplo hipotético. Si los tutores pudieran contactar a 40 personas de 500, ordenaría los riesgos de la cohorte activa y estudiaría las primeras 40. Si 24 de esas personas acabaran en riesgo y hubiera 80 casos de riesgo en total, la precisión entre las primeras 40 sería $24/40=60\,\%$ y la cobertura $24/80=30\,\%$. Quedarían 56 casos fuera de ese cupo. Es un ejemplo de planificación futura.
+\q{¿Cómo demostrarías que la intervención funciona?}
+Una validación retrospectiva puede medir ordenamiento, calibración y errores por grupo. Para medir el efecto de la tutoría haría falta un estudio prospectivo con un grupo comparable, un procedimiento de asignación justificado y desenlaces definidos antes de observar resultados. Registrar quién recibió apoyo es esencial, pues una intervención eficaz puede cambiar la etiqueta final.
+\q{¿Cuál es la primera limitación que reconocerías?}
+La fecha real de publicación de cada nota falta en OULAD. La regla de 14 días aproxima una ventana institucional. En el ejemplo de la estudiante A, entregar el día 6 y tener un límite el día 19 produce dos fechas distintas. Con la entrega como referencia resulta el día 20. Con el máximo entre entrega y límite más 14 días resulta el día 33. Esta diferencia motiva la sensibilidad de la tabla 5.22.
+\q{Último ensayo}
+A los 2:30 entra al flujo de datos. A los 5:30 empieza la evaluación. A los 7:00 muestra la fuga. A los 8:35 inicia las conclusiones. Si necesitas ganar tiempo, conserva el cambio del primer al quinto puesto y reduce el detalle técnico de los modelos. Termina a los 9:50 y espera la primera pregunta.
+\end{document}
+

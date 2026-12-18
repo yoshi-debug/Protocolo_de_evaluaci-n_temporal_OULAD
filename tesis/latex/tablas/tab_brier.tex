@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\caption{Puntaje de Brier en la partición temporal con la máscara corregida (media $\pm$ d.e., 10 semillas; menor es mejor). Como referencia, un modelo que siempre predice la prevalencia de la semana obtiene $\pi(1-\pi)$.}
+\label{tab:brier}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Modelo & Semana 4 & Semana 8 & Semana 12 \\
+\midrule
+CMH-Transformer & \textbf{0.202 $\pm$ 0.004} & 0.187 $\pm$ 0.006 & \textbf{0.172 $\pm$ 0.007} \\
+\midrule
+LSTM & \textbf{0.202 $\pm$ 0.002} & \textbf{0.180 $\pm$ 0.002} & 0.174 $\pm$ 0.003 \\
+\midrule
+GRU & \textbf{0.202 $\pm$ 0.003} & 0.187 $\pm$ 0.003 & 0.179 $\pm$ 0.003 \\
+\midrule
+Regresión logística & 0.209 $\pm$ 0.001 & 0.195 $\pm$ 0.001 & 0.179 $\pm$ 0.001 \\
+\midrule
+\textit{Gradient boosting} & 0.203 $\pm$ 0.001 & 0.187 $\pm$ 0.002 & 0.182 $\pm$ 0.002 \\
+\midrule
+Referencia $\pi(1-\pi)$ & 0.242 & 0.237 & 0.231 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -11,23 +11,32 @@ Todas reciben matrices [N, T] (N matrículas, T semanas).
 import numpy as np
 
 
-def alive_mask(date_unregistration: np.ndarray, n_weeks: int) -> np.ndarray:
+def alive_mask(date_unregistration: np.ndarray, n_weeks: int,
+               date_registration: np.ndarray | None = None) -> np.ndarray:
     """
-    Máscara de "aún matriculado al final de la semana w".
+    Máscara de "matrícula activa al final de la semana w" (cohorte evaluable, control D2).
 
-        alive[n, w] = True  si el estudiante n NO se ha retirado antes de 7(w+1).
+        alive[n, w] = True  si  r_n < 7(w+1)          (ya estaba matriculado al cierre de la semana)
+                          y  (u_n ausente  o  u_n >= 7(w+1))   (todavía no se había retirado)
 
-    ¿Por qué importa?  Un estudiante que ya se retiró en la semana 5 no necesita
-    una alerta en la semana 10: predecir sobre él infla las métricas (es trivial
-    acertar que alguien que ya no hace clic "va a fallar"). Por eso las métricas
-    de la semana w se calculan SOLO sobre la cohorte alive[:, w].
+    donde r_n = date_registration y u_n = date_unregistration (días respecto al inicio).
 
-    Propiedad clave (probada en los tests): para cada fila, alive es un PREFIJO
-    de Trues seguido de Falses. Gracias a eso, con atención causal, las semanas
-    posteriores al retiro nunca influyen en las semanas válidas.
+    ¿Por qué importa?
+    * Retiro: un estudiante que ya se retiró en la semana 5 no necesita una alerta en la
+      semana 10; predecir sobre él infla o distorsiona las métricas.
+    * Matrícula: un estudiante que se matricula el día 20 todavía no existe para el sistema
+      en las semanas 1 y 2; usar su fila allí sería usar información que aún no estaba
+      disponible (versión corregida tras la auditoría: antes solo se comprobaba el retiro).
+
+    Propiedad clave (probada en los tests): para cada fila, alive es un BLOQUE CONTIGUO de
+    Trues (empieza en la semana de matrícula y termina en la de retiro). Con atención causal,
+    las semanas posteriores al bloque nunca influyen en las semanas válidas, y las anteriores
+    llegan con las variables en cero.
 
     Args:
         date_unregistration: [N] días respecto al inicio (NaN = nunca se retiró).
+        date_registration:   [N] días respecto al inicio (NaN = desconocida -> se asume
+                             matriculado desde el inicio). None = no comprobar (versión antigua).
     Returns:
         bool [N, T]
     """
@@ -35,7 +44,12 @@ def alive_mask(date_unregistration: np.ndarray, n_weeks: int) -> np.ndarray:
     week_end = 7.0 * (np.arange(n_weeks) + 1)               # [T]  fin de cada semana
     never = np.isnan(u)[:, None]                             # [N,1]
     later = u[:, None] >= week_end[None, :]                  # [N,T] (NaN >= x -> False)
-    return never | later
+    alive = never | later
+    if date_registration is not None:
+        r = np.asarray(date_registration, dtype=np.float64)
+        r = np.where(np.isnan(r), -np.inf, r)                # fecha desconocida -> ya matriculado
+        alive &= r[:, None] < week_end[None, :]
+    return alive
 
 
 def inactivity_streak(clicks: np.ndarray) -> np.ndarray:

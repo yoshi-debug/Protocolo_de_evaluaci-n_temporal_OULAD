@@ -99,6 +99,17 @@ def test_last_step_loss_uses_last_alive_week():
     assert torch.allclose(l, expected, atol=1e-6)
 
 
+def test_last_step_loss_with_late_registration():
+    """Bloque activo que no empieza en la semana 1 (matrícula tardía)."""
+    logits = torch.zeros(1, T)
+    logits[0, 6] = 3.0                                              # última semana activa
+    alive = torch.zeros(1, T, dtype=torch.bool)
+    alive[0, 2:7] = True
+    y = torch.tensor([1.0])
+    l = masked_bce(logits, y, alive, mode="last_step")
+    assert torch.allclose(l, nn.functional.softplus(torch.tensor(-3.0)), atol=1e-6)
+
+
 def test_padding_suffix_invariance_transformer():
     """Lo que haya después del retiro (sufijo no vivo) no afecta las semanas vivas."""
     m = CausalMultiHorizonTransformer(F, S, T).eval()

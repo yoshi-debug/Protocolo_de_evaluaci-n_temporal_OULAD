@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{Búsqueda de hiperparámetros: configuración elegida por AUC de validación y ROC-AUC en 2014J (media $\pm$ d.e. de 3 semillas), frente a la configuración fija del experimento principal (mismas semillas 0--2).}
+\label{tab:hpo-res}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.0cm} ccc ccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Con búsqueda} & \multicolumn{3}{c}{$\Delta$ frente a fija} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Modelo & Configuración elegida & Sem.~4 & Sem.~8 & Sem.~12 & Sem.~4 & Sem.~8 & Sem.~12 \\
+\midrule
+CMH-Transformer & d\_model: 64, n\_layers: 2, dropout: 0.2 & 0.744 $\pm$ 0.001 & 0.784 $\pm$ 0.003 & 0.811 $\pm$ 0.004 & $-$0.001 & +0.003 & 0.000 \\
+\midrule
+LSTM & hidden: 128, dropout: 0.3 & 0.748 $\pm$ 0.000 & 0.782 $\pm$ 0.003 & 0.806 $\pm$ 0.008 & +0.004 & $-$0.005 & $-$0.002 \\
+\midrule
+GRU & hidden: 32, dropout: 0.3 & 0.743 $\pm$ 0.002 & 0.778 $\pm$ 0.000 & 0.802 $\pm$ 0.003 & 0.000 & +0.002 & 0.000 \\
+\midrule
+Regresión logística & C: 1.0 & 0.741 $\pm$ 0.002 & 0.775 $\pm$ 0.001 & 0.813 $\pm$ 0.001 & 0.000 & 0.000 & 0.000 \\
+\midrule
+\textit{Gradient boosting} & learning\_rate: 0.03, max\_leaf\_nodes: 15, l2\_regularization: 1.0 & 0.749 $\pm$ 0.001 & 0.791 $\pm$ 0.002 & 0.816 $\pm$ 0.001 & +0.003 & +0.002 & +0.005 \\
+\bottomrule
+\end{tabular}}
+\end{table}

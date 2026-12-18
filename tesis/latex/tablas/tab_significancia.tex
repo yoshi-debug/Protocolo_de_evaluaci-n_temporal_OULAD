@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\caption{Diferencia de ROC-AUC (CMH $-$ otro modelo) en la partición temporal con la máscara corregida, calculada sobre las predicciones promediadas entre semillas. IC 95\,\% por \textit{bootstrap} pareado por matrícula (2\,000 remuestreos); valores $p$ corregidos por Holm en las tres semanas de cada comparación.}
+\label{tab:significancia}
+\footnotesize
+\begin{tabular}{@{}llrccc@{}}
+\toprule
+Comparado con & Sem. & $\Delta$ ROC-AUC & IC 95\,\% & $p$ \textit{bootstrap} & $p$ Wilcoxon \\
+\midrule
+\multirow{3}{*}{LSTM} & 4 & +0.001 & [$-$0.001, +0.004] & 0.326 & 0.059 \\
+\cmidrule(lr){2-6}
+ & 8 & $-$0.002 & [$-$0.005, +0.001] & 0.320 & 0.193 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.004 & [+0.001, +0.006] & 0.012 & 0.059 \\
+\midrule
+\multirow{3}{*}{GRU} & 4 & +0.002 & [0.000, +0.004] & 0.063 & 0.012 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.006 & [+0.004, +0.008] & $<$0.001 & 0.027 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.007 & [+0.005, +0.009] & $<$0.001 & 0.006 \\
+\midrule
+\multirow{3}{*}{Regresión logística} & 4 & +0.006 & [+0.003, +0.009] & $<$0.001 & 0.006 \\
+\cmidrule(lr){2-6}
+ & 8 & +0.011 & [+0.008, +0.014] & $<$0.001 & 0.006 \\
+\cmidrule(lr){2-6}
+ & 12 & +0.003 & [0.000, +0.006] & 0.036 & 0.375 \\
+\midrule
+\multirow{3}{*}{\textit{Gradient boosting}} & 4 & $-$0.004 & [$-$0.008, +0.001] & 0.166 & 0.262 \\
+\cmidrule(lr){2-6}
+ & 8 & $-$0.007 & [$-$0.011, $-$0.003] & $<$0.001 & 0.006 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.000 & [$-$0.004, +0.004] & 0.794 & 0.322 \\
+\bottomrule
+\end{tabular}
+\end{table}

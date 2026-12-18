@@ -24,6 +24,10 @@ class DataConfig:
     # nota que el docente todavía no ha publicado, asumimos que una nota se conoce
     # `score_lag_days` días después de la entrega (supuesto conservador, documentarlo).
     score_lag_days: int = 14
+    # 'entrega': nota visible en date_submitted + lag (versión principal de la tesis)
+    # 'limite' : nota visible en max(date_submitted, fecha límite) + lag (norma de la OU:
+    #            los TMA se devuelven 10 días hábiles después de la fecha límite)
+    score_anchor: str = "entrega"
     use_scores: bool = True
     include_module_onehot: bool = True         # poner False en validación leave-one-module-out
 

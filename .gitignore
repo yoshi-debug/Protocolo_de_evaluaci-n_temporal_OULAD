@@ -1,0 +1,35 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Archivos grandes que se regeneran (predicciones del experimento de fuga, > 50 MB)
+results_fuga_preds.zip
+results_fuga/*/base/temporal/preds/
+results_fuga/*/cmh/temporal/preds/
+# Copias locales
+*.bak
+
+# Material personal de estudio: no forma parte del repositorio
+aprende/
+
+# Carpeta tesis/: solo se publica el código LaTeX (tesis/latex). Las versiones en PDF, los zip de
+# Overleaf, las respuestas a los asesores y la carátula firmada se quedan en la computadora.
+tesis/*
+!tesis/latex/
+tesis/latex/figuras/caratula_firmada.pdf
+tesis/latex/*.aux
+tesis/latex/*.bbl
+tesis/latex/*.blg
+tesis/latex/*.fdb_latexmk
+tesis/latex/*.fls
+tesis/latex/*.lof
+tesis/latex/*.log
+tesis/latex/*.lot
+tesis/latex/*.out
+tesis/latex/*.toc
+tesis/latex/*.synctex.gz
+tesis/latex/main.pdf
+
+# Proyecto de robótica local
+/RobotDibujante/

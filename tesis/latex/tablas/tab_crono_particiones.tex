@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption{Particiones de la validación cronológica (semilla 0). Entrenamiento incluye validación. 2014J$^{*}$: 2014J sin el módulo CCC, que no tiene presentaciones anteriores a 2014. Las fechas son aproximadas: OULAD solo indica que las presentaciones B empiezan en febrero y las J en octubre \parencite{Kuzilek2017}; el fin se calcula con la duración más larga de cada presentación. Margen: días entre el fin de la última presentación de entrenamiento y el inicio de la prueba. Módulos de prueba: 2014B, BBB, DDD y FFF; 2014J$^{*}$, AAA, BBB, DDD, EEE, FFF y GGG; 2014J, los siete.}
+\label{tab:crono-particiones}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llcrrrrlll@{}}
+\toprule
+Prueba & Entrenamiento & Mód. & Matr. ent. & Matr. prueba & Est. prueba & Riesgo & Fin ent. & Inicio prueba & Margen \\
+\midrule
+2014B & 2013B & 3 & 4\,244 & 3\,719 & 3\,718 & 50.0\,\% & 29/09/2013 & 01/02/2014 & 125 d \\
+\midrule
+2014J$^{*}$ & 2013B, 2013J & 6 & 11\,774 & 7\,942 & 7\,939 & 44.1\,\% & 26/06/2014 & 01/10/2014 & 97 d \\
+\midrule
+2014J & 2013B, 2013J, 2014B & 7 & 17\,456 & 10\,203 & 9\,758 & 46.5\,\% & 30/09/2014 & 01/10/2014 & 1 d \\
+\bottomrule
+\end{tabular}
+\end{table}

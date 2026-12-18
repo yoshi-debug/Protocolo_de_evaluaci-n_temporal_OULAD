@@ -30,10 +30,12 @@ def _make(name, seed):
     raise ValueError(name)
 
 
-def fit_predict_tabular(name, data, eval_weeks, seed):
+def fit_predict_tabular(name, data, eval_weeks, seed, use_static=True):
     """Devuelve probabilidades de test [N_test, T] (NaN en semanas no evaluadas)."""
     Xd_tr, Xs_tr, al_tr, y_tr = data["train"]
     Xd_te, Xs_te, _, _ = data["test"]
+    if not use_static:                                   # ablación: sin variables estáticas
+        Xs_tr, Xs_te = Xs_tr[:, :0], Xs_te[:, :0]
     T = Xd_tr.shape[1]
     prob = np.full((len(Xd_te), T), np.nan, dtype=np.float32)
     for w in eval_weeks:

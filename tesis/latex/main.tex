@@ -1,0 +1,50 @@
+% ============================================================================
+%  Tesis de Licenciatura — Ciencia de la Computación, UNSA
+%  Compilar: pdfLaTeX + BibTeX (latexmk -pdf main.tex). Citas: estilo apalike [Autor et al., Año]
+% ============================================================================
+\documentclass[12pt,a4paper,oneside]{book}
+\input{estilo_unsa}
+\graphicspath{{figuras/}}
+
+\begin{document}
+% Carátula firmada por el asesor (primera hoja del documento aprobado). El PDF firmado no se
+% publica en el repositorio; sin él se compila la carátula sin firma, con el mismo texto.
+\IfFileExists{figuras/caratula_firmada.pdf}{%
+\begin{titlepage}
+\includepdf[pages=1]{figuras/caratula_firmada.pdf}
+\end{titlepage}}{%
+\caratula{Protocolo de evaluación temporal para la predicción temprana del riesgo académico en OULAD: control de fuga de información y validación en un semestre posterior}}
+
+\frontmatter
+\pagestyle{plain}
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\input{resumen}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{otherlanguage}{english}
+\input{abstract}
+\end{otherlanguage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\input{acronimos}
+
+\mainmatter
+\pagestyle{fancy}
+\input{c1_introduccion}
+\input{c2_trabajos}
+\input{c3_marco}
+\input{c4_propuesta}
+\input{c5_evaluacion}
+\input{c6_conclusiones}
+
+\bibliographystyle{apalike}
+\bibliography{referencias}
+
+\appendix
+\addcontentsline{toc}{chapter}{Anexos}
+\input{anexo}
+\end{document}

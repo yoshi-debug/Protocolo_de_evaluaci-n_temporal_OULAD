@@ -27,7 +27,7 @@ fi
 
 # 3) Instalar dependencias dentro del entorno
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install "torch==2.15.0" --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/python -m pip install -r requirements.txt
 
 echo

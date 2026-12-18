@@ -1,0 +1,179 @@
+% ============================================================================
+\chapter{Trabajos Relacionados}\label{cap:trabajos}
+% ============================================================================
+% ----------------------------------------------------------------------------
+\section{Consideraciones iniciales}
+% ============================================================================
+Este capítulo revisa los trabajos recientes sobre predicción temprana del riesgo en OULAD. Se organizan en tres líneas (los modelos secuenciales profundos, los modelos tabulares con atención o con variables poco restringidas, y los antecedentes metodológicos sobre evaluación en aprendizaje automático) y en un grupo de trabajos más cercanos a la propuesta: los que estudian la validez de la evaluación en OULAD. Para cada trabajo se describe el método, el protocolo experimental (qué información usa en cada corte, a quién evalúa y cómo separa entrenamiento y prueba), los resultados y sus limitaciones. Los trabajos más cercanos se analizan con más detalle, porque son los antecedentes directos del protocolo de esta tesis. El capítulo termina con una comparación de los trabajos revisados y un análisis que sustenta la necesidad de la propuesta. Los modelos de seguimiento del conocimiento, como SAKT, se tratan en el Marco Teórico: no son directamente comparables, porque OULAD no contiene ítems ni respuestas. Los conceptos técnicos que aparecen en la revisión, como la fuga de información, la partición temporal, el ROC-AUC o la calibración, se definen en el Capítulo~\ref{cap:marco}.
+
+% ----------------------------------------------------------------------------
+\subsection{Criterios de selección de los trabajos}\label{sec:rt-criterios}
+La revisión es narrativa y delimitada, no una revisión sistemática. Se buscaron trabajos en Google Scholar, IEEE Xplore, Scopus y arXiv, entre 2017 (año de publicación de OULAD) y 2026, con combinaciones de los términos \textit{OULAD}, \textit{Open University Learning Analytics Dataset}, \textit{early prediction}, \textit{at-risk students}, \textit{dropout}, \textit{data leakage}, \textit{temporal validation}, \textit{Transformer} y \textit{LSTM}, y se siguieron las referencias de los trabajos encontrados. Se aplicaron estos criterios:
+\begin{itemize}
+  \item \textbf{Inclusión.} Trabajos que predicen el desenlace final (aprobar, reprobar o retirarse) con datos de OULAD, que reportan una métrica de discriminación y que cumplen al menos una de dos condiciones: proponen o comparan modelos secuenciales o con atención, que son la familia del CMH-Transformer, o estudian la validez de la evaluación (disponibilidad temporal de las variables, cohorte evaluada o partición).
+  \item \textbf{Exclusión.} Trabajos que no usan OULAD o que lo usan para otra tarea (por ejemplo, recomendación de recursos), trabajos sin una descripción mínima del modelo o de las variables, y trabajos que predicen con todo el curso sin ningún corte temprano, salvo los que se incluyen como contraste porque muestran cifras infladas por variables posteriores al corte \parencite{Alnasyan2025,Borna2024}.
+  \item \textbf{Prioridad.} Dentro de los incluidos se priorizaron los trabajos de 2023 a 2026 y los que permiten comparar sus decisiones de evaluación con las de esta tesis.
+\end{itemize}
+OULAD se eligió como base común porque es el conjunto público de referencia del área y porque registra las fechas que el protocolo necesita; la Sección~\ref{sec:datos-seleccion} detalla los criterios de esa elección. Cuando solo se tuvo acceso al resumen de un trabajo, se indica en el texto, y las afirmaciones sobre su protocolo se limitan a lo que la información publicada permite verificar.
+
+% ----------------------------------------------------------------------------
+\section{Primera línea: modelos secuenciales sobre registros de OULAD}\label{sec:rt-secuenciales}
+
+\paragraph{Kusumawardani y Alfarozi (2023).} Es el antecedente directo de la arquitectura evaluada en esta tesis \parencite{Kusumawardani2023}. \emph{Método:} un Transformer \textit{encoder} recibe la secuencia diaria o semanal de actividad de cada estudiante y emite una predicción del resultado final en cada paso; se compara con una LSTM y se prueban una pérdida ponderada y la codificación posicional. \emph{Resultados:} el Transformer supera a la LSTM por 1 a 3 puntos de exactitud y 3 a 7 de F1, y la variante sin codificación posicional es mejor en todos los casos. \emph{Protocolo:} el resumen publicado no describe si la partición es aleatoria o por semestre, ni si se evalúa a estudiantes ya retirados en cada paso, y las métricas son exactitud y F1, que dependen del umbral y de la prevalencia\footnote{No se tuvo acceso al texto completo; la descripción se basa en el resumen y la ficha del artículo.}. \emph{Limitación respecto a esta tesis:} la información publicada disponible no permite verificar si se aplicaron controles de disponibilidad temporal, de separación temporal o de exclusión de las matrículas retiradas, de modo que no se sabe si la ventaja del Transformer se mantiene con esos controles.
+
+\paragraph{Sartana et al. (2026).} Comparan seis arquitecturas secuenciales (Transformer, GRU, LSTM, BiLSTM, TCN y CNN-1D) sobre secuencias diarias de 150 días con seis canales de clics, sin notas \parencite{Sartana2026}. Evalúan cuatro horizontes truncando la secuencia en 28, 60, 90 y 150 días. \emph{Resultados:} el Transformer obtiene el mejor ROC-AUC a 150 días (0.891), que baja a 0.810, 0.742 y 0.656 a los 90, 60 y 28 días. \emph{Protocolo:} validación cruzada estratificada aleatoria de 5 particiones, sin separación por presentación ni por módulo; no se describe el tratamiento de los estudiantes que se retiraron antes de cada horizonte. \emph{Limitaciones:} el BiLSTM incluido no es causal, no se reporta calibración y el horizonte temprano (28 días) queda cerca del azar para el mejor modelo.
+
+\paragraph{Shala Riza et al. (2025).} Proponen un marco LSTM con atención y sobremuestreo SMOTE \parencite{ShalaRiza2025}. Su mejor modelo (BiLSTM) alcanza 0.84 de exactitud y F1. Usan la nota media y los exámenes finales como variables, describen la partición solo como ``validación cruzada'' y no predicen en cortes tempranos. Su resultado corresponde a una predicción al final del curso, no a una alerta temprana.
+
+\paragraph{Kaushal y Mall (2025).} Comparan un árbol de decisión y una LSTM en seis cortes, de la semana 2 a la 20 \parencite{Kaushal2025}. Encuentran que las variables estáticas (región, créditos, IMD) concentran el 68\,\% de la importancia, y que en la semana 20 ambos modelos llegan a un \textit{recall} de 68\,\%. El árbol se entrena una sola vez con los datos del curso completo y se evalúa en cada corte sin reentrenar, y no se describe una partición entre entrenamiento y prueba. Este diseño no garantiza que las variables de cada corte usen solo información pasada.
+
+\paragraph{Trabajos anteriores con curvas por semana.} \textcite{Aljohani2019} entrenan una LSTM sobre clics semanales y reportan la exactitud por semana (69.7\,\% en la semana 1, 80.8\,\% en la 5 y 95.2\,\% en la 38). \textcite{He2020} combinan RNN y GRU con una partición temporal por presentación, pero su objetivo excluye a los retirados y reportan exactitud. Ambos muestran que el rendimiento crece con las semanas observadas, aunque con métricas que dependen del umbral.
+
+\paragraph{Qué resuelven y qué dejan abierto.} Estos trabajos muestran que un único modelo secuencial puede actualizar la predicción semana a semana y que la atención puede igualar o superar a la LSTM. Sus comparaciones, sin embargo, no documentan controles de disponibilidad temporal de las variables, usan particiones aleatorias o no las describen, y en general no reportan calibración.
+
+% ----------------------------------------------------------------------------
+\section{Segunda línea: modelos tabulares con atención y variables no restringidas}\label{sec:rt-tabulares}
+\paragraph{Alnasyan et al. (2025).} KANFormer combina atención multi-cabeza con redes de Kolmogorov--Arnold y procesa variables demográficas, académicas y de interacción \parencite{Alnasyan2025}. Obtiene 94.59\,\% de exactitud y 0.98 de ROC-AUC al separar \textit{Pass/Distinction} de \textit{Fail/Withdrawn}, con validación cruzada de 5 particiones y SMOTE. Sus variables más influyentes son las calificaciones, incluido el examen final, que solo se conoce al terminar el curso.
+
+\paragraph{Borna et al. (2024).} Analizan las variables de clics de OULAD con varios clasificadores y confirman que el volumen y el tipo de interacción son predictivos \parencite{Borna2024}. Entre sus variables está la fecha de baja del estudiante, lo que explica el F1 de 0.98 en la clase \textit{Withdrawn}: la variable revela el desenlace.
+
+\paragraph{Qué resuelven y qué dejan abierto.} Alcanzan cifras altas, pero con variables que no existen al inicio del curso (examen final, fecha de baja). Son útiles como contraste: muestran cuánto puede inflarse una cifra cuando la evaluación no respeta la disponibilidad temporal.
+
+% ----------------------------------------------------------------------------
+\section{Tercera línea: antecedentes metodológicos sobre evaluación en aprendizaje automático}\label{sec:rt-metodologia}
+Los controles del protocolo aplican a OULAD problemas que la literatura general de aprendizaje automático ya identificó. Esta sección resume esos antecedentes porque sustentan el carácter computacional de la propuesta: el protocolo es una aplicación cuidadosa de principios de evaluación conocidos a un problema concreto, y la contribución está en medir qué ocurre cuando no se respetan.
+\begin{itemize}
+  \item \textbf{Fuga de información.} \textcite{Kaufman2011} formalizan la fuga como el uso, durante el entrenamiento o la evaluación, de información que no estaría disponible al hacer la predicción, y proponen detectarla con reglas explícitas sobre los datos. \textcite{Kapoor2023} revisan cientos de estudios científicos basados en aprendizaje automático y muestran que la fuga es una causa frecuente de resultados que no se reproducen. El control D1 y la auditoría de esta tesis siguen ese enfoque: reglas explícitas y una comprobación automática.
+  \item \textbf{Validación temporal.} Cuando los datos tienen orden temporal, la validación cruzada aleatoria puede sobrestimar el rendimiento que se obtendrá en el futuro; \textcite{Cerqueira2020} lo muestran empíricamente y recomiendan reservar el periodo final como prueba, y \textcite{Roberts2017} recomiendan separar los bloques de datos dependientes (por tiempo o por individuo) entre entrenamiento y prueba. Los controles D3 y D4 aplican esas recomendaciones.
+  \item \textbf{Cambio de distribución.} \textcite{MorenoTorres2012} distinguen los tipos de cambio entre la distribución de entrenamiento y la de prueba. Un semestre nuevo puede cambiar la población, la actividad y la prevalencia, por lo que la prueba en 2014J mide el rendimiento bajo ese cambio y no dentro de la misma distribución.
+  \item \textbf{Comparación estadística de clasificadores.} \textcite{Dietterich1998} y \textcite{Demsar2006} advierten que comparar modelos con una sola partición o sin considerar la dependencia entre las mediciones produce falsos hallazgos, y recomiendan pruebas pareadas y no paramétricas como la de Wilcoxon. Esta tesis combina un \textit{bootstrap} pareado sobre el conjunto de prueba con Wilcoxon sobre semillas y corrige por comparaciones múltiples; cuando las observaciones forman grupos, como las matrículas de un mismo estudiante, el remuestreo debe hacerse por grupo \parencite{Field2007}.
+  \item \textbf{Reproducibilidad.} \textcite{Pineau2021} proponen que un trabajo de aprendizaje automático publique el código, las versiones de las dependencias, las semillas, los hiperparámetros y el rango explorado en su búsqueda. La Sección~\ref{sec:implementacion} y el Anexo~\ref{anx:reproducibilidad} siguen esa lista.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Trabajos más cercanos a la propuesta: validez de la evaluación en alerta temprana}\label{sec:rt-validez}
+Esta línea es la más cercana a la tesis. Cada trabajo controla una parte de la fuga o de la generalización, con decisiones distintas.
+
+\subsection{Le et al. (2026): protocolo LEAP}\label{sec:rt-leap}
+\textcite{Le2026} formalizan la predicción por corte bajo una restricción de disponibilidad temporal y proponen el protocolo LEAP (\textit{Leakage-Excluded Early Prediction}).
+\begin{itemize}
+  \item \textbf{Método.} Diez clasificadores tabulares de scikit-learn con hiperparámetros fijos (regresión logística, \textit{random forest}, \textit{gradient boosting}, MLP, SVM, entre otros), uno por corte, sobre 11 variables de actividad y evaluación, sin datos demográficos.
+  \item \textbf{Control de fuga.} En cada corte $t\in\{7,14,\dots,56\}$ días, los registros de clics y entregas se filtran a fecha $\le t$ \emph{antes} de unir tablas y agregar (\textit{cutoff-first}), y el código lanza un error si alguna entrega posterior al corte entra en las variables. La nota de una entrega se trata como visible el mismo día de la entrega; los autores reconocen que OULAD no registra la fecha de publicación.
+  \item \textbf{Partición y cohorte.} Partición aleatoria estratificada 80/20 por matrícula, repetida con 5 semillas. No es temporal ni disjunta por estudiante. En cada corte se evalúan las 32\,593 matrículas, incluidas las que ya se habían retirado.
+  \item \textbf{Resultados.} El mejor ROC-AUC sube de 0.715 (día 7) a 0.806 (día 28) y 0.860 (día 56). Su ablación muestra que permitir información posterior al corte infla el AUC de \textit{gradient boosting} en +0.165 en el día 28, sobre todo a través de las evaluaciones.
+  \item \textbf{Limitaciones.} Solo modelos tabulares; calibración medida solo con Brier; la generalización a semestres futuros queda como trabajo futuro.
+\end{itemize}
+\emph{Diferencia con esta tesis:} LEAP controla la fuga en las variables, pero no la fuga del desenlace (evalúa a retirados) ni la generalización temporal. Esta tesis adopta su principio de truncar antes de agregar, añade un retraso para las notas y aplica el control a modelos secuenciales.
+
+\subsection{Wu et al. (2026)}\label{sec:rt-wu}
+\textcite{WuJiaPham2026} predicen el riesgo con la información de las cuatro primeras semanas.
+\begin{itemize}
+  \item \textbf{Método.} Regresión logística, \textit{random forest} e HistGradientBoosting con 13 variables de conducta y 9 de contexto, con un solo corte en el día 28.
+  \item \textbf{Cohorte.} Excluyen las 5\,040 matrículas dadas de baja antes del día 28, porque su resultado ya estaba determinado; quedan 27\,553.
+  \item \textbf{Partición.} La principal es 80/20 agrupada por estudiante. Una validación temporal secundaria entrena con 2013 y prueba con todo 2014, sin separar por estudiante (reportan aparte el AUC sin repetidores). También dejan un módulo fuera.
+  \item \textbf{Resultados.} ROC-AUC de 0.775 en la partición agrupada y de 0.747 (\textit{random forest}) en la temporal; dejando un módulo fuera, entre 0.643 y 0.788. Quitar la nota temprana cuesta 0.037 de AUC.
+  \item \textbf{Limitaciones.} Un solo corte, sin modelos secuenciales y sin un retraso explícito para la publicación de las notas.
+\end{itemize}
+\emph{Diferencia con esta tesis:} Wu et al.\ controlan la cohorte y separan por estudiante, pero en un solo corte y con modelos tabulares. Esta tesis extiende esos controles a una secuencia de 32 semanas evaluada en 11 cortes comunes, a modelos secuenciales y a una prueba temporal disjunta por estudiante.
+
+\subsection{Otros trabajos sobre validez}\label{sec:rt-otros-validez}
+\paragraph{Lim (2026).} Es el protocolo más estricto encontrado \parencite{Lim2026}. Excluye a quienes se retiraron antes del corte, usa solo información anterior al corte y deja las notas fuera del modelo principal porque no se sabe cuándo se publicaron. Valida dejando un módulo fuera (siete particiones disjuntas por estudiante) y calibra con Platt. Con regresión logística en el día 28, el ROC-AUC baja de 0.716 con validación cruzada aleatoria a 0.661 con módulo excluido, y el ECE pasa de 0.017 a 0.071. Mide la transferencia a un curso nuevo, no a un semestre nuevo del mismo curso, y solo usa modelos tabulares.
+
+\paragraph{Shaikhanova et al. (2025).} Usan agregados de los primeros 14 días y excluyen a quienes se retiraron antes de ese día \parencite{Shaikhanova2025}. Entrenan con el 70\,\% de las presentaciones más antiguas y prueban con el 30\,\% más reciente. LightGBM obtiene 0.789 de AUC y la regresión logística 0.783, lo que confirma la dificultad de superar líneas base tabulares. Incluyen la nota de la primera evaluación cuando existe antes del día 14, sin controlar su fecha de publicación.
+
+\paragraph{Lê et al. (2026) y Hlosta et al. (2017).} \textcite{LeKG2026} entrenan con las presentaciones de 2013 y prueban con las de 2014, por módulo, en los días 28, 56 y 84, y obtienen un ROC-AUC de 0.735, 0.809 y 0.842 con XGBoost. Solo excluyen las bajas anteriores al inicio del curso, de modo que en cada corte evalúan también a retirados. \textcite{Hlosta2017} justifican el entrenamiento con una presentación anterior para predecir la siguiente, como ocurre en un despliegue real, y evitan usar notas porque no se conocen antes de corregirse.
+
+\paragraph{Qué resuelven y qué dejan abierto.} Establecen cómo evaluar sin fuga y muestran que las líneas base tabulares son difíciles de superar. Cada trabajo, sin embargo, controla un subconjunto distinto de decisiones; ninguno usa modelos secuenciales, y ninguno mide, con la misma cohorte de prueba, cuánto cambia el resultado al relajar cada decisión.
+
+% ----------------------------------------------------------------------------
+\section{Comparación de los trabajos revisados}\label{sec:analisis-comparativo}
+La Tabla~\ref{tab:rt-metodos} resume el método, el resultado temprano más comparable y la principal limitación de cada trabajo. La Tabla~\ref{tab:rt-decisiones} compara las tres decisiones de evaluación que estudia esta tesis.
+
+\begin{table}[H]
+\centering
+\caption{Métodos, resultados y limitaciones de los trabajos más cercanos.}
+\label{tab:rt-metodos}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Trabajo & Método & Resultado temprano reportado & Limitación principal \\
+\midrule
+\textcite{Kusumawardani2023} & Transformer \textit{encoder} vs.\ LSTM, secuencial & +1 a 3 pts de exactitud sobre LSTM & Métricas dependientes del umbral; protocolo no descrito en el resumen \\
+\midrule
+\textcite{Sartana2026} & Seis arquitecturas secuenciales, clics diarios & Transformer: AUC 0.656 (28 d), 0.742 (60 d) & CV aleatoria; BiLSTM no causal; sin calibración \\
+\midrule
+\textcite{ShalaRiza2025} & LSTM con atención + SMOTE & Exactitud 0.84 (fin de curso) & Usa exámenes finales; sin cortes tempranos \\
+\midrule
+\textcite{Kaushal2025} & Árbol y LSTM por instantánea & \textit{Recall} 68\,\% (sem.~20) & Entrena con el curso completo; sin partición descrita \\
+\midrule
+\textcite{Alnasyan2025} & KANFormer (atención + KAN) & AUC 0.98 & Usa el examen final; sin cortes tempranos \\
+\midrule
+\textcite{Borna2024} & Clasificadores sobre clics & F1 0.98 en \textit{Withdrawn} & Usa la fecha de baja \\
+\midrule
+\textcite{Le2026} & 10 clasificadores tabulares por corte (LEAP) & AUC 0.806 (día 28) & Partición aleatoria; evalúa retirados \\
+\midrule
+\textcite{WuJiaPham2026} & LR, RF, HistGB, un corte & AUC 0.747 (día 28, 2013$\to$2014) & Un solo corte; sin modelos secuenciales \\
+\midrule
+\textcite{Lim2026} & LR, RF, HistGB por corte & AUC 0.661 (día 28, módulo excluido) & Transferencia entre módulos, no entre semestres \\
+\midrule
+\textcite{Shaikhanova2025} & LR y LightGBM, día 14 & AUC 0.789 & Nota temprana sin retraso de publicación \\
+\midrule
+\textcite{LeKG2026} & XGBoost y TabTransformer por módulo & AUC 0.735 / 0.809 / 0.842 (días 28/56/84) & Evalúa retirados; solo tabulares \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Decisiones de evaluación de los trabajos más cercanos. ``No descrito'' significa que el artículo no documenta esa decisión.}
+\label{tab:rt-decisiones}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Trabajo & Información usada en el corte (fuga en variables) & A quién se evalúa (fuga del desenlace) & Partición (generalización) & Calibración \\
+\midrule
+\textcite{Sartana2026} & Clics truncados al horizonte; sin notas & No descrito & CV aleatoria 5 particiones & No \\
+\midrule
+\textcite{Kusumawardani2023} & No descrito en el resumen & No descrito & No descrito & No \\
+\midrule
+\textcite{Alnasyan2025} & Incluye el examen final & Todas & CV 5 particiones con SMOTE & No \\
+\midrule
+\textcite{Le2026} & Truncado antes de agregar; nota visible al entregar & Todas, incluidos retirados & Aleatoria 80/20 por matrícula & Brier \\
+\midrule
+\textcite{WuJiaPham2026} & Hasta el día 28; nota por fecha de entrega & Activas al día 28 & Agrupada por estudiante; 2013$\to$2014 & Brier \\
+\midrule
+\textcite{Lim2026} & Antes del corte; sin notas & Activas en el corte & Módulo excluido, disjunta por estudiante & Brier, ECE \\
+\midrule
+\textcite{Shaikhanova2025} & 14 días; incluye nota temprana & Activas al día 14 & Presentaciones antiguas $\to$ recientes & Brier \\
+\midrule
+\textcite{LeKG2026} & Hasta el corte & Todas salvo bajas previas al inicio & 2013$\to$2014 por módulo & No \\
+\midrule
+\textbf{Esta tesis} & Antes del fin de la semana; nota 14 días después (y sensibilidad 0--21 días y sin notas) & Activas en cada semana & 2014J, disjunta por estudiante; más controles con la misma cohorte & Brier, ECE \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Análisis y discusión de los trabajos relacionados}\label{sec:rt-discusion}
+\paragraph{Qué toma esta tesis de cada trabajo.} Ninguno de los controles del protocolo es nuevo por separado. El truncado de la información al corte proviene de \textcite{Le2026}; la exclusión de las matrículas ya retiradas, de \textcite{WuJiaPham2026} y \textcite{Lim2026}; y la prueba en un periodo posterior, de \textcite{Hlosta2017} y \textcite{Shaikhanova2025}.
+
+\paragraph{Qué añade esta tesis.} El aporte no es un control nuevo, sino cinco cosas que ninguno de esos trabajos hace:
+\begin{enumerate}
+  \item \textbf{Aplicar los tres controles juntos} a lo largo de 32 semanas, con 11 cortes comunes de comparación, y no en uno o pocos cortes.
+  \item \textbf{Aplicarlos a modelos secuenciales y tabulares en las mismas condiciones.} Los trabajos con controles de fuga solo evalúan modelos tabulares, y los que proponen modelos secuenciales no aplican esos controles.
+  \item \textbf{Medir el efecto de cada decisión por separado con la misma cohorte de prueba}: la fuente de la fuga (actividad, evaluaciones o ambas), el retraso de las notas, la cohorte evaluada y la mezcla de periodos, y si cada una cambia el orden de los modelos. La literatura compara protocolos completos, que cambian a la vez la cohorte, su tamaño y los datos de entrenamiento; la ablación de fuga de LEAP se hizo con partición aleatoria y solo con modelos tabulares.
+  \item \textbf{Auditar el procesamiento completo y comprobar la robustez en otros periodos de prueba}, entrenando solo con presentaciones cuyo resultado ya se conocía.
+  \item \textbf{Adaptar dentro del mismo pipeline las decisiones de protocolos publicados} (LEAP, módulo excluido y año anterior), para explicar las diferencias entre sus cifras y las de esta tesis.
+\end{enumerate}
+
+\paragraph{Por qué hace falta este protocolo.} Los resultados existentes no permiten responder la pregunta de esta tesis por tres razones:
+\begin{enumerate}
+  \item \textbf{Las comparaciones Transformer--LSTM se hicieron sin controles de fuga.} No se sabe si la ventaja reportada \parencite{Kusumawardani2023,Sartana2026} se mantiene cuando cada variable usa solo información pasada y se evalúa en un semestre posterior.
+  \item \textbf{Las cifras publicadas no son comparables entre sí.} Para el día 28, los trabajos de la Tabla~\ref{tab:rt-metodos} reportan ROC-AUC entre 0.656 y 0.806 con protocolos distintos. Sin aislar el efecto de cada decisión, no se puede saber qué parte de esa diferencia se debe a los modelos y qué parte al protocolo.
+  \item \textbf{No se ha medido si el protocolo cambia la elección del modelo.} Si el orden entre modelos depende de la partición o de la cohorte evaluada, una recomendación de arquitectura basada en un protocolo permisivo podría no sostenerse en un uso real.
+\end{enumerate}
+% ----------------------------------------------------------------------------
+\section{Consideraciones finales}
+La revisión muestra que los controles que usa esta tesis ya existen por separado: el truncado de la información al corte, la exclusión de las matrículas retiradas y la prueba en un periodo posterior. Lo que falta es aplicarlos juntos a modelos secuenciales y tabulares, y medir con la misma cohorte de prueba cuánto cambia cada decisión las métricas y el orden de los modelos. El Capítulo~\ref{cap:marco} define los conceptos necesarios para hacerlo, y el Capítulo~\ref{cap:metodo} describe el protocolo que lo implementa.

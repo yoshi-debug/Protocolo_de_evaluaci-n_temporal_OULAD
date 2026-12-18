@@ -1,0 +1,232 @@
+% Compilar dos veces con pdfLaTeX desde esta carpeta.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,array,tikz}
+\usetikzlibrary{arrows.meta}
+\tikzset{ruta/.style={-Stealth,thick,verde},marca/.style={circle,fill=verde,inner sep=2pt},every picture/.style={font=\small},every node/.style={align=center}}
+\newcommand{\si}{\textcolor{verde}{\checkmark}}
+\newcommand{\nope}{\textcolor{vino}{$\times$}}
+\newcommand{\eje}[2]{\textbf{\color{verde}#1}\par\smallskip #2\par}
+\definecolor{tinta}{HTML}{122D46}
+\definecolor{verde}{HTML}{006E69}
+\definecolor{vino}{HTML}{962642}
+\definecolor{gris}{HTML}{465C70}
+\setbeamercolor{normal text}{fg=tinta,bg=white}
+\setbeamercolor{frametitle}{fg=tinta}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{frametitle}{\vspace{1.5mm}{\small\bfseries\color{vino}\etapa\par}\vspace{.6mm}\insertframetitle\par}
+\newcommand{\refslide}{}
+\newcommand{\inicio}[3]{\gdef\etapa{#1}\gdef\refslide{#3}\frametitle{#2}}
+\setbeamertemplate{footline}{\hspace{9mm}\color{gris}\fontsize{7.2}{9}\selectfont\refslide\hfill\textbf{\insertframenumber}\hspace{9mm}\vspace{3mm}}
+\newcommand{\clave}[1]{\textcolor{verde}{\textbf{#1}}}
+\newcommand{\dato}[1]{\textcolor{vino}{\textbf{#1}}}
+\newcommand{\parrafo}[2]{\textbf{#1}\par\smallskip #2\par\medskip}
+\newcommand{\grafico}[2]{\includegraphics[width=#1\linewidth]{figuras/#2.pdf}}
+\renewcommand{\arraystretch}{1.24}
+\hypersetup{pdftitle={Predicción temprana del riesgo académico en OULAD},pdfauthor={Josue Gabriel Sumare Uscca}}
+\begin{document}
+\begin{frame}[plain]
+\begin{columns}[onlytextwidth,c]
+\column{.12\linewidth}\grafico{.86}{logo_unsa}
+\column{.87\linewidth}\small\textbf{Universidad Nacional de San Agustín de Arequipa}\\Escuela Profesional de Ciencia de la Computación
+\end{columns}
+\vspace{5mm}
+{\color{vino}\bfseries\LARGE Protocolo de evaluación temporal\\para la predicción temprana del riesgo\\académico en OULAD:\par}
+\smallskip
+{\large control de fuga de información y validación en un semestre posterior\par}
+\vspace{5mm}
+\textbf{Josue Gabriel Sumare Uscca}\hfill\small\textit{Arequipa, 2026}\\
+\small Asesor: Mg. Rolando Cárdenas Talavera
+\end{frame}
+\begin{frame}
+\inicio{1. Problema}{¿Qué sabía el tutor al emitir la alerta?}{Estudiante A, BBB 2014J. Tablas 4.6--4.9, pp. 41--43.}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[anchor=east] at (2.35,2.5){\textbf{Registro}};
+\node[anchor=east] at (2.35,.8){\textbf{Disponible}};
+\foreach \y in {.8,2.5}{\draw[gris!65,-Stealth] (2.5,\y)--(13.4,\y);}
+\draw[vino,dashed,thick] (7.8,-.05)--(7.8,3.15);
+\node[vino,above] at (7.8,3.15){\textbf{Corte del día 14}};
+\node[marca] at (4.1,2.5){};
+\node[above] at (4.1,2.65){Entrega, día 6};
+\node[marca] at (4.1,.8){};
+\node[below] at (4.1,.65){Entrega registrada};
+\node[marca] at (11.1,.8){};
+\node[below] at (11.1,.65){Nota de 100, día 20};
+\draw[ruta] (4.1,1.45)--(11.1,1.45) node[midway,fill=white,inner sep=3pt]{14 días (supuesto)};
+\end{tikzpicture}\par\medskip
+\dato{Dos errores posibles}\quad Adelantar la nota o evaluar a quien ya se retiró.
+\end{frame}
+
+\begin{frame}
+\inicio{2. Objetivos}{¿Cuánto cambia la comparación entre modelos?}{Sección 1.3, pp. 4--6. Tabla 4.1, p. 34.}
+\centering
+{\large Diseñar y evaluar un protocolo temporal para predecir el riesgo de reprobar o retirarse en OULAD.\par}
+\vspace{5mm}
+\begin{tikzpicture}
+\draw[verde,thick] (0,0)--(0,-.4) (-3.55,-.4)--(3.55,-.4);
+\foreach \x in {-3.55,3.55}{\draw[ruta] (\x,-.4)--(\x,-.97);}
+\node[below,text width=6.3cm] at (-3.55,-1){\clave{Fuga y generalización}\\[4pt]Verificar los datos al corte y probar en otro semestre.};
+\node[below,text width=6.3cm] at (3.55,-1){\clave{Medir el impacto}\\[4pt]Comparar las métricas\\y el orden de los modelos.};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+\inicio{3. Antecedentes}{El protocolo reúne tres controles de evaluación}{Tabla 2.2, p. 16. Wu et al. también evalúan 2013 frente a 2014, pp. 13--14.}
+\centering
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Estudio} & \textbf{Corte temporal} & \textbf{Cohorte activa} & \textbf{Prueba temporal}\\\midrule
+LEAP (2026) & \si\ Por corte & \nope\ Incluye bajas & \nope\ Aleatoria\\
+Wu et al. (2026) & \si\ Día 28 & \si\ Día 28 & \si\ Secundaria\\
+\clave{Esta tesis} & \si\ 11 cortes & \si\ Cada corte & \si\ Principal, 2014J\\\bottomrule
+\end{tabular*}
+\vspace{6mm}
+
+Audité 32 semanas y comparé cinco modelos tabulares y secuenciales sin compartir estudiantes entre entrenamiento y prueba.
+\end{frame}
+
+\begin{frame}
+\inicio{4. Propuesta}{De siete archivos a una predicción semanal}{Adaptación de la figura 4.1, p. 35. Tablas 4.10 y 5.1, pp. 43 y 59.}
+\centering
+\begin{tikzpicture}
+\foreach \x/\n/\l in {2/32\,593/iniciales,7/29\,195/elegibles,11.85/10\,203/en prueba (2014J)}{
+\node at (\x,3.4){\Large\clave{\n}\\[3pt]matrículas \l};}
+\draw[ruta] (3.8,3.45)--(5.25,3.45);
+\draw[ruta] (8.8,3.45)--(10,3.45);
+\draw[gris!35] (0,2.22)--(14,2.22);
+\foreach \x/\tit/\desc in {1.3/Integración/{7 archivos\\CSV},4.95/Corte/{Día $7t$ y\\cohorte activa},8.75/Variables/{15 dinámicas\\y 48 estáticas},12.5/Predicción/{Riesgo final\\cada semana}}{
+\node[font=\bfseries,text=verde] at (\x,1.35){\tit};
+\node at (\x,.45){\desc};}
+\foreach \x in {2.75,6.45,10.4}{\draw[ruta] (\x,1.35)--++(.73,0);}
+\end{tikzpicture}\par\medskip
+\small Supongo que la nota está disponible 14 días después de la entrega.
+\end{frame}
+
+\begin{frame}
+\inicio{4. Propuesta}{La población elegible cambia cada semana}{Panel izquierdo de la figura 5.1, p. 60. Regla de actividad, ecuación 4.2, p. 45.}
+\begin{columns}[onlytextwidth,c]
+\column{.56\linewidth}
+\begin{tikzpicture}
+\node[inner sep=0] (g) {\includegraphics[trim=0 0 228bp 22bp,clip,width=.97\linewidth]{figuras/fig_cohorte.pdf}};
+
+\node[align=left,text=vino,font=\footnotesize] (txt) at (1.25,1.65){Tras la baja, excluyo\\las semanas vacías.};
+\draw[-Stealth,vino,thick] (txt.south)--(.55,.23);
+\end{tikzpicture}
+\column{.39\linewidth}
+\textbf{Matrículas activas en 2014J}\par\medskip
+{\Large\clave{9\,214}}\quad Semana 4\par\smallskip
+{\Large\clave{8\,571}}\quad Semana 12\par\bigskip
+\small Incluir las bajas cambia la proporción en riesgo y la comparación.
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\inicio{4. Propuesta}{La auditoría detectó las tres fugas deliberadas}{Tablas 5.1, 5.2 y 5.10, pp. 59 y 75. Validación cronológica, pp. 98--100.}
+\begin{columns}[onlytextwidth,c]
+\column{.49\linewidth}
+\begin{tikzpicture}
+\draw[ruta] (0,3.7)--(0,.75);
+\foreach \y in {3.7,1.55}{\node[marca] at (0,\y){};}
+\node[anchor=west,align=left] at (.25,3.25){\textbf{2013B, 2013J y 2014B}\\[3pt]14\,358 para entrenamiento\\3\,098 para validación};
+\node[anchor=west,align=left] at (.25,1.2){\clave{Prueba en 2014J}\\[3pt]10\,203 matrículas};
+\end{tikzpicture}\par
+\small Sin estudiantes compartidos entre particiones.
+\column{.48\linewidth}
+\setlength{\fboxsep}{10pt}
+\colorbox{verde!7}{\begin{minipage}{.86\linewidth}
+\small\textbf{Auditoría desde los CSV}\par\medskip
+{\Large\clave{17.1 millones}}\par
+de valores coincidentes.\par\medskip
+Corregí la regla de alta en 93 matrículas tardías.
+\end{minipage}}
+\end{columns}
+\vspace{5mm}
+\small\dato{Calendario}\quad Un día entre 2014B y 2014J. Validación adicional con periodos terminados.
+\end{frame}
+
+\begin{frame}
+\inicio{5. Evaluación}{¿Cómo evalué los cinco modelos?}{Figuras 4.2 y 4.3, pp. 49 y 51. Tablas 4.14 y 5.5, pp. 53 y 67.}
+\centering
+\begin{tikzpicture}
+\foreach \x/\a/\b/\c in {3.4/Secuenciales/{$32\times(15+48)$ datos semanales y estáticos}/{LSTM, GRU y Transformer causal},10.5/Tabulares/{93 variables por corte}/{Regresión logística y \textit{gradient boosting}}}{
+\node[font=\bfseries,text=verde] at (\x,3.5){\a};
+\node at (\x,2.8){\b};
+\draw[ruta] (\x,2.45)--(\x,1.85);
+\node at (\x,1.45){\c};
+}
+\draw[gris!40] (6.95,1)--(6.95,3.85);
+\end{tikzpicture}\par\medskip
+\textbf{10 semillas y 11 cortes}\quad Foco en las semanas 4, 8 y 12.\par\medskip
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\toprule
+\clave{Ordenamiento} & \clave{Probabilidades} & \clave{Costo en CPU}\\
+ROC-AUC y PR-AUC & Brier y calibración (ECE) & Entrenamiento e inferencia\\
+\bottomrule
+\end{tabular*}
+\end{frame}
+
+\begin{frame}
+\inicio{6. Resultados}{Menos de 0.015 de ROC-AUC separan los modelos}{Fig. 5.3 y tablas 5.12, 5.18 y 5.26, pp. 78, 83 y 97. Costo en CPU con la máscara anterior.}
+\begin{columns}[onlytextwidth,c]
+\column{.54\linewidth}\grafico{1}{fig_auc_principal}
+\column{.45\linewidth}
+\small\textbf{ROC-AUC medio por semana}\par\medskip
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Modelo & 4 & 8 & 12\\\midrule
+CMH & 0.746 & 0.783 & 0.811\\
+LSTM & 0.744 & 0.785 & 0.806\\
+GRU & 0.744 & 0.778 & 0.804\\
+Logística & 0.742 & 0.776 & 0.812\\
+Boosting & \clave{0.747} & \clave{0.790} & \clave{0.813}\\\bottomrule
+\end{tabular*}
+\end{columns}
+\medskip
+\small La ventaja del primero sobre el segundo es compatible con cero.\par\smallskip
+\clave{Semana 8}\quad LSTM obtuvo el menor ECE (0.045) y Brier (0.180).\par
+\textbf{Entrenamiento por semilla}\quad LSTM tardó 27 s y el CMH, 258 s.
+\end{frame}
+
+\begin{frame}
+\inicio{6. Resultados}{La fuga eleva el ROC-AUC hasta en 0.178}{Figura 5.6 y tabla 5.20, pp. 85--86. Cinco semillas, predicciones promediadas, máscara anterior.}
+\centering
+\grafico{.83}{fig_fuga_delta}\par
+\small El aumento fue de \dato{+0.059 a +0.178}. Con evaluaciones futuras, el error de calibración (ECE) subió en los tres modelos secuenciales.
+\end{frame}
+
+\begin{frame}
+\inicio{6. Resultados}{La regresión logística cae del primero al quinto}{Tablas 5.23 y 5.26 y figura 5.12, pp. 91 y 95--97. Cinco semillas, máscara anterior.}
+\centering
+\textbf{Semana 12}\quad Mismas predicciones, distinta población evaluada.
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.37}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+& Solo activas & Todas las matrículas\\\midrule
+Matrículas evaluadas & 8\,572 & 10\,204\\
+Proporción en riesgo & 36.3\,\% & 46.5\,\%\\
+Posición de la regresión logística & \clave{1.er lugar} & \dato{5.º lugar}\\
+Brecha de ROC-AUC entre extremos & \clave{0.008} & \dato{0.042}\\\bottomrule
+\end{tabular*}
+\end{center}
+\small Con todas las matrículas, \textit{gradient boosting} supera al segundo por 0.008.
+\end{frame}
+
+\begin{frame}
+\inicio{7. Conclusiones}{El protocolo pesó más que la arquitectura}{Tabla 5.27, p. 100 y capítulo 6, pp. 115--118. Moodle en la UNSA es una aplicación propuesta.}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{.22\linewidth}>{\raggedright\arraybackslash}p{.71\linewidth}@{}}
+\toprule
+\clave{Hallazgo} & En OULAD, el efecto de la fuga excedió la diferencia entre los cinco modelos.\\[4mm]
+\clave{Aporte} & Un protocolo reproducible para auditar cada corte y medir el efecto de cada decisión.\\[4mm]
+\clave{Próximo paso} & Validar el protocolo en Moodle de la UNSA y evaluar el efecto de las tutorías.\\\bottomrule
+\end{tabular*}
+\end{frame}
+\end{document}
+

@@ -29,8 +29,10 @@ def masked_bce(logits, y, alive, pos_weight=None, mode="multi_horizon"):
         m = alive.float()
         return (loss * m).sum() / m.sum().clamp_min(1.0)
     if mode == "last_step":
-        # alive es un prefijo de Trues => última semana válida = (#Trues - 1)
-        last = alive.long().sum(1).clamp_min(1) - 1                  # [B]
+        # alive es un bloque contiguo de Trues => última semana válida = último True
+        T = alive.shape[1]
+        idx = torch.arange(T, device=alive.device).expand_as(alive)
+        last = torch.where(alive, idx, torch.zeros_like(idx)).max(1).values   # [B]
         z = logits.gather(1, last.unsqueeze(1)).squeeze(1)           # [B]
         return F.binary_cross_entropy_with_logits(z, y, pos_weight=pos_weight)
     raise ValueError(mode)

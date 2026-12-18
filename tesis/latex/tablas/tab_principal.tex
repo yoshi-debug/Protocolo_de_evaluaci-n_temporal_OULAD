@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption{Desempeño en la partición temporal con la máscara de cohorte corregida (media $\pm$ d.e., 10 semillas). En negrita, el mejor valor de cada columna (mayor AUC; menor Brier y ECE).}
+\label{tab:principal}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Modelo & ROC-AUC sem.~4 & ROC-AUC sem.~8 & ROC-AUC sem.~12 & PR-AUC sem.~8 & Brier sem.~8 & ECE sem.~8 \\
+\midrule
+CMH-Transformer & 0.746 $\pm$ 0.002 & 0.783 $\pm$ 0.004 & 0.811 $\pm$ 0.004 & 0.723 $\pm$ 0.008 & 0.187 $\pm$ 0.006 & 0.066 $\pm$ 0.020 \\
+\midrule
+LSTM & 0.744 $\pm$ 0.001 & 0.785 $\pm$ 0.003 & 0.806 $\pm$ 0.004 & 0.730 $\pm$ 0.005 & \textbf{0.180} $\pm$ 0.002 & \textbf{0.045} $\pm$ 0.006 \\
+\midrule
+GRU & 0.744 $\pm$ 0.001 & 0.778 $\pm$ 0.003 & 0.804 $\pm$ 0.003 & 0.716 $\pm$ 0.005 & 0.187 $\pm$ 0.003 & 0.060 $\pm$ 0.009 \\
+\midrule
+Regresión logística & 0.742 $\pm$ 0.001 & 0.776 $\pm$ 0.001 & 0.812 $\pm$ 0.001 & 0.699 $\pm$ 0.003 & 0.195 $\pm$ 0.001 & 0.086 $\pm$ 0.003 \\
+\midrule
+\textit{Gradient boosting} & \textbf{0.747} $\pm$ 0.001 & \textbf{0.790} $\pm$ 0.003 & \textbf{0.813} $\pm$ 0.001 & \textbf{0.732} $\pm$ 0.005 & 0.187 $\pm$ 0.002 & 0.084 $\pm$ 0.004 \\
+\bottomrule
+\end{tabular}}
+\end{table}

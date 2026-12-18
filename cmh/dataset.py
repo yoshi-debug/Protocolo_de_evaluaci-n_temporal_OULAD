@@ -25,6 +25,12 @@ FEATURE_SETS = {
     "clicks": "click_",                      # prefijo: todas las de clics
     "clicks+assess": ("click_", "assess_"),
     "all": ("click_", "assess_"),
+    # Control del supuesto de 14 días: sin las variables derivadas de NOTAS
+    # (se conservan clics y entregas, cuya fecha sí es conocida).
+    "sin_notas": ["click_log_homepage", "click_log_content", "click_log_forum", "click_log_quiz",
+                  "click_log_other", "click_log_total", "click_active_days_frac",
+                  "click_inactivity_streak_log", "click_rel_intensity", "assess_due_cum_log",
+                  "assess_sub_cum_log", "assess_frac_submitted", "assess_late_frac"],
 }
 
 
@@ -76,6 +82,24 @@ def make_split(d: dict, mode: str, seed: int, val_frac=0.15, test_frac=0.15,
         test = all_idx[is_test]
         rest = all_idx[~is_test]
         rest = rest[~np.isin(ids[rest], ids[test])]          # student-disjoint estricto
+    elif mode == "anual":
+        # Protocolo "año anterior -> año siguiente" (Hlosta et al. 2017; KG digital twin 2026):
+        # entrena con las presentaciones de 2013 y prueba con todas las de 2014.
+        is_test = np.char.startswith(d["meta_code_presentation"].astype(str), "2014")
+        test = all_idx[is_test]
+        rest = all_idx[~is_test]
+        rest = rest[~np.isin(ids[rest], ids[test])]
+    elif mode.startswith("crono:"):
+        # Validación cronológica estricta: "crono:<prueba>:<ent1>+<ent2>".
+        # Solo se entrena con presentaciones TERMINADAS antes de que empiece la de prueba,
+        # y se prueba solo en módulos que tienen alguna presentación previa en entrenamiento.
+        _, p_test, p_train = mode.split(":")
+        p_train = p_train.split("+")
+        pres, mods = d["meta_code_presentation"], d["meta_code_module"]
+        pool = all_idx[np.isin(pres, p_train)]
+        is_test = (pres == p_test) & np.isin(mods, np.unique(mods[pool]))
+        test = all_idx[is_test]
+        rest = pool[~np.isin(ids[pool], ids[test])]
     elif mode == "module":
         assert test_module is not None, "mode='module' requiere test_module"
         is_test = d["meta_code_module"] == test_module

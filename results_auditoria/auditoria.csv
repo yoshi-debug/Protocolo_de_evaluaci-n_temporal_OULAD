@@ -1,0 +1,21 @@
+regla,prueba,casos,incumplimientos,resultado
+Disponibilidad al corte,"Cortar los CSV antes de calcular = calcular y luego cortar (semanas 2, 4, 8, 12, 16)",17087250,0,CUMPLE
+Disponibilidad al corte,"Añadir 3,000 registros de clics posteriores al día 56",3302280,0,CUMPLE
+Disponibilidad al corte,"Añadir 2,963 entregas posteriores al día 56",3302280,0,CUMPLE
+Disponibilidad de notas,"Cambiar 16,181 notas entregadas antes del día 56 pero aún no publicadas (entrega + 14 d)",3302280,0,CUMPLE
+Procedencia temporal,Clics: fecha del registro < fin de la semana asignada,9336207,0,CUMPLE
+Procedencia temporal,Entregas: fecha de entrega < fin de la semana asignada,167044,0,CUMPLE
+Procedencia temporal,Notas: entrega + 14 d < fin de la semana asignada,166872,0,CUMPLE
+Procedencia temporal,Examen final excluido de las variables,4959,0,CUMPLE
+Procedencia temporal,"Fecha de matrícula <= corte (semanas 2, 4, 8 y 12, cohorte activa)",107856,0,CUMPLE
+Separación por estudiante,Partición 'temporal' (10 semillas),261140,0,CUMPLE
+Separación por estudiante,Partición 'crono:2014B:2013B' (10 semillas),79600,0,CUMPLE
+Separación por estudiante,Partición 'crono:2014J:2013B+2013J' (10 semillas),195870,0,CUMPLE
+Ajuste solo con entrenamiento,Media/desviación = estadísticos de entrenamiento (15 de 15 medias diferirían si se usara todo el conjunto),30,0,CUMPLE
+Ajuste solo con entrenamiento,Imputación: valores faltantes = 0 por regla fija (no se aprende),15,0,CUMPLE
+Etiquetas de entrenamiento disponibles,"Partición principal: margen entre fin del entrenamiento e inicio de 2014J (2013B: 367 d, 2013J: 97 d, 2014B: 1 d; mínimo supuesto 30 d)",3,1,NO CUMPLE (2014B)
+Etiquetas de entrenamiento disponibles,Partición crono 2014B: margen entre fin del entrenamiento e inicio de 2014B (2013B: 125 d; mínimo supuesto 30 d),1,0,CUMPLE
+Etiquetas de entrenamiento disponibles,"Partición crono 2014J: margen entre fin del entrenamiento e inicio de 2014J (2013B: 367 d, 2013J: 97 d; mínimo supuesto 30 d)",2,0,CUMPLE
+Violación deliberada (diagnóstico),Variante P1: cortar primero vs. después (semana 8),3302280,586221,DETECTADA
+Violación deliberada (diagnóstico),Variante P2: cortar primero vs. después (semana 8),3302280,490799,DETECTADA
+Violación deliberada (diagnóstico),Variante P3: cortar primero vs. después (semana 8),3302280,1077020,DETECTADA

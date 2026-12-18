@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\caption{Costo computacional. Entrenamiento: media por semilla en la primera ejecución de la comparación principal, con la máscara anterior (CPU AMD Ryzen, sin GPU); la máscara corregida no cambia la arquitectura ni el tamaño de los datos. Parámetros, memoria e inferencia: medidos con la semilla 0 en un proceso aislado de un hilo. Memoria = aumento del pico de memoria del proceso sobre la ya ocupada por los datos. Inferencia = predicción de las 10\,204 matrículas de 2014J en todos los cortes.}
+\label{tab:costo}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & Parámetros & Entrenamiento (s) & Épocas (mín.--máx.) & Memoria (MB) & Inferencia (s) \\
+\midrule
+CMH-Transformer & 73\,345 & 258 & 19.4 (15--26) & 137 & 1.23 \\
+\midrule
+GRU & 24\,833 & 45 & 13.7 (12--17) & 125 & 0.29 \\
+\midrule
+LSTM & 33\,089 & 27 & 11.0 (10--13) & 133 & 0.24 \\
+\midrule
+\textit{Gradient boosting} (11 cortes) & 77\,165$^{b}$ & 37 & -- & 2 & 1.13 \\
+\midrule
+Regresión logística (11 cortes) & 1\,034$^{a}$ & 29 & -- & 1 & 0.14 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize $^{a}$ Coeficientes de los 11 modelos. $^{b}$ Nodos de los árboles de los 11 modelos.\par}
+\end{table}

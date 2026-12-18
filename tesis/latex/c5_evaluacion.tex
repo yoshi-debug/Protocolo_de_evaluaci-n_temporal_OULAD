@@ -1,0 +1,823 @@
+% ============================================================================
+\chapter{Evaluación Experimental y Resultados}\label{cap:resultados}
+% ============================================================================
+% ----------------------------------------------------------------------------
+\section{Consideraciones iniciales}
+Este capítulo describe primero el diseño experimental: los datos, cohortes y particiones, las métricas y el análisis estadístico, los experimentos que modifican cada decisión del protocolo y la implementación. Luego presenta los resultados en el orden en que se sostiene la evidencia sobre el protocolo. Primero se verifica que el protocolo hace lo que dice (pruebas automáticas y auditoría, OE1). Luego se comparan los cinco modelos bajo el protocolo completo (OE2). El núcleo del capítulo mide cómo cambian las métricas y la elección del modelo al modificar cada decisión del protocolo: las fuentes de fuga, la disponibilidad de las notas, la cohorte evaluada y la mezcla de periodos (OE3). Después se evalúa la robustez de esas conclusiones en otros periodos de prueba y frente a decisiones de entrenamiento y de representación (OE4). Finalmente se comparan los resultados con los métodos de los trabajos relacionados y se discuten, junto con las limitaciones del estudio.
+% ----------------------------------------------------------------------------
+\section{Diseño experimental}\label{sec:plan}
+\subsection{Datos, cohortes y particiones}\label{sec:res-cohortes}
+Con la máscara corregida quedan 29\,195 matrículas utilizables: se descartaron 3\,397 que se retiraron antes del día 7 y una que se matriculó y se retiró dentro de la misma semana, porque no tienen ninguna semana activa. La comparación principal usa este conjunto; los experimentos marcados como \emph{anterior} en la Tabla~\ref{tab:experimentos} usan las 29\,196 matrículas de la versión anterior, con 10\,204 matrículas de prueba en 2014J en lugar de 10\,203. El 47.3\,\% está en riesgo (6\,767 \textit{Withdrawn} y 7\,044 \textit{Fail}). La Tabla~\ref{tab:particiones} resume las particiones principales y la Tabla~\ref{tab:crono-particiones} las de la validación cronológica. En la partición temporal se excluyeron de entrenamiento 1\,536 matrículas de estudiantes que también aparecen en 2014J.
+
+\begin{table}[H]
+\centering
+\caption{Tamaño de las particiones y prevalencia de riesgo (semilla 0). La partición temporal usa la máscara corregida; las demás, la versión anterior.}
+\label{tab:particiones}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Partición & Entrenamiento & Validación & Prueba & Riesgo en prueba \\
+\midrule
+Temporal (prueba = 2014J) & 14\,358 & 3\,098 & 10\,203 & 46.5\,\% \\
+\midrule
+Aleatoria estratificada & 20\,428 & 4\,384 & 4\,384 & 46.9\,\% \\
+\midrule
+Anual (2013 $\to$ 2014) & 8\,786 & 1\,880 & 16\,982 & -- \\
+\midrule
+Cronológica: prueba = 2014B & 3\,494 & 750 & 3\,719 & 50.0\,\% \\
+\midrule
+Cronológica: prueba = 2014J$^{*}$ & 9\,689 & 2\,085 & 7\,942 & 44.1\,\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize $^{*}$ Sin el módulo CCC, que no tiene presentaciones anteriores a 2014.\par}
+\end{table}
+
+\input{tablas/tab_crono_particiones}
+
+La cohorte de prueba de 2014J se reduce de 9\,333 matrículas activas en la semana 2 a 7\,584 en la semana 32, y con ella la prevalencia de riesgo baja de 41.6\,\% a 28.0\,\%, porque los estudiantes que se retiran dejan de evaluarse (Figura~\ref{fig:cohorte}). Por eso las métricas no se comparan entre semanas, sino entre modelos o condiciones dentro de cada semana.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_cohorte.pdf}
+\caption{Cohorte de prueba (2014J) por semana: matrículas aún activas y prevalencia de riesgo entre ellas.}
+\label{fig:cohorte}
+\end{figure}
+
+% ============================================================================
+\subsection{Protocolo y métricas}\label{sec:plan-metricas}
+Salvo que se indique otra cosa, los modelos se entrenan con la partición temporal del Capítulo~\ref{cap:metodo} y se evalúan en el semestre 2014J; las métricas de la semana $t$ se calculan solo sobre las matrículas activas al final de esa semana. Se reportan ROC-AUC y PR-AUC (discriminación), Brier y ECE (calidad de las probabilidades), el orden de los modelos y el costo computacional, en las semanas 4, 8 y 12 y, en las figuras, en los 11 cortes.
+
+\subsection{Análisis estadístico}\label{sec:plan-estadistica}
+Se reporta la media $\pm$ desviación estándar entre semillas. Se usan dos pruebas independientes (Sección~\ref{sec:estadistica}):
+\begin{itemize}
+  \item \textbf{\textit{Bootstrap} pareado por matrícula} sobre las predicciones promediadas entre semillas; mide la variabilidad del conjunto de prueba. Se usa en la comparación de modelos (2\,000 remuestreos), en el experimento de fuga y en la diferencia entre el primer y el segundo modelo (1\,000 remuestreos).
+  \item \textbf{Wilcoxon pareado por semilla}; mide la variabilidad del entrenamiento. Solo se aplica con 10 semillas, porque con 5 o menos no puede alcanzar $p<0.05$.
+\end{itemize}
+Los valores $p$ se corrigen con Holm sobre las semanas 4, 8 y 12 de cada comparación. Cuando el texto dice que dos modelos \emph{no son distinguibles}, significa que el IC 95\,\% de su diferencia incluye el cero (o que el valor $p$ corregido supera 0.05); no significa que sean equivalentes, porque la ausencia de significancia no demuestra la igualdad. En los análisis con 3 a 5 semillas se interpretan el tamaño y la dirección de los efectos, y no se afirma significancia por semillas. Cuando un estudiante tiene varias matrículas en la prueba, el \textit{bootstrap} por matrícula supone independencia entre ellas; la Sección~\ref{sec:res-pi1} lo comprueba con un \textit{bootstrap} agrupado por estudiante \parencite{Field2007}.
+
+\paragraph{Dos formas de agregar las semillas.} Las cifras del capítulo se agregan de dos maneras, y por eso dos restas de la misma comparación pueden diferir ligeramente:
+\begin{itemize}
+  \item \textbf{Media de las métricas:} se calcula la métrica con cada semilla y se promedian los resultados (por ejemplo, el ROC-AUC medio $\pm$ d.e. de las tablas principales). Las diferencias ($\Delta$) del texto son diferencias entre estas medias, salvo que se indique otra cosa.
+  \item \textbf{Métrica de las predicciones promediadas:} se promedian primero las probabilidades de todas las semillas para cada matrícula y se calcula una sola métrica. Es la que usan el \textit{bootstrap} pareado y las tablas que lo indican, como la de efectos de la fuga.
+\end{itemize}
+Como el ROC-AUC no es lineal en las probabilidades, las dos cifras no coinciden exactamente. Por ejemplo, la mayor diferencia por fuga es +0.182 si se restan las medias de \textit{gradient boosting} en la semana 4 (0.929 en P3 frente a 0.747 en P0) y +0.178 si se calcula sobre las predicciones promediadas, que es la cifra que se reporta como efecto de la fuga.
+\subsection{Experimentos sobre el protocolo}\label{sec:controles}
+Para medir qué aporta cada decisión, los experimentos modifican la decisión que estudian y mantienen constantes las demás condiciones compatibles con ella: partición, cohorte de prueba, familias y dimensión de las variables, configuración de los modelos, semillas, presupuesto de entrenamiento y reglas de selección en validación. Las variantes que cambian las entradas o el entrenamiento se reentrenan; las que solo cambian la población evaluada (cohorte completa) reutilizan las predicciones del protocolo. Hay dos excepciones a ``una decisión por vez'': P3 combina las dos fuentes de fuga para medir su interacción, y las particiones completas cambian a la vez varias condiciones, por lo que se interpretan como comparaciones entre protocolos.
+La Figura~\ref{fig:diseno-exp} resume el diseño experimental: qué decisión modifica cada experimento, qué se mantiene fijo y qué se mide. La Tabla~\ref{tab:experimentos} (Sección~\ref{sec:plan-experimentos}) lista todos los experimentos con su identificador, sus semillas y la sección de resultados.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  bx/.style={draw=gray!70, rounded corners=3pt, align=center, font=\footnotesize, minimum height=2.0cm, fill=white, text width=3.0cm},
+  fl/.style={-{Stealth[length=2mm]}, gray!60!black, line width=0.6pt}]
+\node[bx, fill=acento!12, draw=acento, text width=7.0cm, minimum height=1.2cm] (p0) at (7.2,6.2) {\textbf{Protocolo completo (P0)}\\D1 a D4; prueba en 2014J; cohorte activa};
+\node[bx, fill=red!6] (e1) at (0,3.4) {\textbf{Fuentes de fuga (D1)}\\P1: actividad\\P2: evaluaciones\\P3: ambas};
+\node[bx, fill=red!6] (e2) at (3.6,3.4) {\textbf{Notas (D1)}\\retraso de 0, 7 o 21 días;\\desde la fecha límite;\\sin notas};
+\node[bx, fill=red!6] (e3) at (7.2,3.4) {\textbf{Cohorte (D2)}\\activas frente a\\todas las matrículas};
+\node[bx, fill=red!6] (e4) at (10.8,3.4) {\textbf{Partición (D3)}\\mezcla de periodos (E2);\\aleatoria; cronológicas};
+\node[bx, fill=gray!8] (e5) at (14.4,3.4) {\textbf{Entrenamiento y representación}\\supervisión;\\familias de variables};
+\foreach \e in {e1,e2,e3,e4,e5} {\draw[fl] (p0.south) -- (\e.north);}
+\node[bx, text width=17.4cm, minimum height=1.1cm] (fijo) at (7.2,0.9) {En cada experimento se mantienen constantes las condiciones compatibles con la decisión estudiada. Las variantes que modifican las entradas o el entrenamiento se reentrenan; las que modifican solo la población evaluada reutilizan las predicciones disponibles. La Tabla~\ref{tab:experimentos} detalla las condiciones de cada comparación.};
+\foreach \e in {e1,e2,e3,e4,e5} {\draw[fl] (\e.south) -- (fijo.north -| \e);}
+\node[bx, fill=orange!12, text width=4.6cm, minimum height=1.1cm] (m1) at (1.8,-1.3) {Cambio en la discriminación\\(ROC-AUC, PR-AUC)};
+\node[bx, fill=orange!12, text width=4.6cm, minimum height=1.1cm] (m2) at (7.2,-1.3) {Cambio en la calidad de las\\probabilidades (Brier, ECE)};
+\node[bx, fill=orange!12, text width=4.6cm, minimum height=1.1cm] (m3) at (12.6,-1.3) {Cambio en el orden de los\\modelos y en el primer lugar};
+\foreach \m in {m1,m2,m3} {\draw[fl] (fijo.south -| \m) -- (\m);}
+\node[bx, fill=green!6, text width=15.4cm, minimum height=1.1cm] (fin) at (7.2,-3.3) {\textbf{Efecto de cada decisión del protocolo} sobre las métricas y la elección del modelo (OE3 y OE4)};
+\foreach \m in {m1,m2,m3} {\draw[fl] (\m.south) -- (fin.north -| \m);}
+\end{tikzpicture}}
+\caption{Diseño experimental. Cada experimento parte del protocolo completo y modifica la decisión que estudia (en rojo, las que relajan un control del protocolo; en gris, las que estudian el entrenamiento y la representación). Algunos experimentos cambian más de una condición a la vez: P3 combina las dos fuentes de fuga, y las particiones completas (aleatoria y cronológicas) alteran también la cohorte de prueba, su tamaño o los periodos de entrenamiento.}
+\label{fig:diseno-exp}
+\end{figure}
+
+
+\subsubsection{Fuentes de fuga en las variables}\label{sec:exp-fuga}
+El experimento cruza dos factores: si las variables de actividad usan información posterior al corte y si la usan las de evaluaciones (Tabla~\ref{tab:fuga-diseno}). P0 es el protocolo completo; P1, P2 y P3 son controles diagnósticos, no propuestas de uso real.
+
+\begin{table}[H]
+\centering
+\caption{Diseño factorial del experimento de fuga.}
+\label{tab:fuga-diseno}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Condición & Variables de actividad & Variables de evaluaciones \\
+\midrule
+P0: protocolo completo & Solo información disponible al corte & Entregas anteriores al corte; notas publicadas según el supuesto de 14 días \\
+\midrule
+P1: fuga de actividad & Agregados calculados con todo el curso & Construcción válida \\
+\midrule
+P2: fuga de evaluaciones & Construcción válida & Agregados calculados con todas las entregas y notas del curso \\
+\midrule
+P3: ambas fugas & Agregados calculados con todo el curso & Agregados calculados con todas las entregas y notas del curso \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Cómo se inyecta la fuga.} Cada variable conserva su nombre, su fórmula y su dimensión; solo se amplía el intervalo con que se calcula el agregado, de modo que termina al final del curso y no en la semana de corte. Es el error de ``agregar antes de cortar'' descrito por LEAP. En concreto:
+\begin{itemize}
+  \item \textbf{Actividad (3 de 9 variables):} la fracción de días activos se calcula sobre todas las semanas en que la matrícula está activa; la racha de inactividad se reemplaza por la racha más larga del curso; y la intensidad relativa resta la media de todo el curso en lugar de la media de las semanas anteriores. Los clics semanales por tipo no son agregados y no cambian.
+  \item \textbf{Evaluaciones (5 de 6 variables):} entregas acumuladas, fracción entregada, fracción de entregas tardías, nota media e indicador de nota se calculan con todas las entregas y notas del curso, sin importar su fecha. Las fechas límite vencidas son el calendario público del curso y no cambian.
+\end{itemize}
+El valor contaminado se coloca en todas las semanas, también en las anteriores al corte. Así, en los modelos secuenciales la información futura entra en las entradas que la máscara causal sí deja ver; añadir semanas futuras y dejar que la máscara las oculte no produciría ninguna fuga. En todas las condiciones se mantienen excluidos la etiqueta final, la fecha de retiro como predictor y el examen final, para estudiar errores de procesamiento plausibles sin introducir una respuesta prácticamente explícita. La contaminación se aplica igual en entrenamiento, validación y prueba, sin mezclar estudiantes entre conjuntos.
+
+\paragraph{Modelos, semillas y métricas.} Los cinco modelos, con 5 semillas (0 a 4) por condición, prueba en 2014J y cohorte activa. Se miden ROC-AUC, PR-AUC, Brier y ECE. Las diferencias P$k-$P0 y la interacción
+\begin{equation}
+I = M(\mathrm{P3}) - M(\mathrm{P1}) - M(\mathrm{P2}) + M(\mathrm{P0})
+\label{eq:interaccion}
+\end{equation}
+se estiman sobre las predicciones promediadas entre semillas, con IC 95\,\% por \textit{bootstrap} pareado por matrícula (1\,000 remuestreos). $I\approx0$ indica que el efecto de combinar ambas fugas es aproximadamente la suma de sus efectos; la interacción se interpreta en la escala de cada métrica y con su incertidumbre. No se anticipa que todas las fugas mejoren todas las métricas.
+
+\subsubsection{Disponibilidad, cohorte y mezcla de periodos}\label{sec:exp-ablaciones}
+Las demás decisiones se organizan como ablaciones del protocolo:
+\begin{description}[leftmargin=0pt]
+  \item[Disponibilidad de las notas.] Misma partición temporal con seis versiones de D1: nota visible al entregar (retraso 0, como en LEAP), a los 7, 14 (protocolo) y 21 días, 14 días contados desde la fecha límite según la norma de la institución, y sin las dos variables de notas. Cinco modelos, semillas 0, 1 y 2.
+  \item[Cohorte evaluada.] Con las mismas predicciones de P0 (5 semillas), las métricas se calculan solo sobre las matrículas activas y sobre todas las de 2014J. No requiere reentrenar. Como cambia la población evaluada, el efecto incluye un cambio de composición y de prevalencia; en particular, la PR-AUC no puede leerse como un cambio puro de la capacidad del modelo.
+  \item[Mezcla de periodos (E2).] La prueba es siempre la misma mitad de los estudiantes de 2014J. Hay dos brazos de entrenamiento del mismo tamaño: el \emph{temporal}, solo con semestres anteriores, y el \emph{mezclado}, con semestres anteriores más la otra mitad de 2014J. Lo único que cambia es si el entrenamiento contiene estudiantes del semestre de prueba. Cinco modelos, semillas 0 a 3.
+  \item[Partición aleatoria.] Comparación entre dos protocolos completos (aleatorio y temporal), que difieren a la vez en la cohorte de prueba, su tamaño y los periodos de entrenamiento; E2 aísla la mezcla de periodos.
+\end{description}
+
+\subsubsection{Cambios en el orden de los modelos}\label{sec:exp-orden}
+Para cada condición se ordenan los cinco modelos por su ROC-AUC medio en las semanas 4, 8 y 12, y se compara ese orden con el de su referencia: P0 frente a P1--P3; cohorte activa frente a todas las matrículas; y entrenamiento temporal frente a mezclado en E2. Los dos grupos de contrastes se presentan por separado, y dentro de cada uno los modelos, semillas y conjunto de prueba son los mismos. Como cambiar de puesto por 0.001 de AUC no implica una diferencia relevante, cada orden se acompaña de la diferencia entre el primero y el segundo y del rango entre el mejor y el peor modelo, y no se interpreta como una jerarquía concluyente cuando la incertidumbre no permite distinguir a los modelos.
+
+\subsubsection{Robustez en otros periodos de prueba}\label{sec:exp-periodos}
+Una sola presentación de prueba limita lo que puede afirmarse sobre la generalización temporal. Por eso se repite la evaluación con las dos particiones cronológicas estrictas de la Sección~\ref{sec:particiones}, con los cinco modelos y 5 semillas. En ambas, la configuración de los modelos es la fijada a priori y la parada temprana usa validación tomada solo de las presentaciones de entrenamiento. Además, las predicciones del protocolo principal se evalúan en 2014J sin el módulo CCC, para comparar con la misma prueba el efecto de incluir o no 2014B en el entrenamiento.
+
+\subsubsection{Contraste con LEAP y otros protocolos publicados}\label{sec:exp-leap}
+LEAP es el antecedente directo de este protocolo. La Tabla~\ref{tab:leap} separa las reglas adoptadas de LEAP, los controles que añade esta tesis, las diferencias de implementación y las preguntas nuevas que se evalúan.
+
+\begin{table}[H]
+\centering
+\caption{Relación entre LEAP \parencite{Le2026} y el protocolo de esta tesis.}
+\label{tab:leap}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Tipo & Contenido \\
+\midrule
+Reglas adoptadas de LEAP & Truncar cada fuente en el corte antes de unir y agregar; ajustar el preprocesamiento solo con entrenamiento; declarar explícitamente el supuesto de visibilidad de las notas; auditar la procedencia temporal de las variables; evaluar en varios cortes semanales con un modelo por corte en los tabulares. \\
+\midrule
+Controles adicionales & Retraso de 14 días para las notas, justificado con la norma de la institución y con análisis de sensibilidad; evaluación solo de las matrículas activas en cada corte; prueba en un semestre posterior y particiones disjuntas por estudiante; comprobación del calendario de las presentaciones de entrenamiento; pruebas de perturbación del futuro. \\
+\midrule
+Diferencias de implementación & Variables propias (15 semanales y 48 estáticas) en lugar de las de LEAP; modelos secuenciales además de los tabulares; ECE además de Brier; 11 cortes entre las semanas 2 y 32 en lugar de 8 cortes entre los días 7 y 56. \\
+\midrule
+Preguntas nuevas & Efecto de cada fuente de fuga bajo prueba temporal y cohorte activa, en modelos secuenciales y tabulares; efecto de la cohorte, la mezcla de periodos y el retraso de las notas; cambios en el orden de los modelos; robustez en otros periodos de prueba. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Además, se adaptan dentro del mismo pipeline las decisiones de tres protocolos publicados. Son \emph{adaptaciones}, no réplicas exactas: usan las variables y los modelos de esta tesis, de modo que solo permiten comprobar si las diferencias entre sus cifras y las de esta tesis se explican por las decisiones de evaluación.
+\begin{description}[leftmargin=0pt]
+  \item[P-LEAP] \parencite{Le2026}: partición aleatoria, nota visible al entregar y evaluación de todas las matrículas; regresión logística y \textit{gradient boosting}, 5 semillas. A diferencia de LEAP, la partición sigue siendo disjunta por estudiante.
+  \item[P-Anual] \parencite{WuJiaPham2026,LeKG2026}: entrenamiento con 2013 y prueba con 2014, evaluado sobre las matrículas activas y sobre todas; cinco modelos, 5 semillas (3 para el CMH).
+  \item[P-Módulo] \parencite{Lim2026}: un módulo excluido por vez (7 particiones), sin notas ni identificador de módulo, con cohorte activa; regresión logística y \textit{gradient boosting}.
+\end{description}
+Estas comparaciones son complementarias: la evidencia principal sobre el protocolo son los contrastes controlados dentro de la misma implementación.
+
+\subsubsection{Análisis complementarios de entrenamiento y representación}\label{sec:exp-complementarios}
+Dos análisis responden preguntas sobre la comparabilidad de la evaluación, no sobre la arquitectura del CMH:
+\begin{description}[leftmargin=0pt]
+  \item[Supervisión.] CMH, LSTM y GRU se entrenan también con la pérdida solo en el último paso (10 semillas). Si la supervisión semanal fuera necesaria solo para el Transformer, una diferencia de entrenamiento podría atribuirse por error a la arquitectura.
+  \item[Familias de variables.] Los cinco modelos se entrenan con seis combinaciones: actividad; actividad y estáticas; actividad y entregas; actividad, entregas y estáticas; actividad, entregas y notas; y el conjunto completo. Así se separan la actividad, las entregas, las notas y las variables estáticas con comparaciones compatibles entre modelos. Se usan 3 semillas en las combinaciones nuevas y las existentes en las demás.
+\end{description}
+
+\subsection{Experimentos y su identificación}\label{sec:plan-experimentos}
+La Tabla~\ref{tab:experimentos} reúne todos los experimentos del capítulo: qué modifican respecto del protocolo completo, qué buscan comprobar, con cuántas semillas se ejecutaron y en qué sección se presentan. Los identificadores (P0--P3, E1--E3, P-LEAP, P-Anual, P-Módulo) son los que usan las tablas y figuras.
+
+\begin{table}[H]
+\centering
+\caption{Experimentos del capítulo, con su identificador, la decisión que modifican, el objetivo al que responden, el número de semillas, cómo se ejecutaron y la sección de resultados. Ejecución: \emph{corregida} = entrenado y evaluado con la máscara de cohorte corregida; \emph{anterior} = entrenado con la máscara anterior y reevaluado con la corregida sin reentrenar (Sección~\ref{sec:res-mascara}); \emph{sin reentrenar} = reutiliza predicciones existentes.}
+\label{tab:experimentos}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.25cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{1.0cm}@{}}
+\toprule
+Experimento & Id. & Qué se modifica & Qué se busca comprobar & Semillas & Ejecución & Sec. \\
+\midrule
+Pruebas y auditoría & -- & Nada (verificación) & Que el código cumple las reglas del protocolo (OE1) & -- & corregida & \ref{sec:verificacion} \\
+\midrule
+Corrección de la cohorte & -- & Máscara de D2 & Sensibilidad de la comparación principal a la máscara anterior (OE1) & 10 & ambas & \ref{sec:res-mascara} \\
+\midrule
+Comparación principal & P0 & Arquitectura & Cómo se comparan los cinco modelos (OE2, PI1) & 10 & corregida & \ref{sec:res-pi1} \\
+\midrule
+Búsqueda de hiperparámetros & -- & Configuración & Si la comparación depende de los hiperparámetros (OE2) & 1 + 3 & anterior & \ref{sec:res-pi1} \\
+\midrule
+Costo computacional & -- & -- & Tiempo, parámetros, memoria e inferencia (OE2) & 10 y 1 & anterior & \ref{sec:res-pi1} \\
+\midrule
+Fuentes de fuga & P0--P3 & Variables de actividad, de evaluaciones o ambas (D1) & Cuánto cambian las métricas y el orden (OE3, PI3) & 5 & anterior & \ref{sec:res-fuga} \\
+\midrule
+Disponibilidad de las notas & E1 y retrasos & Retraso de la nota; sin notas (D1) & Sensibilidad al supuesto de 14 días (OE3, PI2) & 3 & anterior & \ref{sec:res-notas} \\
+\midrule
+Cohorte evaluada & E3 & Activas o todas las matrículas (D2) & Efecto de evaluar a las ya retiradas (OE3, PI2) & 5 y 10 & sin reentrenar (anterior) & \ref{sec:res-cohorte} \\
+\midrule
+Mezcla de periodos & E2 & Estudiantes de 2014J en el entrenamiento (D3) & Efecto aislado de mezclar periodos (OE3, PI2) & 4 & anterior & \ref{sec:res-mezcla} \\
+\midrule
+Partición aleatoria & -- & Protocolo completo aleatorio (D3) & Optimismo frente a la prueba temporal (OE3, PI2) & 10 (3 modelos) & anterior & \ref{sec:res-aleatoria} \\
+\midrule
+Orden de los modelos & -- & Cada condición anterior y la máscara & Si cambia la elección del modelo (OE3, PI4) & Las de cada condición & ambas & \ref{sec:res-orden} \\
+\midrule
+Otros periodos de prueba & Crono & Periodo de prueba y de entrenamiento & Estabilidad de las conclusiones (OE4, PI5) & 5 & anterior & \ref{sec:res-periodos} \\
+\midrule
+Protocolos publicados & P-LEAP, P-Anual, P-Módulo & Reglas de evaluación completas & Si explican las diferencias con la literatura (OE4) & 5, 5 y 1 & anterior & \ref{sec:res-leap} \\
+\midrule
+Supervisión & -- & Pérdida en el último paso & Influencia del entrenamiento (OE4, PI6) & 10 & anterior & \ref{sec:res-pi3} \\
+\midrule
+Familias de variables & -- & Conjunto de variables & Aporte de cada familia (OE4, PI7) & 3 a 10 & anterior & \ref{sec:res-pi3} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+% ============================================================================
+\subsection{Implementación y reproducibilidad}\label{sec:implementacion}
+El código, las pruebas y los scripts que generan las tablas y figuras están disponibles en el repositorio \url{https://github.com/yoshi-debug/Protocolo_de_evaluaci-n_temporal_OULAD}; la versión que corresponde a esta tesis se identifica con la etiqueta \texttt{tesis-v6}. El Anexo~\ref{anx:reproducibilidad} lista los hiperparámetros efectivos de cada modelo, las dependencias, los comandos completos y qué script genera cada tabla y figura. Los modelos neuronales se implementan en PyTorch \parencite{Paszke2019} y las líneas base en scikit-learn \parencite{Pedregosa2011}; la atención se implementa desde cero para poder verificar su causalidad. La Tabla~\ref{tab:hiper} resume los hiperparámetros del experimento principal; el optimizador AdamW, el decaimiento de pesos, el \textit{dropout}, la parada temprana y el recorte del gradiente se definen en la Sección~\ref{sec:entrenamiento-teoria}.
+
+\begin{table}[H]
+\centering
+\caption{Hiperparámetros del experimento principal}
+\label{tab:hiper}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Hiperparámetro & Valor \\
+\midrule
+Optimizador & AdamW, $\eta = 10^{-3}$, \textit{weight decay} $=10^{-4}$ \\
+\midrule
+Lote / épocas máximas & 128 / 40 \\
+\midrule
+Parada temprana & Paciencia 6 sobre ROC-AUC medio de validación \\
+\midrule
+Recorte de gradiente & Norma 1.0 \\
+\midrule
+$p_w$ & $n_{neg}/n_{pos}$ en entrenamiento \\
+\midrule
+CMH-Transformer & $d=64$, $h=4$, $N=2$, $d_{ff}=128$, \textit{dropout} 0.2 \\
+\midrule
+LSTM / GRU & 64 unidades, 1 capa, \textit{dropout} 0.3 \\
+\midrule
+Regresión logística & $C=1$, clases balanceadas \\
+\midrule
+\textit{Gradient boosting} & 300 iteraciones, tasa 0.05, clases balanceadas \\
+\midrule
+Semillas & 10 (0--9) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Búsqueda de hiperparámetros.} Los valores de la Tabla~\ref{tab:hiper} se fijaron antes de los experimentos. Para comprobar que la comparación no depende de esa elección, se realizó además una búsqueda acotada para los cinco modelos, con un procedimiento común de selección y evaluación y entre 4 y 8 configuraciones por modelo (Tabla~\ref{tab:hpo}): cada configuración se entrenó con la semilla 0 y se seleccionó por el ROC-AUC medio de \emph{validación} en las semanas 4, 8 y 12; la mejor se reentrenó con 3 semillas y se evaluó una sola vez en 2014J.
+
+Los rangos se eligieron alrededor de los valores fijados y de los valores por defecto de cada librería, y su tamaño lo limitó el presupuesto de cómputo en CPU:
+\begin{itemize}
+  \item \textbf{Regresión logística:} $C$ recorre cuatro órdenes de magnitud alrededor del valor por defecto ($C=1$), desde una regularización fuerte (0.01) hasta una débil (10).
+  \item \textbf{\textit{Gradient boosting}:} la tasa de aprendizaje toma un valor menor y uno mayor que el fijado (0.05); el número máximo de hojas compara árboles más simples (15) con el valor por defecto (31), y la regularización $\ell_2$ compara su ausencia con un valor moderado.
+  \item \textbf{LSTM y GRU:} el número de unidades se reduce a la mitad y se duplica respecto de 64, y el \textit{dropout} compara un valor bajo (0.1) con el fijado (0.3).
+  \item \textbf{CMH-Transformer:} la dimensión compara 32 con la fijada (64) y el \textit{dropout} 0.1 con 0.2. No se exploraron dimensiones mayores ni más bloques porque cada configuración tarda unos 4 minutos por semilla en CPU y la secuencia tiene solo 32 pasos.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Rejilla de la búsqueda de hiperparámetros.}
+\label{tab:hpo}
+\small
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+Modelo & Valores explorados & Configuraciones \\
+\midrule
+Regresión logística & $C\in\{0.01,0.1,1,10\}$ & 4 \\
+\midrule
+\textit{Gradient boosting} & tasa $\in\{0.03,0.1\}$, hojas $\in\{15,31\}$, $\ell_2\in\{0,1\}$ & 8 \\
+\midrule
+LSTM, GRU & unidades $\in\{32,64,128\}$, \textit{dropout} $\in\{0.1,0.3\}$ & 6 \\
+\midrule
+CMH-Transformer & $d\in\{32,64\}$, \textit{dropout} $\in\{0.1,0.2\}$, 2 bloques & 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Plataforma de ejecución y recursos computacionales}\label{sec:plataforma}
+Ningún experimento usó GPU. Se emplearon dos equipos (Tabla~\ref{tab:entorno}):
+\begin{itemize}
+  \item \textbf{Laptop Lenovo V15 G2 ALC} con procesador AMD Ryzen y sistema operativo Ubuntu. Se usó para el experimento principal (cinco modelos, 10 semillas), las ablaciones y la partición aleatoria, que en conjunto tomaron alrededor de 6 horas.
+  \item \textbf{Servidor Linux} (Ubuntu 24.04, procesador Intel Xeon de 2.1\,GHz con 2 núcleos y 7\,GB de memoria RAM). Se usó para los experimentos sobre el protocolo, la auditoría, los protocolos publicados, la búsqueda de hiperparámetros y la medición del costo. Cada proceso se limitó a un hilo de CPU, de modo que se ejecutaban dos procesos en paralelo.
+\end{itemize}
+En la Tabla~\ref{tab:costo}, los tiempos de entrenamiento son tiempos de reloj por semilla en la laptop e incluyen todas las épocas hasta la parada temprana; los parámetros, la memoria y el tiempo de inferencia se midieron en el servidor, en un proceso aislado de un hilo. El preprocesamiento de los 10.6 millones de registros de clics tarda menos de un minuto y su resultado se guarda para reutilizarlo.
+
+\begin{table}[H]
+\centering
+\caption{Entorno de ejecución.}
+\label{tab:entorno}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Elemento & Versión o configuración \\
+\midrule
+Experimento principal, ablaciones y partición aleatoria & Laptop Lenovo V15 G2 ALC, CPU AMD Ryzen, sin GPU; Python 3.14, PyTorch 2.15.0 (CPU), NumPy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, SciPy 1.18.1, Matplotlib 3.11.2 \\
+\midrule
+Experimentos sobre el protocolo (fuga, notas, cohorte, mezcla, periodos, familias), auditoría, protocolos publicados, búsqueda y costo & Servidor Linux de 2 núcleos sin GPU, 1 hilo por proceso; Python 3.13, PyTorch 2.15.0, NumPy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1 \\
+\midrule
+Pruebas automáticas y auditoría & pytest, 21 casos (Tabla~\ref{tab:pruebas}); auditoría sobre los datos reales (Tabla~\ref{tab:auditoria}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Reproducción.} Con los CSV de OULAD en \texttt{data/raw}, los pasos principales son los siguientes; el Anexo~\ref{anx:reproducibilidad} da los comandos completos de cada experimento.
+{\sloppy
+\begin{enumerate}
+  \item \texttt{bash setup\_env.sh} crea el entorno con las versiones de \texttt{requirements.txt}.
+  \item \texttt{python scripts/preprocess\_oulad.py -{}-raw data/raw} construye \texttt{data/processed/oulad\_weekly.npz}.
+  \item \texttt{python -m pytest -q} ejecuta las 21 pruebas automáticas.
+  \item \texttt{python scripts/run\_experiments.py -{}-split temporal -{}-models cmh\_transformer,lstm,gru,logreg,hgb} ejecuta la comparación principal con 10 semillas.
+  \item \texttt{python scripts/auditoria.py} ejecuta la auditoría del procesamiento completo.
+\end{enumerate}}
+Cada ejecución guarda las métricas por semana y semilla y las probabilidades de prueba, de las que se derivan todas las tablas y figuras de este capítulo.
+% ----------------------------------------------------------------------------
+\section{Resultados experimentales}\label{sec:resultados-exp}
+\subsection{Verificación y auditoría del protocolo (OE1)}\label{sec:verificacion}
+\subsubsection{Pruebas automáticas}\label{sec:res-pruebas}
+Antes de usar datos reales, cada parte del software se verificó con pruebas automáticas: pequeños programas que construyen una entrada cuyo resultado correcto se conoce de antemano y comprueban que el código lo reproduce. Se probaron seis componentes:
+\begin{enumerate}
+  \item \textbf{Cálculo de variables} (\texttt{cmh/features.py}): la intensidad relativa y la racha de inactividad.
+  \item \textbf{Cohorte activa}: la máscara que indica en qué semanas está activa cada matrícula, según sus fechas de matrícula y de retiro.
+  \item \textbf{Modelos} (CMH-Transformer, LSTM y GRU): forma de la salida, causalidad y estabilidad numérica.
+  \item \textbf{Atención causal} (\texttt{cmh/models/attention.py}): la matriz de pesos de atención.
+  \item \textbf{Proyección de entrada} del CMH-Transformer.
+  \item \textbf{Funciones de pérdida}: la pérdida en todas las semanas activas y la de último paso.
+\end{enumerate}
+
+\paragraph{Datos sintéticos.} Las pruebas no usan OULAD, sino datos generados para cada prueba, de tres tipos:
+\begin{itemize}
+  \item \textbf{Secuencias pequeñas escritas a mano}, cuyo resultado se calcula con lápiz y papel. Por ejemplo, para la racha de inactividad se usan los clics semanales $[5,0,0,3,0]$, cuya racha correcta es $[0,1,2,0,1]$; para la intensidad relativa se usa $\ell=[1,3,2]$, cuyo resultado correcto, según la ecuación~\eqref{eq:intensidad}, es $a=[0,\;3-1,\;2-\tfrac{1+3}{2}]=[0,2,0]$.
+  \item \textbf{Lotes aleatorios con la forma de los datos reales}: 4 matrículas, 12 semanas, 7 variables dinámicas y 5 estáticas, con valores de una distribución normal. Sirven para comprobar propiedades que deben cumplirse con cualquier entrada.
+  \item \textbf{Entradas extremas}: secuencias de ceros, o semanas posteriores al retiro rellenadas con 0 o con 99.
+\end{itemize}
+Las pruebas de causalidad usan siempre la misma idea: se toma una entrada, se \emph{cambian solo las semanas posteriores a un corte} (por ejemplo, desde la semana 6, multiplicando por 10 valores nuevos al azar) y se comprueba que las salidas de las semanas anteriores no cambian, mientras que las posteriores sí.
+
+La Tabla~\ref{tab:pruebas} resume las 14 pruebas principales con su entrada y su criterio de aceptación. El repositorio contiene 21 casos, porque varias pruebas se repiten para cada modelo; se ejecutan con \texttt{pytest} antes de cada experimento y en la versión final pasaron los 21. Los tres últimos se añadieron al corregir la máscara de cohorte (Sección~\ref{sec:res-mascara}).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Pruebas automáticas principales: componente, entrada sintética y criterio de aceptación.}
+\label{tab:pruebas}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Componente & Prueba (entrada) & Criterio de aceptación \\
+\midrule
+Modelos & Salida de cada modelo (Transformer, LSTM, GRU) con un lote aleatorio de 4 matrículas $\times$ 12 semanas & Forma $[4,12]$ (una predicción por semana) y valores finitos \\
+\midrule
+Causalidad & Cambiar las entradas desde la semana 6 en adelante & Las salidas de las semanas 1 a 5 no cambian; las posteriores sí \\
+\midrule
+Atención & Matriz de pesos de atención con la máscara causal, para 12 semanas y 4 cabezas & Cada fila suma 1 y todos los pesos por encima de la diagonal (semanas futuras) son exactamente 0 \\
+\midrule
+Proyección de entrada & Suma de proyecciones por canal frente a una proyección del vector concatenado & Resultados idénticos \\
+\midrule
+Pérdida en todas las semanas & Matrículas con 12, 3, 7 y 1 semanas activas; se pone el valor $10^3$ en las semanas posteriores al retiro & La pérdida no cambia y el gradiente en esas semanas es 0 \\
+\midrule
+Pérdida de último paso & Una matrícula activa 5 semanas y otra 12 & Usa exactamente la semana 5 y la 12 \\
+\midrule
+Relleno & Semanas posteriores al retiro rellenadas con 0 y con 99 & Las salidas de las semanas activas son idénticas \\
+\midrule
+Estabilidad numérica & Entrada completamente nula & Gradientes finitos \\
+\midrule
+Variables causales & Sumar 5 a la intensidad de las semanas 7 a 10 & La intensidad relativa causal de las semanas 1 a 6 no cambia; la versión con fuga sí \\
+\midrule
+Racha de inactividad & Clics $[5,0,0,3,0]$ & Racha $[0,1,2,0,1]$ \\
+\midrule
+Cohorte activa (retiro) & Retiros en los días 0, 6, 7 y 20, sin retiro y después del curso & La máscara es un prefijo de semanas con la longitud correcta \\
+\midrule
+Cohorte activa (matrícula) & Matrículas en los días $-30$ y 10, una sin fecha, y una matriculada el día 8 y retirada el día 20 & Las semanas anteriores a la matrícula quedan fuera; la máscara es un bloque contiguo de semanas \\
+\midrule
+Pérdida con matrícula tardía & Una matrícula activa solo de la semana 3 a la 7 & La pérdida de último paso usa exactamente la semana 7 \\
+\midrule
+Semanas inactivas & Valores al azar en las semanas anteriores a la matrícula y posteriores al retiro & Tras normalizar, las entradas son idénticas y valen 0 en esas semanas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Qué es el ``triángulo superior''.} La atención produce, para cada matrícula y cada cabeza, una matriz de pesos $P\in\R^{T\times T}$ cuya fila $i$ indica cuánto atiende la semana $i$ a cada semana $j$. Las celdas con $j>i$ (semanas futuras) están por encima de la diagonal principal y forman el \emph{triángulo superior} de la matriz. Antes del \textit{softmax}, la máscara causal pone $-\infty$ en esas celdas (ecuación~\eqref{eq:atencion}); después del \textit{softmax}, su peso es $e^{-\infty}=0$. Por ejemplo, para cuatro semanas:
+\begin{equation}
+P=\begin{pmatrix}
+1 & 0 & 0 & 0\\
+0.40 & 0.60 & 0 & 0\\
+0.35 & 0.34 & 0.31 & 0\\
+0.25 & 0.25 & 0.25 & 0.25
+\end{pmatrix}.
+\end{equation}
+Los ceros sobre la diagonal significan que ninguna semana usa información de las siguientes; que cada fila sume 1 significa que los pesos son una distribución válida sobre las semanas pasadas. La prueba comprueba ambas propiedades sobre la matriz que calcula el código, no sobre la máscara, y exige que los pesos futuros sean exactamente 0 (Figura~\ref{fig:transformer}b).
+
+\subsubsection{Auditoría del procesamiento completo}\label{sec:res-auditoria}
+La Tabla~\ref{tab:auditoria} resume la auditoría sobre los datos reales (Sección~\ref{sec:auditoria}), repetida con la máscara de cohorte corregida. Los resultados son:
+\begin{itemize}
+  \item \textbf{Disponibilidad al corte.} Cortar los CSV en el día del corte y luego calcular da exactamente las mismas variables que calcular con todo y luego cortar: 0 diferencias en 17.1 millones de celdas de los cortes 2 a 16. Añadir 3\,000 registros de clics y 2\,963 entregas posteriores al día 56, o cambiar las 16\,181 notas entregadas antes de ese día pero aún no publicadas, no cambia ninguna de los 3.3 millones de celdas anteriores al corte.
+  \item \textbf{Procedencia temporal.} Los 9.3 millones de registros de clics, las 167\,044 entregas y las 166\,872 notas se asignan a una semana que termina después de su fecha de disponibilidad, y ninguna de las 4\,959 notas de examen entra en las variables.
+  \item \textbf{Separación y ajuste.} Ningún estudiante aparece en dos conjuntos en ninguna de las tres particiones temporales ni de las 10 semillas. La normalización usa exactamente las medias y desviaciones del entrenamiento; si se ajustara con todo el conjunto, las 15 medias cambiarían.
+  \item \textbf{Violación deliberada.} Con las variantes P1, P2 y P3, la misma comprobación detecta 586\,221, 490\,799 y 1\,077\,020 celdas que dependen de información posterior al corte. La auditoría distingue, por tanto, un procesamiento válido de uno con fuga.
+\end{itemize}
+
+La auditoría encontró dos incumplimientos que las pruebas automáticas no podían detectar:
+\begin{enumerate}
+  \item \textbf{Matrícula posterior al corte (corregido).} En la primera versión de la máscara de cohorte, 90 de 107\,946 pares matrícula--semana (0.08\,\%) correspondían a estudiantes que se inscribieron con el curso ya empezado y que el protocolo trataba como activos desde la semana 1, aunque su fecha de matrícula era posterior al corte. En la prueba de 2014J eran a lo sumo 5 matrículas en la semana 4, 2 en la 8 y 1 en la 12. La máscara se corrigió (Sección~\ref{sec:d2}) y, con la máscara corregida, la auditoría no encuentra ningún caso (Tabla~\ref{tab:auditoria}). La Sección~\ref{sec:res-mascara} mide el efecto de la corrección.
+  \item \textbf{Solapamiento del calendario.} En la partición principal, 2014B termina aproximadamente un día antes de que empiece 2014J, de modo que su resultado final probablemente no estaba publicado al inicio de 2014J. Las particiones cronológicas estrictas cumplen el margen supuesto de 30 días (125 días para 2014B y 97 días para 2014J), y la Sección~\ref{sec:res-periodos} mide el efecto de este solapamiento.
+\end{enumerate}
+
+\input{tablas/tab_auditoria}
+
+\subsubsection{Corrección de la máscara de cohorte}\label{sec:res-mascara}
+La auditoría mostró que la primera versión de la máscara de cohorte consideraba activas desde la semana~1 a las matrículas tardías. Se corrigió según la Ecuación~\eqref{eq:alive}, que exige además que la matrícula ya exista al cierre de la semana. A partir de esa corrección, los resultados se organizan así (columna \emph{Ejecución} de la Tabla~\ref{tab:experimentos}):
+\begin{itemize}
+  \item \textbf{Comparación principal, reentrenada con la máscara corregida.} Los cinco modelos se reentrenaron con la máscara corregida y las mismas 10 semillas, y estos son los resultados que presenta la Sección~\ref{sec:res-pi1}. Los resultados con la máscara anterior se conservan como análisis de sensibilidad (Tabla~\ref{tab:mascara}).
+  \item \textbf{Demás experimentos, reevaluados sin reentrenar.} Se ejecutaron con la máscara anterior. Sus 446 predicciones guardadas, de 42 experimentos, se evaluaron de nuevo con la máscara corregida: en las semanas 4, 8 y 12 se excluyen a lo sumo 11, 5 y 3 matrículas de prueba, y el ROC-AUC medio cambia como máximo 0.0004 (0.0006 si se consideran los 11 cortes) en todos los experimentos salvo los de módulo excluido, donde llega a 0.004 porque sus conjuntos de prueba son más pequeños. Sus cifras se presentan tal como se obtuvieron.
+\end{itemize}
+
+\paragraph{Sensibilidad de la comparación principal.} Entre la máscara anterior y la corregida, el ROC-AUC medio de los cinco modelos en las semanas 4, 8 y 12 cambia como máximo 0.0012 (en promedio 0.0002), menos que la desviación estándar entre semillas (0.001 a 0.005), y los cinco modelos siguen a menos de 0.015 entre sí. Sin embargo, la corrección invierte el primer lugar de la semana 12: con la máscara anterior, la regresión logística superaba a \textit{gradient boosting} por 0.0009; con la corregida, \textit{gradient boosting} supera a la regresión logística por 0.0007. Una corrección de la cohorte que afecta a 289 de 803\,388 pares matrícula--semana basta, por tanto, para cambiar el modelo que queda nominalmente primero. Es una evidencia adicional para la pregunta PI4: cuando dos modelos están a menos de 0.001, su orden nominal depende de detalles del protocolo y no debe interpretarse como una jerarquía (Sección~\ref{sec:res-orden}). Tras la corrección, la auditoría no encuentra ninguna matrícula activa antes de su fecha de matrícula (Tabla~\ref{tab:auditoria}).
+
+\input{tablas/tab_mascara}
+
+% ============================================================================
+\subsection{Comparación de modelos bajo el protocolo completo (OE2, PI1)}\label{sec:res-pi1}
+\begin{quote}\small \textbf{Pregunta:} bajo el protocolo completo, ¿cómo se comparan los cinco modelos? \textbf{Procedimiento:} los cinco modelos (Sección~\ref{sec:modelos}) se entrenan con la partición temporal, la máscara de cohorte corregida y 10 semillas, y se evalúan en la cohorte activa de 2014J con las métricas de la Sección~\ref{sec:metricas} y las pruebas de la Sección~\ref{sec:estadistica}. \textbf{Responde a:} PI1, H1 y OE2.\end{quote}
+\paragraph{Discriminación.} La Tabla~\ref{tab:principal} y la Figura~\ref{fig:auc-principal} muestran que, bajo el protocolo, el CMH-Transformer, las dos redes recurrentes y los dos modelos tabulares tienen un rendimiento comparable. El CMH no obtiene el mejor ROC-AUC en ninguna de las tres semanas principales: \textit{gradient boosting} es el mejor en las tres (0.747, 0.790 y 0.813), seguido en la semana 12 por la regresión logística (0.812). Las diferencias entre los cinco modelos son de hasta 0.015 de ROC-AUC (semana 8). Con la máscara anterior, el primer lugar de la semana 12 correspondía a la regresión logística (Sección~\ref{sec:res-mascara}).
+
+\input{tablas/tab_principal}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/fig_auc_principal.pdf}
+\caption{ROC-AUC por semana de corte bajo el protocolo completo, con la máscara de cohorte corregida (media $\pm$ 1 d.e. entre 10 semillas).}
+\label{fig:auc-principal}
+\end{figure}
+
+La Tabla~\ref{tab:significancia} cuantifica las diferencias del CMH frente a cada modelo con las dos pruebas. Ninguna supera 0.011 de AUC. El CMH es ligeramente superior a GRU en las semanas 8 y 12 (en la 4, solo según Wilcoxon) y a la regresión logística en las semanas 4 y 8. Frente a LSTM ninguna diferencia es significativa en ambas pruebas a la vez. \textit{Gradient boosting} supera al CMH en la semana 8 ($-$0.007, significativo en ambas pruebas); en las semanas 4 y 12 las diferencias no son significativas. En las semanas tardías todos los modelos convergen: en la semana 32 el ROC-AUC va de 0.931 (LSTM) a 0.938 (\textit{gradient boosting}), con el CMH en 0.934.
+
+\input{tablas/tab_significancia}
+
+\paragraph{Dependencia entre matrículas de un mismo estudiante.} La prueba de 2014J tiene 10\,203 matrículas de 9\,758 estudiantes, de modo que algunas personas aparecen en más de un módulo, y el \textit{bootstrap} por matrícula supone que sus matrículas son independientes. Para comprobar si esa dependencia estrecha los intervalos, se repitieron todas las comparaciones con un \textit{bootstrap} agrupado por estudiante, que en cada remuestreo sortea estudiantes y conserva todas sus matrículas activas \parencite{Field2007}. La Tabla~\ref{tab:boot-estudiante} muestra el resultado para el CMH. Los intervalos agrupados tienen entre 0.94 y 1.06 veces el ancho de los intervalos por matrícula en las 30 comparaciones entre los cinco modelos y las tres semanas. Con la corrección de Holm, 27 de las 30 decisiones de significancia coinciden; las tres que difieren están en el límite en ambos métodos ($p$ entre 0.044 y 0.056) y corresponden a diferencias de 0.003 a 0.005. La dependencia entre matrículas no cambia, por tanto, las conclusiones. Los valores de esta tabla y los de la Tabla~\ref{tab:significancia} difieren en el tercer decimal porque proceden de remuestreos aleatorios distintos.
+
+\input{tablas/tab_boot_estudiante}
+
+\paragraph{PR-AUC.} La Tabla~\ref{tab:prauc} responde por separado para la PR-AUC. \textit{Gradient boosting} obtiene la mayor PR-AUC en las semanas 4 y 8 (0.693 y 0.732) y el CMH en la semana 12 (0.749). Las diferencias entre el CMH, LSTM, GRU y \textit{gradient boosting} son de hasta 0.016; la regresión logística queda por debajo en las semanas 4 y 8 (0.675 y 0.699).
+
+\input{tab_prauc}
+
+\paragraph{Calibración: Brier y ECE.} La Tabla~\ref{tab:brier} reporta el puntaje de Brier. Los cinco modelos quedan entre 0.202 y 0.209 en la semana 4 y entre 0.172 y 0.182 en la semana 12, todos por debajo de la referencia de predecir siempre la prevalencia ($\pi(1-\pi)$ = 0.242 a 0.231). El CMH tiene el menor Brier en las semanas 4 y 12, y LSTM en la semana 8. En ECE (Figura~\ref{fig:calibracion}), el CMH (0.066 en la semana 8) queda por encima de LSTM (0.045) y GRU (0.060) y por debajo de los modelos tabulares (0.084--0.086), aunque con mayor variabilidad entre semillas (d.e. 0.020).
+
+\input{tablas/tab_brier}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/fig_calibracion_w8.pdf}
+\caption{Diagrama de calibración en la semana 8 (predicciones promediadas entre 10 semillas; solo \textit{bins} con al menos 20 matrículas).}
+\label{fig:calibracion}
+\end{figure}
+
+\paragraph{Búsqueda de hiperparámetros.} La Tabla~\ref{tab:hpo-res} muestra que la conclusión no depende de los hiperparámetros fijados a priori. Esta búsqueda se ejecutó con la máscara anterior; como la corrección cambia el ROC-AUC como máximo 0.0012 (Sección~\ref{sec:res-mascara}), sus diferencias siguen siendo válidas. En validación, el ROC-AUC medio de las configuraciones exploradas varió como máximo 0.004 dentro de cada modelo (por ejemplo, de 0.816 a 0.819 en el CMH). Para el CMH y la regresión logística, la configuración elegida coincide con la fija. En prueba, la búsqueda cambió el ROC-AUC en a lo sumo 0.005; el mayor beneficio fue para \textit{gradient boosting} (+0.002 a +0.005), que queda primero en las tres semanas. Tras la búsqueda, los cinco modelos siguen a menos de 0.016 de ROC-AUC entre sí.
+
+\input{tablas/tab_hpo_res}
+
+\paragraph{Costo computacional.} Los tiempos corresponden a la primera ejecución de la comparación principal, en la laptop; la máscara corregida no cambia la arquitectura ni el tamaño de los datos. La Tabla~\ref{tab:costo} complementa el tiempo de entrenamiento con el número de parámetros, la memoria y el tiempo de inferencia. El CMH es el modelo más costoso de entrenar: 258~s por semilla, 9.5 veces más que LSTM (27~s) y 8.9 veces más que la regresión logística (29~s); la parada temprana se activó en todas las semillas, entre las épocas 15 y 26. Tiene 73\,345 parámetros, 2.2 veces los de LSTM y 3 veces los de GRU. La inferencia de toda la cohorte de 2014J tarda 1.23~s con el CMH (0.12~ms por matrícula), 0.24~s con LSTM y 0.14~s con la regresión logística, de modo que el costo de inferencia no es una limitación práctica para ningún modelo. La memoria adicional que requieren las redes durante el entrenamiento (125 a 207~MB) la domina el entorno de PyTorch y es mucho mayor que la de los modelos tabulares (1 a 2~MB); los datos ocupan entre 730 y 860~MB según el conjunto de variables. Si los modelos tabulares cubrieran las 32 semanas y no solo los 11 cortes evaluados, su entrenamiento tardaría unas 2.9 veces más (unos 84 y 108~s), todavía por debajo del CMH.
+
+\input{tablas/tab_costo}
+
+
+% ============================================================================
+\subsection{Fuga de actividad, de evaluaciones y de ambas (OE3, PI3)}\label{sec:res-fuga}
+\begin{quote}\small \textbf{Pregunta:} ¿cuánto cambian las métricas y el orden de los modelos cuando las variables incorporan información posterior al corte? \textbf{Procedimiento:} las cuatro condiciones de la Tabla~\ref{tab:fuga-diseno}, con los mismos modelos, semillas (0 a 4), partición y cohorte de prueba. \textbf{Responde a:} PI3 y OE3.\end{quote}
+El experimento factorial (Sección~\ref{sec:exp-fuga}) contamina deliberadamente las variables de actividad (P1), las de evaluaciones (P2) o ambas (P3), con los mismos modelos, semillas, partición y cohorte de prueba que el protocolo completo (P0). P0 se reentrenó junto con las demás condiciones, con la máscara anterior (Tabla~\ref{tab:experimentos}); sus cifras coinciden con las de la comparación principal (por ejemplo, 0.746, 0.783 y 0.812 para el CMH en las semanas 4, 8 y 12, frente a 0.746, 0.783 y 0.811 con la máscara corregida y 10 semillas). Las variantes con fuga son controles diagnósticos.
+
+\paragraph{Discriminación.} Las tres fuentes de fuga elevan el ROC-AUC de los cinco modelos en las semanas 4, 8 y 12, y en los 45 contrastes el IC 95\,\% excluye el 0 (Tablas~\ref{tab:fuga-auc} y~\ref{tab:fuga-delta}, Figuras~\ref{fig:fuga-auc} y~\ref{fig:fuga-delta}):
+\begin{itemize}
+  \item \textbf{P1, fuga de actividad} (3 de las 9 variables de actividad): +0.059 a +0.102.
+  \item \textbf{P2, fuga de evaluaciones} (5 de las 6 variables de evaluaciones): +0.060 a +0.168.
+  \item \textbf{P3, ambas}: +0.083 a +0.178.
+\end{itemize}
+El efecto es mayor cuanto más temprano es el corte: en la semana 4, P3 lleva el ROC-AUC de 0.742--0.747 a 0.898--0.929, y en la semana 12 la inflación se reduce a +0.083--0.113. La razón es que, a medida que avanza el curso, la información legítima se acerca a la del curso completo. Las curvas con fuga son casi planas o incluso bajan con el tiempo, lo contrario de una predicción temprana real (Figura~\ref{fig:fuga-auc}). La PR-AUC sigue el mismo patrón, con aumentos de hasta +0.221.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_fuga_auc.pdf}
+\caption{ROC-AUC por semana de corte en las cuatro condiciones del experimento de fuga, un panel por modelo (media $\pm$ 1 d.e. entre 5 semillas; prueba = 2014J, cohorte activa). P1--P3 son controles diagnósticos.}
+\label{fig:fuga-auc}
+\end{figure}
+
+\input{tablas/tab_fuga_auc}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_fuga_delta.pdf}
+\caption{Cambio de ROC-AUC respecto del protocolo completo (P$k-$P0) en las semanas 4, 8 y 12, con IC 95\,\% por \textit{bootstrap} pareado por matrícula sobre las predicciones promediadas entre 5 semillas.}
+\label{fig:fuga-delta}
+\end{figure}
+
+\paragraph{La fuga no mejora todas las métricas.} La Tabla~\ref{tab:fuga-delta} y la Figura~\ref{fig:fuga-metricas} muestran que las dos fuentes de fuga afectan de forma distinta a la calidad de las probabilidades:
+\begin{itemize}
+  \item \textbf{La fuga de actividad mejora las probabilidades}: reduce el Brier en todos los casos ($-$0.030 a $-$0.051) y el ECE en 14 de 15 casos.
+  \item \textbf{La fuga de evaluaciones empeora la calibración de los modelos secuenciales}: su ECE sube entre +0.025 y +0.084 en las tres semanas, y en la semana 12 incluso su Brier empeora (+0.017 a +0.023), aunque el ROC-AUC sube +0.060 a +0.064. En los modelos tabulares, en cambio, la misma fuga reduce el Brier hasta $-$0.083.
+  \item \textbf{En las semanas tardías, la fuga de evaluaciones puede reducir la discriminación.} En la semana 32, con P2, el ROC-AUC de LSTM, GRU y CMH baja a 0.873--0.901, frente a 0.931--0.934 en P0, mientras que el de los modelos tabulares no cambia (0.938--0.941). Al reemplazar los acumulados semanales por un valor constante, los modelos secuenciales pierden la progresión de las entregas y notas.
+\end{itemize}
+Una fuga, por tanto, no solo infla la discriminación: puede hacer que un modelo parezca mejor en ROC-AUC y, a la vez, entregue probabilidades peor calibradas. Por eso el protocolo reporta la discriminación y la calidad de las probabilidades por separado.
+
+\input{tablas/tab_fuga_delta}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_fuga_metricas.pdf}
+\caption{Cambio de PR-AUC, Brier y ECE respecto del protocolo completo, con IC 95\,\% por \textit{bootstrap} pareado. En Brier y ECE, valores negativos indican mejores probabilidades.}
+\label{fig:fuga-metricas}
+\end{figure}
+
+\paragraph{Interacción.} Combinar ambas fugas no suma sus efectos: la interacción de la ecuación~\eqref{eq:interaccion} es negativa en ROC-AUC en los 15 casos ($-$0.029 a $-$0.092) y en PR-AUC ($-$0.038 a $-$0.122), con IC que excluyen el 0 (Tabla~\ref{tab:fuga-interaccion}). Las dos fuentes son, en parte, redundantes: ambas revelan si el estudiante abandona el curso, y una vez que una de ellas lo revela, la otra añade menos. En Brier y ECE la interacción es pequeña ($-$0.021 a +0.034) y de signo variable según el modelo, de modo que no hay un patrón general para la calidad de las probabilidades.
+
+\input{tablas/tab_fuga_interaccion}
+
+% ============================================================================
+\subsection{Disponibilidad de las notas, cohorte evaluada y mezcla de periodos (OE3, PI2)}\label{sec:res-pi2}
+\begin{quote}\small \textbf{Pregunta:} ¿cómo cambian las métricas y el orden de los modelos al modificar la disponibilidad de las notas (D1), la cohorte evaluada (D2) o la partición (D3)? \textbf{Procedimiento:} se modifica una decisión por vez (Sección~\ref{sec:exp-ablaciones}) y se compara con el protocolo en la misma cohorte de prueba, salvo en la partición aleatoria. \textbf{Responde a:} PI2, H2 y OE3.\end{quote}
+\subsubsection{Disponibilidad de las notas}\label{sec:res-notas}
+La Tabla~\ref{tab:abl-notas} y la Figura~\ref{fig:abl-notas} varían el momento en que se considera visible una nota en los cinco modelos (semillas 0 a 2):
+\begin{itemize}
+  \item \textbf{El retraso tiene un efecto pequeño.} Entre considerar la nota visible al entregarla (como LEAP) y 21 días después, el ROC-AUC de la semana 12 cambia como máximo 0.009 en los cinco modelos. En las semanas 4 y 8 los cambios son de a lo sumo 0.015 en cuatro modelos; la excepción es la regresión logística (hasta 0.029 en la semana 4), sin una tendencia monótona: según el retraso, la nota de la primera tarea entra o no en el corte.
+  \item \textbf{Contar desde la fecha límite} da prácticamente los mismos valores que contar desde la entrega.
+  \item \textbf{Las notas importan a partir de la semana 12.} Sin ellas, el ROC-AUC de la semana 12 baja entre 0.005 y 0.014 en los cinco modelos; en las semanas 4 y 8 cambia poco y a veces mejora levemente, lo que sugiere que una media de una o dos notas añade más ruido que señal.
+  \item \textbf{El ECE} cambia a lo sumo 0.04 entre condiciones, sin un patrón común a los modelos.
+\end{itemize}
+La decisión de usar notas con un retraso de 14 días es, por tanto, prudente pero poco influyente: la comparación entre modelos no depende de ella.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_abl_notas.pdf}
+\caption{ROC-AUC y ECE según la disponibilidad supuesta de las notas, para los cinco modelos (media $\pm$ 1 d.e. entre 3 semillas).}
+\label{fig:abl-notas}
+\end{figure}
+
+\input{tablas/tab_abl_notas}
+
+\subsubsection{Cohorte evaluada}\label{sec:res-cohorte}
+Con las mismas predicciones de P0, evaluar también a las matrículas ya retiradas cambia la población evaluada: en la semana 4 pasa de 9\,219 matrículas activas con un 40.8\,\% en riesgo a las 10\,204 matrículas de 2014J con un 46.5\,\%, y la diferencia crece con las semanas (36.3\,\% frente a 46.5\,\% en la semana 12). El efecto incluye, por tanto, un cambio de composición y de prevalencia, no solo de capacidad del modelo (Tabla~\ref{tab:abl-cohorte} y Figura~\ref{fig:abl-cohorte}):
+\begin{itemize}
+  \item \textbf{ROC-AUC:} sube en las semanas 4 y 8 en los cinco modelos (+0.010 a +0.026), pero en la semana 12 el signo depende del modelo: +0.013 en \textit{gradient boosting} y $-$0.030 en la regresión logística.
+  \item \textbf{PR-AUC:} sube en todos los casos (+0.013 a +0.064). Gran parte de ese aumento se explica por la prevalencia más alta, que eleva la PR-AUC de cualquier clasificador; no debe leerse como una mejora de la capacidad del modelo.
+  \item \textbf{ECE:} baja en todos los casos ($-$0.008 a $-$0.044), y el Brier cambia poco ($-$0.012 a +0.016).
+\end{itemize}
+El resultado depende de cómo trata cada modelo las semanas vacías posteriores al retiro. Un modelo por corte entrenado solo con matrículas activas, como la regresión logística, nunca vio una secuencia vacía y puede asignarle un riesgo bajo; un modelo que la interpreta como inactividad le asigna un riesgo alto. Ninguno de los dos comportamientos dice algo sobre la predicción temprana.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_abl_cohorte.pdf}
+\caption{Diferencia pareada (todas las matrículas $-$ solo activas) con las mismas predicciones de P0, en cuatro métricas (media $\pm$ 1 d.e. entre 5 semillas). La población evaluada cambia, por lo que la diferencia incluye un efecto de composición y de prevalencia.}
+\label{fig:abl-cohorte}
+\end{figure}
+
+\input{tablas/tab_abl_cohorte}
+
+\subsubsection{Mezcla de periodos}\label{sec:res-mezcla}
+Con la misma mitad de 2014J como prueba y el mismo tamaño de entrenamiento, añadir estudiantes del semestre de prueba al entrenamiento (Tabla~\ref{tab:abl-mezcla} y Figura~\ref{fig:abl-mezcla}, semillas 0 a 3):
+\begin{itemize}
+  \item Eleva el ROC-AUC en las semanas 8 y 12 en los cinco modelos (+0.009 a +0.027) y la PR-AUC hasta +0.049; en la semana 4 el efecto es despreciable ($-$0.001 a +0.009).
+  \item No empeora el Brier en ningún caso (hasta $-$0.029) y reduce el ECE en 14 de 15 casos (hasta $-$0.042); la excepción es el CMH en la semana 4, con una variabilidad entre semillas mayor que el efecto.
+\end{itemize}
+Como la prueba, las variables y el tamaño de entrenamiento son los mismos, la única diferencia es que el modelo ya vio estudiantes del mismo semestre: la mezcla de periodos no es una fuga de información, sino una evaluación dentro de la misma distribución, más optimista que la generalización a un semestre nuevo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_abl_mezcla.pdf}
+\caption{Diferencia (entrenamiento mezclado $-$ temporal) con la misma mitad de 2014J como prueba, en cuatro métricas (media $\pm$ 1 d.e. entre 4 semillas).}
+\label{fig:abl-mezcla}
+\end{figure}
+
+\input{tablas/tab_abl_mezcla}
+
+\subsubsection{Partición aleatoria}\label{sec:res-aleatoria}
+Con partición aleatoria, los tres modelos evaluados obtienen cifras mejores (Tabla~\ref{tab:optimismo}): el ROC-AUC es entre 0.016 y 0.043 mayor y el ECE entre un 35\,\% y un 61\,\% menor. La comparación es entre dos protocolos completos, que difieren en la cohorte de prueba, su tamaño y los periodos de entrenamiento; la mezcla de periodos aísla una parte de ese efecto. El orden también cambia: con partición aleatoria el CMH supera a LSTM en las semanas 8 y 12 (+0.012 y +0.011, significativos en ambas pruebas), mientras que con partición temporal la diferencia en la semana 8 desaparece ($-$0.002) y la de la semana 12 se reduce a +0.005.
+
+\input{tablas/tab_optimismo}
+
+% ============================================================================
+\subsection{Cambios en el orden de los modelos (OE3, PI4)}\label{sec:res-orden}
+\begin{quote}\small \textbf{Pregunta:} ¿cambia la elección del modelo al modificar el protocolo, y son distinguibles esos cambios de la incertidumbre? \textbf{Procedimiento:} se ordenan los cinco modelos por su ROC-AUC medio en cada condición y se compara con su referencia (Sección~\ref{sec:exp-orden}). \textbf{Responde a:} PI4 y OE3.\end{quote}
+La Figura~\ref{fig:rangos-mapa} muestra la posición de cada modelo en cada condición, la Figura~\ref{fig:rangos-conectados} conecta la posición antes y después de cada modificación, y la Tabla~\ref{tab:rangos} indica, para cada condición, qué modelo queda primero, por cuánto supera al segundo y el rango entre el mejor y el peor. Los resultados se leen en tres grupos.
+
+\paragraph{Corrección de la cohorte.} La comparación principal con la máscara anterior y con la corregida (10 semillas cada una) tiene el mismo orden en las semanas 4 y 8. En la semana 12, en cambio, la corrección invierte los dos primeros puestos: la regresión logística pasa del primero al segundo y \textit{gradient boosting} del segundo al primero, con diferencias de 0.0009 y 0.0007 cuyo IC 95\,\% incluye el cero. Una modificación del protocolo que cambia el ROC-AUC como máximo 0.0012 basta para cambiar el modelo nominalmente ganador cuando dos modelos están casi empatados (Sección~\ref{sec:res-mascara}).
+
+\paragraph{Fuentes de fuga.} Bajo el protocolo completo (P0) la diferencia entre el primer y el segundo modelo no es distinguible de cero: la diferencia es de 0.001 a 0.004 y su IC contiene el 0 en las tres semanas, y el rango entre los cinco modelos es de 0.005 a 0.014. Con fuga, \textit{gradient boosting} queda primero en las tres semanas y en las tres condiciones, y su ventaja sobre el segundo sí se distingue de cero (0.005 a 0.025). La fuga de evaluaciones es la que más separa a los modelos: con P2 el rango llega a 0.070 en la semana 8 y la regresión logística pasa del quinto al segundo lugar. En la semana 12, el primer lugar pasa de la regresión logística a \textit{gradient boosting} con las tres fuentes de fuga. Una comparación hecha con fuga habría concluido que los modelos de árboles son claramente superiores; bajo el protocolo, la diferencia entre el primero y el segundo no es distinguible de cero.
+
+\paragraph{Cohorte evaluada y mezcla de periodos.} Evaluar a todas las matrículas cambia el primer lugar en las semanas 4 (de \textit{gradient boosting} a la regresión logística) y 12 (de la regresión logística, que cae al quinto lugar, a \textit{gradient boosting}), y reordena a los cinco modelos en ambas semanas. En la semana 12 el nuevo primero sí se distingue del segundo (0.008) y el rango sube de 0.008 a 0.042. Con la mezcla de periodos, el primer lugar pasa del CMH a \textit{gradient boosting} en la semana 4 y de la regresión logística a \textit{gradient boosting} en la 12, pero con diferencias entre el primero y el segundo de 0.000 a 0.011, del orden de la variabilidad entre semillas.
+
+En conjunto, todas las modificaciones cambian el orden de algún modelo, pero no todas cambian la elección de forma interpretable. Los cambios por la corrección de la cohorte, bajo el protocolo y bajo la mezcla de periodos ocurren entre modelos cuya diferencia tiene un IC 95\,\% que incluye el cero; los cambios con fuga, y con la cohorte completa en la semana 12, producen un primer lugar que sí se distingue y diferencias entre modelos varias veces mayores que bajo el protocolo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_rangos_mapa.pdf}
+\caption{Mapa de posiciones de los cinco modelos por condición (1 = mayor ROC-AUC medio; en cada celda, la posición y el ROC-AUC). Bloques: máscara de cohorte anterior y corregida (comparación principal, 10 semillas); fuentes de fuga (P0--P3, 5 semillas); cohorte (mismas predicciones de P0); mezcla de periodos (E2, 4 semillas y otra prueba).}
+\label{fig:rangos-mapa}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_rangos_conectados.pdf}
+\caption{Posición de cada modelo antes y después de cada modificación del protocolo (1 = mejor).}
+\label{fig:rangos-conectados}
+\end{figure}
+
+\input{tablas/tab_rangos}
+
+% ============================================================================
+\subsection{Robustez en otros periodos de prueba (OE4, PI5)}\label{sec:res-periodos}
+\begin{quote}\small \textbf{Pregunta:} ¿se mantienen las conclusiones con otros periodos de prueba y entrenando solo con presentaciones terminadas? \textbf{Procedimiento:} particiones cronológicas estrictas con prueba en 2014B y en 2014J sin el módulo CCC, cinco modelos y 5 semillas (Sección~\ref{sec:exp-periodos}). \textbf{Responde a:} PI5 y OE4.\end{quote}
+La Tabla~\ref{tab:crono} y la Figura~\ref{fig:crono} repiten la evaluación con entrenamiento solo en presentaciones terminadas, en dos periodos de prueba:
+\begin{itemize}
+  \item \textbf{2014B} (entrenamiento con 2013B, módulos BBB, DDD y FFF): los cinco modelos quedan a menos de 0.024 de ROC-AUC entre sí. La regresión logística, el CMH y GRU quedan arriba (0.861--0.864 en la semana 12) y \textit{gradient boosting} abajo en las semanas 4 y 8 (0.746 y 0.802), probablemente porque el entrenamiento tiene solo 4\,244 matrículas.
+  \item \textbf{2014J sin CCC} (entrenamiento con 2013B y 2013J): los cinco modelos quedan a menos de 0.018 entre sí, y el primer lugar cambia de semana a semana (GRU, LSTM y regresión logística).
+\end{itemize}
+Añadir 2014B al entrenamiento, que se solapa con el inicio de 2014J, cambia el ROC-AUC en la misma prueba entre $-$0.004 y +0.009, sin una dirección común. El solapamiento detectado por la auditoría no altera, por tanto, las conclusiones del protocolo principal.
+
+Las conclusiones de la comparación principal se mantienen en los dos periodos: las diferencias entre los cinco modelos son pequeñas, el modelo en primer lugar cambia con el periodo y con la semana, y el CMH no supera de forma consistente a las alternativas. Lo que sí cambia es el nivel: en 2014B, con una prevalencia de riesgo del 50\,\%, el ROC-AUC de la semana 12 es unos 0.05 mayor que en 2014J, y el Brier es menor. Las cifras de un único semestre no deben leerse como el rendimiento esperado en cualquier semestre.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_crono.pdf}
+\caption{ROC-AUC y Brier por periodo de prueba (media $\pm$ 1 d.e. entre 5 semillas). 2014J$^{*}$: sin el módulo CCC. Las dos columnas de la derecha usan las predicciones del protocolo principal.}
+\label{fig:crono}
+\end{figure}
+
+\input{tablas/tab_crono}
+
+% ============================================================================
+\subsection{Análisis complementarios de entrenamiento y representación (OE4)}\label{sec:res-pi3}
+\begin{quote}\small \textbf{Pregunta:} ¿depende la comparación entre modelos de cómo se supervisa a los secuenciales y de qué variables se usan? \textbf{Procedimiento:} pérdida en todas las semanas activas frente a solo la última (CMH, LSTM y GRU, 10 semillas) y seis combinaciones de familias de variables en los cinco modelos (Sección~\ref{sec:exp-complementarios}). \textbf{Responde a:} PI6, PI7, H3, H4 y OE4.\end{quote}
+Estos análisis no evalúan la arquitectura del CMH, sino si la comparación entre modelos depende de decisiones de entrenamiento o de representación.
+
+\paragraph{Supervisión en todas las semanas activas (PI6).} La Tabla~\ref{tab:supervision} y la Figura~\ref{fig:supervision} comparan, con la misma arquitectura, la supervisión en todas las semanas activas con la supervisión solo en la última. En los tres modelos secuenciales, supervisar solo el último paso empeora la discriminación y, sobre todo, la calibración:
+\begin{itemize}
+  \item El ROC-AUC baja 0.090 en la semana 4 en el CMH, 0.046 en LSTM y 0.045 en GRU, y entre 0.038 y 0.062 en las semanas 8 y 12; todas las diferencias son significativas.
+  \item El ECE pasa de 0.045--0.080 a 0.39--0.63.
+\end{itemize}
+En los tres modelos, la parada temprana de la variante de último paso se activó en la época 7 en todas las semillas; es decir, el mejor AUC de validación se alcanzó en la primera época y el modelo no aprende a predecir con historias cortas. Como la caída aparece en las tres arquitecturas, la mejora se debe a la estrategia de entrenamiento y no a la atención: en los tres modelos secuenciales evaluados, supervisar todas las semanas activas mejoró el ROC-AUC en los cortes estudiados frente a supervisar únicamente la última semana activa. El efecto es mayor en el CMH que en las recurrentes en la semana 4 (0.090 frente a 0.045), de modo que el Transformer depende más de esta supervisión. Este control evita que una diferencia de entrenamiento se atribuya a la arquitectura: si se comparara un Transformer supervisado en todas las semanas con una LSTM supervisada solo en la última, la ventaja aparente del Transformer en la semana 4 sería de unos 0.05 de AUC (0.746 frente a 0.698) sin que la atención tuviera nada que ver.
+
+\input{tablas/tab_supervision}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_supervision.pdf}
+\caption{ROC-AUC por semana con supervisión en todas las semanas activas (línea continua) o solo en la última (discontinua), en los tres modelos secuenciales (media $\pm$ 1 d.e. entre 10 semillas).}
+\label{fig:supervision}
+\end{figure}
+
+\paragraph{Familias de variables en los cinco modelos (PI7).} La Tabla~\ref{tab:familias} y la Figura~\ref{fig:familias} entrenan los cinco modelos con seis combinaciones de familias. El aporte de cada familia es el mismo en los cinco modelos:
+\begin{itemize}
+  \item \textbf{Variables estáticas:} son las que más aportan al inicio del curso. Añadidas a la actividad, suben el ROC-AUC de la semana 4 entre 0.053 y 0.068, y su aporte disminuye después (+0.032 a +0.047 en la semana 12).
+  \item \textbf{Entregas:} sobre la actividad y las estáticas aportan entre +0.006 y +0.011 en la semana 4 y entre +0.017 y +0.026 en la semana 12.
+  \item \textbf{Notas:} solo aportan a partir de la semana 12 (+0.005 a +0.013 respecto de actividad, entregas y estáticas); en las semanas 4 y 8 su aporte va de $-$0.013 a +0.005.
+\end{itemize}
+Con solo actividad, los cinco modelos quedan entre 0.674 y 0.683 en la semana 4; con todas las familias, entre 0.742 y 0.747. En cada combinación, la diferencia entre los modelos es pequeña (a lo sumo 0.024), y ninguna arquitectura aprovecha mejor una familia concreta. La representación de los datos importa mucho más que la elección del modelo: pasar de solo actividad al conjunto completo aporta unos 0.065 de AUC en la semana 4, trece veces la diferencia entre el mejor y el peor modelo en esa semana bajo el protocolo (0.005).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig_familias.pdf}
+\caption{ROC-AUC de los cinco modelos según las familias de variables incluidas (media $\pm$ 1 d.e.; entre 3 y 10 semillas según la combinación). Act.: actividad; Ent.: entregas; Est.: estáticas.}
+\label{fig:familias}
+\end{figure}
+
+\input{tablas/tab_familias}
+
+% ============================================================================
+% ----------------------------------------------------------------------------
+\section{Comparación con los métodos de los trabajos relacionados}\label{sec:res-leap}
+\begin{quote}\small \textbf{Pregunta:} ¿explican las decisiones de evaluación las diferencias entre las cifras publicadas y las de esta tesis? \textbf{Procedimiento:} se adaptan los protocolos de LEAP, del año anterior y del módulo excluido dentro del mismo pipeline (Sección~\ref{sec:exp-leap}). \textbf{Responde a:} OE4 (contraste complementario).\end{quote}
+La Tabla~\ref{tab:leap} (Sección~\ref{sec:exp-leap}) separa lo que este protocolo adopta de LEAP de lo que añade. Esta sección compara, además, las cifras de esta tesis con las publicadas. Son comparaciones complementarias: la evidencia principal sobre el protocolo son los contrastes controlados de las secciones anteriores, hechos dentro de la misma implementación.
+
+\paragraph{Comparación con las cifras publicadas.} La Figura~\ref{fig:literatura} superpone la curva de esta tesis con los ROC-AUC publicados por los trabajos del Capítulo~\ref{cap:trabajos}. A primera vista, LEAP \parencite{Le2026} obtiene cifras mucho mayores (0.806 en el día 28 frente a 0.747 de esta tesis con \textit{gradient boosting}), Lim \parencite{Lim2026} mucho menores (0.661), y los trabajos con prueba en 2014 \parencite{WuJiaPham2026,LeKG2026} quedan cerca. Sin conocer el protocolo de cada uno, esas diferencias podrían atribuirse a los modelos o a las variables.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/fig_literatura.pdf}
+\caption{ROC-AUC publicado por trabajos sobre OULAD con riesgo = \textit{Fail} o \textit{Withdrawn}, frente a la curva de esta tesis (CMH-Transformer y rango de los cinco modelos). Los días se convierten a semanas (día 28 = semana 4). Cada trabajo usa un protocolo distinto (Tabla~\ref{tab:rt-decisiones}).}
+\label{fig:literatura}
+\end{figure}
+
+Para separar el efecto del protocolo, se adaptaron las decisiones de tres de esos protocolos al mismo pipeline, con las mismas variables y modelos de esta tesis (Tabla~\ref{tab:protocolos} y Figura~\ref{fig:protocolos}):
+\begin{itemize}
+  \item \textbf{P-LEAP} (partición aleatoria, nota visible al entregar y evaluación de todas las matrículas; a diferencia de LEAP, la partición sigue siendo disjunta por estudiante). \textit{Gradient boosting} obtiene 0.807 en la semana 4 y 0.855 en la 8, prácticamente las cifras publicadas por LEAP (0.806 en el día 28 y 0.860 en el día 56). El mismo pipeline que con el protocolo de esta tesis da 0.747 obtiene las cifras de LEAP cuando se aplican sus decisiones. La diferencia de 0.060 en la semana 4 se descompone así: el retraso de la nota no aporta nada (0.746 con la nota visible al entregar, Tabla~\ref{tab:abl-notas}); la partición aleatoria aporta +0.044 (0.790 con la cohorte activa); y evaluar también a las matrículas retiradas aporta +0.017.
+  \item \textbf{P-Anual} (entrenamiento con 2013 y prueba con 2014). Evaluado sobre todas las matrículas, como en \textcite{LeKG2026}, \textit{gradient boosting} obtiene 0.744, 0.806 y 0.843 en las semanas 4, 8 y 12, frente a 0.735, 0.809 y 0.842 publicados con XGBoost. Evaluado sobre las matrículas activas, como en \textcite{WuJiaPham2026}, obtiene 0.739 en la semana 4 (regresión logística: 0.744), frente a 0.735 con HistGradientBoosting y 0.747 con \textit{random forest} publicados.
+  \item \textbf{P-Módulo} (módulo excluido, sin notas). Con regresión logística, el ROC-AUC baja a 0.703 y 0.725 en las semanas 2 y 4, por debajo del protocolo de esta tesis (0.728 y 0.742), como reporta \textcite{Lim2026}. Las cifras son, sin embargo, 0.036 y 0.064 mayores que las publicadas (0.667 y 0.661), posiblemente porque las variables de esta tesis incluyen los datos demográficos y de registro que Lim excluye de su modelo principal. Esta adaptación explica la dirección de la diferencia, pero no su magnitud.
+\end{itemize}
+
+\input{tablas/tab_protocolos}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/fig_protocolos.pdf}
+\caption{Protocolos publicados adaptados al mismo pipeline con \textit{gradient boosting} (líneas) y cifras publicadas por cada trabajo (marcadores huecos del mismo color). Las adaptaciones de LEAP y del protocolo 2013 $\to$ 2014 quedan sobre sus cifras publicadas.}
+\label{fig:protocolos}
+\end{figure}
+
+El periodo de entrenamiento también cambia el orden de los modelos (Tabla~\ref{tab:anual}). Con el protocolo de esta tesis, los cinco modelos quedan a menos de 0.010 en la semana 12. Con P-Anual, en cambio, los modelos tabulares superan a los secuenciales por 0.03 a 0.05: en la semana 12, la regresión logística obtiene 0.827 y \textit{gradient boosting} 0.823, frente a 0.793 del CMH, 0.780 de GRU y 0.775 de LSTM. En ese protocolo el entrenamiento tiene la mitad de matrículas (8\,786 frente a 14\,358) y la prueba incluye las presentaciones de febrero de 2014, de distinta duración; los modelos secuenciales, que deben aprender toda la secuencia, son los más afectados. Una comparación de arquitecturas hecha con este protocolo habría concluido que los modelos tabulares son claramente superiores, mientras que con el protocolo de esta tesis la diferencia es despreciable.
+
+\input{tablas/tab_anual}
+
+
+La ablación de fuga de LEAP y el experimento factorial de esta tesis coinciden en la dirección y en la fuente principal: en ambos, la información de evaluaciones posterior al corte es la que más infla el ROC-AUC. La magnitud, en cambio, es distinta: LEAP reporta un aumento de 0.715 a 0.967 en el día 7 con todas las fuentes contaminadas y partición aleatoria, mientras que aquí, con prueba temporal, cohorte activa y una contaminación limitada a los agregados, P3 eleva el ROC-AUC de la semana 4 en 0.156 a 0.178. Esta tesis añade que la fuga también cambia el orden de los modelos y que puede empeorar la calibración de los modelos secuenciales.
+
+% ============================================================================
+\subsection{Comparación con el estado del arte}\label{sec:disc-sota}
+Los resultados permiten contrastar, con el mismo pipeline, las conclusiones de los trabajos del Capítulo~\ref{cap:trabajos}:
+\begin{itemize}
+  \item \textbf{Transformer frente a LSTM} \parencite{Kusumawardani2023,Sartana2026}. Con partición aleatoria, el CMH supera a LSTM en las semanas 8 y 12 (+0.012 y +0.011, significativos en ambas pruebas); con partición temporal, esa ventaja desaparece en la semana 8 y se reduce a +0.005 en la 12. La ventaja reportada en esos trabajos, obtenida con particiones aleatorias o no descritas, es compatible con un efecto del protocolo. Además, con solo actividad, los cinco modelos de esta tesis quedan entre 0.674 y 0.683 en la semana 4, cerca del 0.656 del Transformer solo con clics de \textcite{Sartana2026}: con clics solamente, la predicción temprana es débil con cualquier arquitectura.
+  \item \textbf{Dominio de los modelos de árboles} \parencite{Le2026,Shaikhanova2025}. Bajo el protocolo, \textit{gradient boosting} es el mejor en las tres semanas por diferencias no distinguibles del segundo. Con fuga en las variables, en cambio, su ventaja se vuelve clara: parte de la superioridad de los árboles reportada con protocolos permisivos puede deberse a que aprovechan mejor la información posterior al corte.
+  \item \textbf{Cifras de LEAP} \parencite{Le2026}. Se obtienen con diferencias de a lo sumo 0.006 aplicando sus decisiones (P-LEAP). La diferencia de 0.060 con esta tesis en la semana 4 se debe a la partición aleatoria (+0.044) y a evaluar a las matrículas retiradas (+0.017), no al modelo ni a las variables.
+  \item \textbf{Validación 2013 $\to$ 2014} \parencite{WuJiaPham2026,LeKG2026}. Se obtiene dentro de 0.009, y esta tesis añade que ese protocolo, con menos datos de entrenamiento, perjudica a los modelos secuenciales mucho más que a los tabulares.
+  \item \textbf{Transferencia entre módulos} \parencite{Lim2026}. Esta tesis obtiene la misma dirección: dejar un módulo fuera reduce el AUC respecto al protocolo temporal (0.725 frente a 0.742 en la semana 4 con regresión logística).
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Análisis y discusión de los resultados}\label{sec:discusion}
+\subsection{Alcance de los resultados}
+El modelo estima \emph{el mismo desenlace final} desde distintos cortes semanales, y las métricas miden discriminación y calidad de las probabilidades en cada corte. La alerta temprana es la aplicación prevista: este estudio no mide la anticipación de la primera alerta, la carga de trabajo de los tutores ni el efecto de una intervención. Todos los resultados corresponden a OULAD, con prueba principal en 2014J y validación adicional en 2014B y en 2014J con entrenamiento solo en presentaciones terminadas.
+
+La Tabla~\ref{tab:veredicto} contrasta cada objetivo y pregunta con el método que la responde, las tablas que contienen la evidencia y el resultado. Las preguntas PI3 a PI5 son extensiones posteriores y no tienen hipótesis previa; se resumen con su respuesta.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Objetivos, preguntas e hipótesis frente al método, la evidencia y el resultado.}
+\label{tab:veredicto}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+Objetivo y pregunta & Método y evidencia & Resultado & Veredicto \\
+\midrule
+OE1 & Pruebas automáticas y auditoría (Tablas~\ref{tab:pruebas}, \ref{tab:auditoria} y~\ref{tab:mascara}) & Las 21 pruebas pasan; la auditoría confirma las reglas y detecta la fuga deliberada; la corrección de la máscara de cohorte cambia el ROC-AUC menos que la variabilidad entre semillas. & Cumplido \\
+\midrule
+OE2, PI1 (H1) & Comparación de cinco modelos con 10 semillas y máscara corregida (Tablas~\ref{tab:principal}, \ref{tab:significancia}, \ref{tab:boot-estudiante}, \ref{tab:prauc}, \ref{tab:brier}, \ref{tab:hpo-res} y~\ref{tab:costo}) & El CMH no obtiene el mejor ROC-AUC en ninguna semana: \textit{gradient boosting} es primero en las tres, aunque sin diferencia distinguible del segundo, y supera al CMH en la semana 8 en ROC-AUC y en las semanas 4 y 8 en PR-AUC. Los cinco modelos quedan a menos de 0.015 de ROC-AUC entre sí; con búsqueda de hiperparámetros, \textit{gradient boosting} sigue primero en las tres semanas. & H1 no respaldada \\
+\midrule
+OE3, PI2 (H2) & Ablaciones de notas, cohorte, mezcla y partición (Tablas~\ref{tab:abl-notas}, \ref{tab:abl-cohorte}, \ref{tab:abl-mezcla} y~\ref{tab:optimismo}) & La partición aleatoria (+0.016 a +0.043) y la mezcla de periodos (hasta +0.027) elevan las cifras y cambian el orden. La cohorte evaluada cambia el orden pero no siempre eleva el ROC-AUC ($-$0.030 a +0.026). El retraso de las notas cambia el ROC-AUC de la semana 12 en a lo sumo 0.009. & H2 parcialmente respaldada \\
+\midrule
+OE3, PI3 (extensión) & Experimento factorial P0--P3 (Tablas~\ref{tab:fuga-auc}, \ref{tab:fuga-delta} y~\ref{tab:fuga-interaccion}) & Las tres fuentes de fuga elevan el ROC-AUC (+0.059 a +0.178), sobre todo la de evaluaciones y en los cortes tempranos; sus efectos no son aditivos; la fuga de evaluaciones empeora la calibración de los modelos secuenciales. & Respondida \\
+\midrule
+OE3, PI4 (extensión) & Orden de los modelos por condición (Tabla~\ref{tab:rangos}) & Bajo el protocolo la diferencia entre el primero y el segundo incluye el cero en su IC 95\,\%; la corrección de la cohorte invierte el primer lugar de la semana 12; en las tres condiciones de fuga evaluadas, \textit{gradient boosting} queda primero de forma distinguible en todas las semanas, y la cohorte completa cambia el primer lugar en las semanas 4 y 12. & Respondida \\
+\midrule
+OE4, PI5 (extensión) & Particiones cronológicas estrictas (Tabla~\ref{tab:crono}) & En 2014B y en 2014J sin CCC, con entrenamiento solo en presentaciones terminadas, los modelos quedan a menos de 0.024 y el primer lugar cambia con el periodo; incluir 2014B cambia el ROC-AUC entre $-$0.004 y +0.009. & Respondida \\
+\midrule
+OE4, PI6 (H3) & Supervisión en el último paso (Tabla~\ref{tab:supervision}) & Supervisar solo el último paso reduce el ROC-AUC de la semana 4 en 0.090 (CMH), 0.046 (LSTM) y 0.045 (GRU), y eleva el ECE a 0.39--0.63 en los tres. & H3 respaldada \\
+\midrule
+OE4, PI7 (H4) & Familias de variables (Tabla~\ref{tab:familias}) & Las variables estáticas (+0.053 a +0.068 en la semana 4) y de entregas aportan sobre la actividad en los cinco modelos; las notas solo desde la semana 12. & H4 respaldada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qué decisiones alteran las métricas, cuánto y cuándo cambian la elección del modelo}
+El resultado central es que las decisiones del protocolo cambian las cifras y la comparación entre modelos en magnitudes muy distintas:
+\begin{itemize}
+  \item \textbf{Fuga en las variables:} es la decisión con mayor efecto. Calcular unos pocos agregados con todo el curso eleva el ROC-AUC hasta +0.178, separa artificialmente a los modelos (rango de hasta 0.070 frente a 0.015 bajo el protocolo) y convierte a \textit{gradient boosting} en un ganador distinguible. La fuente más dañina es la de evaluaciones, que además empeora la calibración de los modelos secuenciales.
+  \item \textbf{Partición y mezcla de periodos:} elevan las cifras hasta +0.043 y +0.027 y mejoran la calibración aparente, pero los cambios de orden que producen ocurren entre modelos cuya diferencia tiene un IC 95\,\% que incluye el cero.
+  \item \textbf{Corrección de la cohorte:} exigir la fecha de matrícula cambia el ROC-AUC de la comparación principal como máximo 0.0012, pero invierte el primer lugar de la semana 12 entre la regresión logística y \textit{gradient boosting}, separados por menos de 0.001. Es el ejemplo más claro de que el orden nominal de modelos casi empatados depende de detalles del protocolo.
+  \item \textbf{Cohorte evaluada:} cambia la población y la prevalencia; su efecto sobre el ROC-AUC tiene signo variable ($-$0.030 a +0.026), y cambia el primer lugar en las semanas 4 y 12.
+  \item \textbf{Retraso de las notas:} apenas cambia las cifras (a lo sumo 0.009 en la semana 12) ni el orden en la semana 12.
+  \item \textbf{Periodo de prueba y de entrenamiento:} cambia el nivel de las cifras (unos 0.05 de ROC-AUC entre 2014B y 2014J) y, con entrenamiento solo en 2013, puede hacer que los modelos tabulares superen a los secuenciales por 0.03 a 0.05.
+\end{itemize}
+Bajo el protocolo completo, en cambio, los cinco modelos quedan a menos de 0.015 de ROC-AUC entre sí, y la diferencia entre el primero y el segundo es pequeña y su IC 95\,\% incluye el cero en las tres semanas principales. La consecuencia práctica es que una recomendación de arquitectura obtenida con un protocolo más permisivo, y sobre todo con fuga en las variables de evaluaciones, puede no sostenerse en un uso real.
+
+\subsection{Pertinencia del CMH-Transformer frente a alternativas más simples}\label{sec:pertinencia}
+La ausencia de superioridad del CMH es un resultado de la comparación, no el eje de la tesis. El CMH no obtiene el mejor ROC-AUC en ninguna de las semanas 4, 8 y 12 con el protocolo principal (Tabla~\ref{tab:principal}), ni de forma consistente en los otros periodos de prueba. Frente a las alternativas, tiene tres desventajas y dos ventajas:
+\begin{itemize}
+  \item \textbf{Costo.} Entrenar el CMH cuesta 9.5 veces más que una LSTM y 8.9 veces más que la regresión logística, para un AUC comparable (Tabla~\ref{tab:costo}).
+  \item \textbf{Explicabilidad.} La regresión logística permite leer directamente el efecto de cada variable; el CMH requiere técnicas adicionales.
+  \item \textbf{Dependencia del entrenamiento.} El CMH pierde 0.090 de AUC en la semana 4 si no se supervisa en todas las semanas activas, el doble que LSTM y GRU.
+  \item \textbf{Un solo modelo para todos los cortes.} Los modelos tabulares necesitan un clasificador por semana; el CMH, como LSTM y GRU, produce una predicción en las 32 semanas con un solo entrenamiento.
+  \item \textbf{Calibración.} El CMH tiene el menor Brier en las semanas 4 y 12 y un ECE menor que el de los modelos tabulares, aunque mayor que el de LSTM y GRU en la semana 8.
+\end{itemize}
+En OULAD y bajo este protocolo, un modelo recurrente o tabular es una opción igual de válida y más barata.
+
+\subsection{Fuga de información frente a generalización temporal}\label{sec:fuga-vs-gen}
+Los resultados separan los dos problemas que el Marco Teórico distingue (Sección~\ref{sec:fuga}):
+\begin{itemize}
+  \item \textbf{Fuga en las variables (D1).} El retraso de las notas apenas importa, pero calcular agregados con todo el curso sí: es la decisión con mayor efecto del estudio. La fuga grave no proviene de unos días de diferencia en la publicación de una nota, sino de construir las variables antes de cortar, que es justo lo que la auditoría comprueba.
+  \item \textbf{Fuga del desenlace (D2).} Evaluar a matrículas ya retiradas cambia la población y la prevalencia y vuelve el resultado dependiente de cómo cada modelo trata las semanas vacías.
+  \item \textbf{Generalización temporal (D3).} La partición aleatoria y la mezcla de periodos no introducen fuga: son disjuntas por estudiante y sus variables son válidas. Lo que cambia es la distribución de prueba. La diferencia entre ambas y la partición temporal mide el optimismo de evaluar dentro de la misma distribución, no una fuga.
+\end{itemize}
+Los controles D1 y D2 son obligatorios para cualquier estimación válida; el control D3 es necesario si la pregunta es qué rendimiento tendrá el modelo en el semestre siguiente, que es la pregunta de una institución que quiere usarlo.
+
+\subsection{Amenazas a la validez}\label{sec:amenazas}
+Las amenazas son factores que podrían sesgar las conclusiones \emph{dentro} de las condiciones del estudio; las limitaciones de alcance se tratan en la Sección~\ref{sec:limitaciones}.
+\begin{itemize}
+  \item \textbf{Validez estadística.} Con 10 semillas, el \textit{bootstrap} y el Wilcoxon coinciden en la mayoría de las comparaciones. Los análisis con 3 a 5 semillas se interpretan por la dirección y el tamaño del efecto. Los IC del \textit{bootstrap} solo reflejan la variabilidad del conjunto de prueba, no la del entrenamiento.
+  \item \textbf{Análisis posteriores.} El experimento de fuga, el análisis del orden, la validación cronológica y la extensión de las familias de variables se diseñaron después de conocer los primeros resultados. Se presentan como análisis descriptivos de robustez y no como confirmación de hipótesis fijadas de antemano.
+  \item \textbf{Diseño de la fuga.} La fuga se inyectó en 8 de 15 variables y con un mecanismo concreto (agregados con todo el curso). Otras formas de fuga, como la normalización con todo el conjunto o el uso del examen final, pueden tener efectos distintos; el experimento mide errores plausibles, no el peor caso.
+  \item \textbf{Validez de constructo del supuesto de notas y del calendario.} El retraso de 14 días y el margen de 30 días para los resultados finales son supuestos. Su efecto se midió con retrasos de 0 a 21 días, sin notas, y con particiones que excluyen la presentación solapada.
+  \item \textbf{Configuración de los modelos.} Los hiperparámetros se fijaron a priori; una búsqueda acotada, con el mismo procedimiento para los cinco modelos, cambió el AUC de prueba en a lo sumo 0.005.
+  \item \textbf{Fidelidad de los protocolos adaptados.} Se adaptaron con las variables y modelos de esta tesis; explican la dirección de las diferencias, no sus cifras exactas.
+  \item \textbf{Matrículas tardías.} La auditoría detectó que la primera versión de la cohorte trataba como activos 90 pares matrícula--semana anteriores a la matrícula. La máscara se corrigió; la comparación principal reentrenada y la reevaluación de los demás experimentos cambian el ROC-AUC menos que la variabilidad entre semillas (Sección~\ref{sec:res-mascara}).
+  \item \textbf{Dependencia entre matrículas.} Algunos estudiantes tienen varias matrículas en la prueba. El \textit{bootstrap} agrupado por estudiante da intervalos prácticamente iguales a los del \textit{bootstrap} por matrícula (Tabla~\ref{tab:boot-estudiante}).
+\end{itemize}
+
+\subsection{Limitaciones}\label{sec:limitaciones}
+Las limitaciones son restricciones de alcance; los factores que podrían sesgar las conclusiones dentro de ese alcance se discutieron como amenazas a la validez (Sección~\ref{sec:amenazas}).
+\begin{itemize}
+  \item \textbf{Un solo conjunto de datos.} Los resultados describen OULAD, que cubre 7 módulos de una institución entre 2013 y 2014, con prueba en 2014J y 2014B.
+  \item \textbf{Fecha de publicación de las notas y calendario aproximado.} OULAD registra cuándo se entrega cada evaluación, pero no cuándo se publica su nota, ni cuándo se publicaron los resultados finales; además, solo indica el mes de inicio de cada presentación. Se asumió que una nota se conoce 14 días después de la entrega, de acuerdo con la norma de la Open University para devolver las tareas \parencite{OU2012}, y que el resultado final de una presentación está disponible 30 días después de su fin. El efecto del primer supuesto se midió con retrasos de 0, 7 y 21 días, contando desde la fecha límite y sin notas (a lo sumo 0.009 de ROC-AUC en la semana 12); el del segundo, con particiones que excluyen la presentación solapada.
+  \item \textbf{Corrección tardía de la cohorte.} La máscara de cohorte se corrigió después de ejecutar los experimentos para que empiece en la semana de matrícula. La comparación principal se reentrenó con la máscara corregida; los demás experimentos se reevaluaron con ella sin reentrenar y sus cifras corresponden a la versión anterior, que afectaba a 289 de 803\,388 pares matrícula--semana (Sección~\ref{sec:res-mascara}).
+  \item \textbf{Semanas anteriores a la matrícula sin enmascarar.} En las 93 matrículas tardías, las semanas anteriores a la matrícula no entran en la pérdida ni en las métricas, pero no se enmascaran explícitamente en la atención ni en las redes recurrentes: el modelo las procesa con entradas neutras (Sección~\ref{sec:modelos}). No aportan información posterior al corte, aunque un enmascaramiento explícito sería más limpio.
+  \item \textbf{Alcance de ``alerta temprana''.} La alerta temprana es la aplicación prevista, pero este estudio no la evalúa directamente: mide la discriminación y la calidad de las probabilidades del desenlace final en cada corte, no la anticipación de la primera alerta, la carga de tutoría ni el efecto de una intervención.
+  \item \textbf{Recursos de cómputo.} Todos los experimentos se ejecutaron en CPU. Eso limitó la búsqueda de hiperparámetros y el número de semillas de los análisis más costosos (3 a 5).
+  \item \textbf{Sin recalibración.} Las probabilidades se usan tal como salen de cada modelo.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Consideraciones finales}
+Los resultados responden a los objetivos específicos: el protocolo se verificó (OE1), los cinco modelos se compararon bajo condiciones comunes (OE2), se midió el efecto de cada decisión del protocolo sobre las métricas y el orden de los modelos (OE3), y se comprobó que las conclusiones se mantienen en otros periodos y bajo otras decisiones de entrenamiento y de representación (OE4). La Tabla~\ref{tab:veredicto} resume la evidencia para cada pregunta e hipótesis. El Capítulo~\ref{cap:conclusiones} presenta las conclusiones que se derivan de estos resultados.

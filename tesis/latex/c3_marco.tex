@@ -1,0 +1,411 @@
+% ============================================================================
+\chapter{Marco Teórico}\label{cap:marco}
+% ============================================================================
+% ----------------------------------------------------------------------------
+\section{Consideraciones iniciales}
+Este capítulo presenta los fundamentos computacionales que utiliza la tesis y que aparecen en la revisión del Capítulo~\ref{cap:trabajos}. Primero se formaliza la predicción por semana de corte y se distinguen tres conceptos que la literatura suele mezclar (fuga de información, disponibilidad temporal de los datos y generalización temporal), junto con los esquemas de partición. Luego se explican los conceptos de optimización y regularización con que se entrenan las redes, y se describen los modelos evaluados: las redes recurrentes LSTM y GRU, el Transformer con atención causal, la regresión logística y el \textit{gradient boosting}. El capítulo termina con las métricas de evaluación y las pruebas estadísticas.
+
+% ----------------------------------------------------------------------------
+\section{Fundamentos del dominio del problema}
+\subsection{Predicción por semana de corte}\label{sec:corte}
+En alerta temprana, cada matrícula $n$ tiene un desenlace final $y_n\in\{0,1\}$ que solo se conoce al terminar el curso. El curso se divide en semanas $t=1,\dots,T$. En la \emph{semana de corte} $t$ se dispone del historial observado hasta el final de esa semana, $\mathcal{H}_{n,t}$, y el objetivo es estimar
+\begin{equation}
+\hat{p}_{n,t} = P\big(y_n = 1 \mid \mathcal{H}_{n,t}\big).
+\label{eq:corte}
+\end{equation}
+Hay dos formas habituales de abordar este problema:
+\begin{itemize}
+  \item \textbf{Un modelo por corte.} Para cada semana $t$ se entrena un clasificador distinto con variables agregadas hasta $t$, por ejemplo la media, el último valor y el máximo de cada variable \parencite{Le2026}.
+  \item \textbf{Un modelo secuencial.} Un único modelo recorre la secuencia semanal $\bm{x}_1,\dots,\bm{x}_t$ y emite una predicción en cada paso. Para que la predicción de la semana $t$ sea válida, la salida en $t$ debe depender solo de las entradas $1..t$; esta propiedad se llama \emph{causalidad}.
+\end{itemize}
+En ambos casos, la predicción solo es válida si las variables de la semana $t$ usan exclusivamente información que existía al final de esa semana (Sección~\ref{sec:fuga}).
+
+\subsection{Fuga de información, disponibilidad temporal y generalización temporal}\label{sec:fuga}
+Estos tres conceptos están relacionados, pero no son lo mismo. La Figura~\ref{fig:conceptos} los ilustra.
+
+\paragraph{Fuga de información.} Hay fuga cuando el modelo usa, durante el entrenamiento o la evaluación, información que no estaría disponible en el momento real de la predicción \parencite{Kaufman2011}. La fuga hace que el rendimiento medido sea mayor que el que tendría el modelo en uso, y es una causa frecuente de resultados irreproducibles en el aprendizaje automático aplicado \parencite{Kapoor2023}. En predicción temprana aparece de dos formas:
+\begin{itemize}
+  \item \textbf{Fuga en las variables}: agregados calculados sobre todo el curso, notas que aún no se han publicado o el resultado del examen final usados para predecir en la semana $t$.
+  \item \textbf{Fuga del desenlace}: evaluar en la semana $t$ a una matrícula cuyo desenlace ya ocurrió (por ejemplo, un retiro anterior a $t$). Su etiqueta está determinada y su historial vacío la delata.
+\end{itemize}
+
+\paragraph{Ejemplo.} Supongamos que se quiere predecir al final de la semana 4 si una estudiante terminará en riesgo. Hasta esa semana hizo 40 clics; entre las semanas 5 y 12 dejó de entrar y no hizo ninguno. Si la variable ``clics totales'' se calcula con todo el curso en lugar de terminar en la semana 4, la estudiante y otra que siguió activa ven valores distintos ya en la semana 4, aunque en ese momento sus historiales eran iguales. El modelo aprende a usar una diferencia que en la semana 4 todavía no existía, y su rendimiento medido sube; en uso real esa información no estaría disponible. Del mismo modo, usar en la semana 4 la nota de una tarea entregada el día 17 y publicada recién el día 31 (17 + 14) es fuga, aunque la entrega haya ocurrido antes del corte (Figura~\ref{fig:conceptos}a).
+
+\paragraph{Disponibilidad temporal de los datos.} Es la propiedad que hay que garantizar para evitar la fuga en las variables: cada variable de la semana $t$ debe construirse solo con eventos cuya fecha \emph{de disponibilidad} sea anterior al corte \parencite{Le2026}. La fecha de disponibilidad no siempre coincide con la fecha del evento. Una entrega ocurre el día en que el estudiante la sube, pero su nota solo se conoce cuando el tutor la publica (Figura~\ref{fig:conceptos}a).
+
+\paragraph{Generalización temporal.} Es la capacidad del modelo de mantener su rendimiento al aplicarse a un periodo posterior al de entrenamiento, por ejemplo al semestre siguiente. No es un problema de fuga: un modelo puede no tener ninguna fuga y aun así rendir peor en un semestre nuevo, porque cambian los estudiantes, los materiales o las fechas del curso (desplazamiento de distribución). Una partición aleatoria disjunta por estudiante no filtra información del futuro de un mismo estudiante, pero coloca en entrenamiento y prueba a estudiantes del mismo semestre, y por eso mide un rendimiento \emph{dentro de la misma distribución} que tiende a ser optimista respecto al uso real \parencite{Lim2026}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\footnotesize]
+% (a) disponibilidad
+\begin{scope}
+\draw[->] (0,0) -- (7.2,0) node[right]{días};
+\foreach \x/\l in {0/0,1.4/7,2.8/14,4.2/21,5.6/28} {\draw (\x,0.08)--(\x,-0.08) node[below]{\l};}
+\draw[very thick, acento] (5.6,-0.6) -- (5.6,1.6) node[above]{corte $t$ (sem.~4)};
+\fill[gray!60] (1.0,0.25) rectangle (1.15,0.65); \fill[gray!60] (2.3,0.25) rectangle (2.45,0.85);
+\fill[gray!60] (3.6,0.25) rectangle (3.75,0.55); \fill[gray!60] (5.1,0.25) rectangle (5.25,0.75);
+\node[gray] at (2.2,1.1) {clics: disponibles al ocurrir};
+\fill[black] (3.4,-0.85) circle (2pt); \node[below, font=\scriptsize] at (3.4,-0.9) {entrega (día 17)};
+\draw[->, dashed] (3.4,-0.85) -- (6.2,-0.85); \fill[red!70!black] (6.2,-0.85) circle (2pt);
+\node[below, font=\scriptsize, red!70!black, align=center] at (6.5,-0.9) {nota publicada};
+\node at (3.4,-1.9) {(a) Disponibilidad temporal};
+\end{scope}
+% (b) particiones
+\begin{scope}[xshift=8.6cm, yshift=0.6cm]
+\node[font=\scriptsize, anchor=west] at (-0.2,1.25) {Aleatoria};
+\foreach \s/\c in {0/1,0.9/0,1.8/1,2.7/0} {
+  \foreach \k in {0,0.15,0.3,0.45,0.6} {\pgfmathparse{rnd>0.3?1:0}
+    \ifnum\pgfmathresult=1 \fill[gray!40] (\s+\k,0.75) rectangle ++(0.12,0.3); \else \fill[acento!70] (\s+\k,0.75) rectangle ++(0.12,0.3); \fi}}
+\node[font=\scriptsize, anchor=west] at (-0.2,0.25) {Temporal};
+\foreach \s in {0,0.9,1.8} {\fill[gray!40] (\s,-0.25) rectangle ++(0.72,0.3);}
+\fill[acento!70] (2.7,-0.25) rectangle ++(0.72,0.3);
+\foreach \s/\l in {0/2013B,0.9/2013J,1.8/2014B,2.7/2014J} {\node[font=\tiny] at (\s+0.36,-0.45) {\l};}
+\fill[gray!40] (0,-1.0) rectangle ++(0.25,0.2); \node[font=\scriptsize, anchor=west] at (0.3,-0.9) {entrenamiento};
+\fill[acento!70] (2.6,-1.0) rectangle ++(0.25,0.2); \node[font=\scriptsize, anchor=west] at (2.9,-0.9) {prueba};
+\node at (1.7,-2.5) {(b) Generalización temporal};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Disponibilidad temporal: en la semana 4, los clics anteriores al corte ya están disponibles, pero la nota de una entrega del día 17 puede publicarse después del corte; usarla sería fuga. (b) Una partición aleatoria mezcla estudiantes de todos los semestres en entrenamiento y prueba; una partición temporal prueba en un semestre posterior y mide la generalización temporal. Elaboración propia.}
+\label{fig:conceptos}
+\end{figure}
+
+\subsubsection{Esquemas de partición}\label{sec:particiones-teoria}
+La partición define qué tan parecido es el conjunto de prueba al de entrenamiento:
+\begin{itemize}
+  \item \textbf{Aleatoria (estratificada):} reparte las matrículas al azar respetando la proporción de clases. Si un estudiante tiene varias matrículas, deben quedar todas del mismo lado (\emph{disjunta por estudiante}); si no, el modelo podría reconocer a la persona.
+  \item \textbf{Temporal (por periodo):} entrena con periodos anteriores y prueba con uno posterior, como ocurriría en un despliegue real \parencite{Hlosta2017}.
+  \item \textbf{Por grupo o dominio (por ejemplo, módulo excluido):} entrena con unos cursos y prueba con otro no visto; mide la transferencia a un curso nuevo \parencite{Lim2026}.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Fundamentos de los métodos y técnicas utilizadas}
+\subsection{Entrenamiento de redes neuronales: optimización y regularización}\label{sec:entrenamiento-teoria}
+Las redes de esta tesis (LSTM, GRU y Transformer) se entrenan ajustando sus parámetros $\theta$ para minimizar una función de pérdida sobre los datos de entrenamiento. Esta sección define los términos que aparecen en la tabla de hiperparámetros del Capítulo~\ref{cap:metodo}.
+
+\paragraph{Función de pérdida.} Para una etiqueta binaria $y$ y una probabilidad predicha $\hat{p}=\sigma(z)$, donde $z$ es la salida de la red antes de la sigmoide (el \emph{logit}), la entropía cruzada binaria es
+\begin{equation}
+\ell(y,\hat{p}) = -\big[\,w_+\,y\log\hat{p} + (1-y)\log(1-\hat{p})\,\big],
+\end{equation}
+donde $w_+$ es un peso para la clase positiva. Con $w_+ = n_{neg}/n_{pos}$ (cociente entre casos negativos y positivos) cada clase contribuye por igual aunque estén desbalanceadas.
+
+\paragraph{Descenso de gradiente, lotes y épocas.} El entrenamiento repite el paso $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$, donde $\eta$ es la \emph{tasa de aprendizaje}. El gradiente no se calcula con todos los datos a la vez, sino con un \emph{lote} (\textit{mini-batch}) de $B$ matrículas tomado al azar; recorrer una vez todo el conjunto de entrenamiento es una \emph{época}.
+
+\paragraph{Adam y AdamW.} Adam \parencite{Kingma2015} adapta el paso de cada parámetro usando promedios móviles del gradiente $\bm{g}_k$ y de su cuadrado:
+\begin{equation}
+\bm{m}_k = \beta_1\bm{m}_{k-1} + (1-\beta_1)\bm{g}_k,\qquad
+\bm{v}_k = \beta_2\bm{v}_{k-1} + (1-\beta_2)\bm{g}_k^2,\qquad
+\theta_k = \theta_{k-1} - \eta\,\frac{\hat{\bm{m}}_k}{\sqrt{\hat{\bm{v}}_k}+\epsilon},
+\end{equation}
+donde $\hat{\bm{m}}_k$ y $\hat{\bm{v}}_k$ son esos promedios corregidos por su sesgo inicial, $k$ es el número de paso y $\beta_1=0.9$, $\beta_2=0.999$ y $\epsilon=10^{-8}$ son los valores habituales. Así, los parámetros con gradientes grandes o ruidosos dan pasos más pequeños. \textbf{AdamW} \parencite{Loshchilov2019} añade el \emph{decaimiento de pesos} (\textit{weight decay}) $\lambda$ como un término separado del gradiente:
+\begin{equation}
+\theta_k = \theta_{k-1} - \eta\left(\frac{\hat{\bm{m}}_k}{\sqrt{\hat{\bm{v}}_k}+\epsilon} + \lambda\,\theta_{k-1}\right).
+\end{equation}
+El decaimiento empuja los pesos hacia cero en cada paso; es una forma de regularización que desfavorece los modelos con pesos muy grandes, que suelen sobreajustar. En esta tesis, $\eta=10^{-3}$ y $\lambda=10^{-4}$.
+
+\paragraph{\textit{Dropout}.} Durante el entrenamiento, cada unidad de una capa se pone a cero con probabilidad $q$ y las restantes se multiplican por $1/(1-q)$; en la evaluación no se apaga ninguna \parencite{Srivastava2014}:
+\begin{equation}
+\tilde{\bm{u}} = \frac{\bm{m}\odot\bm{u}}{1-q},\qquad m_j\sim\mathrm{Bernoulli}(1-q).
+\end{equation}
+Como la red no puede depender de ninguna unidad concreta, aprende representaciones más robustas y sobreajusta menos. Esta tesis usa $q=0.2$ en el Transformer y $q=0.3$ en LSTM y GRU.
+
+\paragraph{Normalización de capa (LN).} Para un vector $\bm{u}\in\R^d$, la normalización de capa \parencite{Ba2016} lo centra y escala con su propia media $\mu$ y desviación $s$, y luego aplica una escala $\bm{\gamma}$ y un desplazamiento $\bm{\beta}$ que se aprenden:
+\begin{equation}
+\mathrm{LN}(\bm{u}) = \bm{\gamma}\odot\frac{\bm{u}-\mu}{\sqrt{s^2+\epsilon}} + \bm{\beta},\qquad
+\mu=\frac{1}{d}\sum_{j=1}^{d}u_j,\quad s^2=\frac{1}{d}\sum_{j=1}^{d}(u_j-\mu)^2 .
+\end{equation}
+Mantiene los valores en una escala estable entre capas y facilita el entrenamiento de redes profundas.
+
+\paragraph{Parada temprana y recorte del gradiente.} Al final de cada época se mide el rendimiento en el conjunto de validación; si no mejora durante una cantidad fija de épocas (la \emph{paciencia}), el entrenamiento se detiene y se conservan los pesos de la mejor época. Esto evita el sobreajuste sin usar el conjunto de prueba. El recorte del gradiente reescala $\nabla_\theta\mathcal{L}$ cuando su norma supera un valor máximo $c$, $\;\bm{g}\leftarrow \bm{g}\cdot\min\big(1,\,c/\lVert\bm{g}\rVert\big)$, para evitar pasos demasiado grandes.
+
+% ----------------------------------------------------------------------------
+\section{Modelos utilizados}
+\subsection{Redes recurrentes}\label{sec:rnn}
+Una red neuronal recurrente (RNN) procesa una secuencia manteniendo un estado oculto $\bm{h}_t\in\R^{d}$ que resume el pasado:
+\begin{equation}
+\bm{h}_t = \phi\big(W\bm{x}_t + U\bm{h}_{t-1} + \bm{b}\big),
+\end{equation}
+donde $\phi$ es una no linealidad (por ejemplo $\tanh$), $W$ y $U$ son matrices de pesos y $\bm{b}$ un vector de sesgo, compartidos por todas las semanas. La Figura~\ref{fig:rnn} muestra la red \emph{desplegada en el tiempo}: la misma celda se aplica semana a semana y le pasa su estado a la siguiente, de modo que la predicción de la semana $t$ depende de toda la historia anterior a través de $\bm{h}_t$. Al entrenar por retropropagación a través del tiempo, el gradiente se multiplica repetidamente por $U$ y por la derivada de $\phi$, de modo que tiende a desvanecerse o a explotar en secuencias largas: la información de la semana 1 llega muy debilitada a la semana 20.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\footnotesize,
+  cel/.style={draw, rounded corners=2pt, fill=blue!10, minimum width=1.3cm, minimum height=0.8cm},
+  io/.style={draw, rounded corners=2pt, minimum width=1.3cm, minimum height=0.6cm}]
+\foreach \i/\x/\lab in {1/0/1, 2/2.2/2, 3/4.4/3, 4/7.4/t} {
+  \node[io] (x\i) at (\x,0) {$\bm{x}_{\lab}$};
+  \node[cel] (h\i) at (\x,1.4) {celda};
+  \node[io] (y\i) at (\x,2.8) {$\hat{y}_{\lab}$};
+  \draw[->] (x\i) -- (h\i);
+  \draw[->] (h\i) -- (y\i);
+}
+\draw[->] (-1.4,1.4) node[left]{$\bm{h}_0$} -- (h1);
+\draw[->] (h1) -- node[above]{$\bm{h}_1$} (h2);
+\draw[->] (h2) -- node[above]{$\bm{h}_2$} (h3);
+\draw[->] (h3) -- node[above]{$\bm{h}_3$} (5.9,1.4);
+\node at (6.2,1.4) {$\cdots$};
+\draw[->] (6.5,1.4) -- node[above]{$\bm{h}_{t-1}$} (h4);
+\node[font=\scriptsize, align=left, anchor=west] at (8.4,1.4) {mismos pesos\\$W$, $U$, $\bm{b}$\\en todas las semanas};
+\node[font=\scriptsize, anchor=east] at (-1.6,0) {entrada semanal};
+\node[font=\scriptsize, anchor=east] at (-1.6,2.8) {predicción};
+\end{tikzpicture}
+\caption{Red recurrente desplegada en el tiempo. En cada semana la celda recibe las variables de esa semana $\bm{x}_t$ y el estado anterior $\bm{h}_{t-1}$, y produce el nuevo estado $\bm{h}_t$ y una predicción $\hat{y}_t$. Las flechas solo van hacia adelante: la predicción de la semana $t$ no puede usar semanas posteriores. Elaboración propia.}
+\label{fig:rnn}
+\end{figure}
+
+\subsubsection{LSTM}\label{sec:lstm}
+La \textit{Long Short-Term Memory} \parencite{Hochreiter1997} añade una celda de memoria $\bm{c}_t$ y tres puertas con valores en $(0,1)$ que regulan el flujo de información (Figura~\ref{fig:lstm}):
+\begin{align}
+\bm{f}_t &= \sigma\big(W_f\bm{x}_t + U_f\bm{h}_{t-1} + \bm{b}_f\big) &&\text{(olvido)}\\
+\bm{i}_t &= \sigma\big(W_i\bm{x}_t + U_i\bm{h}_{t-1} + \bm{b}_i\big) &&\text{(entrada)}\\
+\bm{o}_t &= \sigma\big(W_o\bm{x}_t + U_o\bm{h}_{t-1} + \bm{b}_o\big) &&\text{(salida)}\\
+\tilde{\bm{c}}_t &= \tanh\big(W_c\bm{x}_t + U_c\bm{h}_{t-1} + \bm{b}_c\big) &&\text{(candidata)}\\
+\bm{c}_t &= \bm{f}_t\odot\bm{c}_{t-1} + \bm{i}_t\odot\tilde{\bm{c}}_t\\
+\bm{h}_t &= \bm{o}_t\odot\tanh(\bm{c}_t)
+\end{align}
+donde $\sigma$ es la sigmoide y $\odot$ el producto elemento a elemento. La actualización de $\bm{c}_t$ es aditiva: si $\bm{f}_t\approx 1$, la memoria se conserva casi intacta y el gradiente puede atravesar muchos pasos sin desvanecerse.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >={Stealth[length=2mm]}, font=\footnotesize,
+  puerta/.style={draw, rounded corners=2pt, fill=acento!12, minimum width=7mm, minimum height=6mm},
+  op/.style={draw, circle, inner sep=0pt, minimum size=5mm, fill=white}]
+\draw[rounded corners=6pt, gray!60, fill=gray!4] (-0.6,-0.7) rectangle (7.4,3.0);
+\node[op] (m1) at (1.0,2.3) {$\times$};
+\node[op] (a1) at (4.0,2.3) {$+$};
+\node[op] (m2) at (4.0,1.2) {$\times$};
+\node[op] (m3) at (6.2,0.6) {$\times$};
+\node[puerta] (f) at (1.0,0.0) {$\sigma$};
+\node[puerta] (i) at (2.6,0.0) {$\sigma$};
+\node[puerta] (c) at (4.0,0.0) {$\tanh$};
+\node[puerta] (o) at (5.4,0.0) {$\sigma$};
+\node[op] (th) at (6.2,1.7) {\tiny$\tanh$};
+\node[below=1mm of f, font=\scriptsize] {$\bm{f}_t$};
+\node[below=1mm of i, font=\scriptsize] {$\bm{i}_t$};
+\node[below=1mm of c, font=\scriptsize] {$\tilde{\bm{c}}_t$};
+\node[below=1mm of o, font=\scriptsize] {$\bm{o}_t$};
+\draw[->, thick] (-1.3,2.3) node[left]{$\bm{c}_{t-1}$} -- (m1);
+\draw[->, thick] (m1) -- (a1);
+\draw[->, thick] (a1) -- (8.1,2.3) node[right]{$\bm{c}_t$};
+\draw[->] (6.2,2.3) -- (th);
+\draw[->] (th) -- (m3);
+\draw[->] (f) -- (m1);
+\draw[->] (i) |- (m2);
+\draw[->] (c) -- (m2);
+\draw[->] (m2) -- (a1);
+\draw[->] (o) |- (m3);
+\draw[->] (m3) -- (7.0,0.6) |- (8.1,-0.4) node[right]{$\bm{h}_t$};
+\draw[->] (-1.3,-0.4) node[left]{$\bm{h}_{t-1},\bm{x}_t$} -- (0.4,-0.4) -- (5.4,-0.4);
+\foreach \n in {f,i,c,o} \draw[->] (\n |- 0,-0.4) -- (\n);
+\end{tikzpicture}
+\caption{Celda LSTM. La memoria $\bm{c}$ (línea superior) se actualiza de forma aditiva; las puertas de olvido $\bm{f}_t$, entrada $\bm{i}_t$ y salida $\bm{o}_t$ deciden cuánto se conserva, cuánto se escribe y cuánto se expone. Elaboración propia a partir de \textcite{Hochreiter1997}.}
+\label{fig:lstm}
+\end{figure}
+
+\subsubsection{GRU}\label{sec:gru}
+La \textit{Gated Recurrent Unit} \parencite{Cho2014} simplifica la LSTM: elimina la celda separada y usa dos puertas, de actualización $\bm{z}_t$ y de reinicio $\bm{r}_t$:
+\begin{align}
+\bm{z}_t &= \sigma\big(W_z\bm{x}_t + U_z\bm{h}_{t-1} + \bm{b}_z\big), \qquad
+\bm{r}_t = \sigma\big(W_r\bm{x}_t + U_r\bm{h}_{t-1} + \bm{b}_r\big),\\
+\tilde{\bm{h}}_t &= \tanh\big(W_h\bm{x}_t + U_h(\bm{r}_t\odot\bm{h}_{t-1}) + \bm{b}_h\big),\qquad
+\bm{h}_t = (1-\bm{z}_t)\odot\bm{h}_{t-1} + \bm{z}_t\odot\tilde{\bm{h}}_t .
+\end{align}
+La Figura~\ref{fig:gru} resume la celda. Con la misma dimensión oculta, la GRU tiene tres bloques de pesos frente a los cuatro de la LSTM.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\footnotesize,
+  g/.style={draw, rounded corners=2pt, fill=orange!15, minimum width=1.3cm, minimum height=0.65cm},
+  op/.style={draw, circle, inner sep=1pt, minimum size=0.5cm}]
+% línea superior: memoria que pasa de semana a semana
+\node (hin) at (-1.0,3.2) {$\bm{h}_{t-1}$};
+\node[op] (m1) at (1.5,3.2) {$\times$};
+\node[op] (p) at (8.4,3.2) {$+$};
+\node (hout) at (9.8,3.2) {$\bm{h}_t$};
+% puertas y candidata
+\node[g] (z) at (1.5,0.8) {$\bm{z}_t$ ($\sigma$)};
+\node[g] (r) at (3.9,0.8) {$\bm{r}_t$ ($\sigma$)};
+\node[g, fill=blue!10] (hc) at (7.2,0.8) {$\tilde{\bm{h}}_t$ (tanh)};
+\node[op] (m2) at (7.2,2.3) {$\times$};
+% entradas: x_t y h_{t-1} llegan a las tres cajas por abajo
+\node (xin) at (-1.0,-0.4) {$\bm{x}_t$};
+\draw[->] (hin) -- (m1);
+\draw (-0.3,3.2) -- (-0.3,-0.4);
+\draw (xin) -- (7.2,-0.4);
+\draw[->] (1.5,-0.4) -- (z); \draw[->] (3.9,-0.4) -- (r); \draw[->] (7.2,-0.4) -- (hc);
+\node[font=\scriptsize, anchor=north] at (3.0,-0.45) {$[\bm{h}_{t-1},\,\bm{x}_t]$};
+% salidas
+\draw[->] (z) -- node[pos=0.8, left, font=\scriptsize]{$1-\bm{z}_t$} (m1);
+\draw[->] (1.5,1.9) -- (6.0,1.9) |- node[pos=0.75, above, font=\scriptsize]{$\bm{z}_t$} (m2);
+\fill (1.5,1.9) circle (1pt);
+\draw[->] (r) -- node[above, font=\scriptsize]{$\bm{r}_t\odot\bm{h}_{t-1}$} (hc);
+\draw[->] (hc) -- (m2);
+\draw[->] (m2) -| (p);
+\draw[->] (m1) -- (p);
+\draw[->] (p) -- (hout);
+\end{tikzpicture}
+\caption{Celda GRU. La puerta de reinicio $\bm{r}_t$ decide cuánto del estado anterior usar para proponer la candidata $\tilde{\bm{h}}_t$; la puerta de actualización $\bm{z}_t$ mezcla el estado anterior y la candidata. Elaboración propia a partir de \textcite{Cho2014}.}
+\label{fig:gru}
+\end{figure}
+
+ Ambas, en su forma unidireccional, son causales por construcción: $\bm{h}_t$ solo depende de $\bm{x}_1,\dots,\bm{x}_t$. Una red bidireccional, en cambio, también lee la secuencia desde el final y no es causal.
+
+\subsection{Transformer y atención causal}\label{sec:transformer}
+El Transformer \parencite{Vaswani2017} reemplaza la recurrencia por atención. Dada una secuencia de entradas $E\in\R^{T\times d}$, cada posición se proyecta en una consulta, una clave y un valor:
+\begin{equation}
+Q = EW^Q,\qquad K = EW^K,\qquad V = EW^V,\qquad W^Q,W^K,W^V\in\R^{d\times d_k}.
+\end{equation}
+La atención combina los valores ponderados por la similitud entre consultas y claves:
+\begin{equation}
+\mathrm{Attn}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}} + M\right)V,
+\qquad
+M_{ij}=\begin{cases}0 & j\le i\\ -\infty & j>i\end{cases}.
+\label{eq:atencion}
+\end{equation}
+El factor $1/\sqrt{d_k}$ evita que los productos crezcan con la dimensión y saturen el \textit{softmax}. La matriz $M$ es la \emph{máscara causal}: como $e^{-\infty}=0$, la posición $i$ asigna peso cero a todas las posiciones futuras $j>i$ (Figura~\ref{fig:transformer}b). Sin máscara, el Transformer es bidireccional y la salida en $t$ dependería de semanas que aún no han ocurrido.
+
+\paragraph{Atención multi-cabeza.} Se calculan $h$ atenciones en paralelo, cada una con sus propias proyecciones de dimensión $d_k=d/h$, y sus salidas se concatenan y proyectan:
+\begin{equation}
+\mathrm{MHA}(E) = \big[\mathrm{head}_1;\dots;\mathrm{head}_h\big]W^O,\qquad \mathrm{head}_j=\mathrm{Attn}(EW_j^Q,EW_j^K,EW_j^V).
+\end{equation}
+
+\paragraph{Bloque Transformer.} Cada bloque combina atención y una red \textit{feed-forward} aplicada a cada posición, con conexiones residuales y normalización de capa (LN). En la variante con prenormalización (\textit{pre-LN}), que estabiliza el entrenamiento \parencite{Xiong2020}:
+\begin{align}
+H' &= H + \mathrm{MHA}\big(\mathrm{LN}(H)\big),\\
+H'' &= H' + \mathrm{FFN}\big(\mathrm{LN}(H')\big),\qquad \mathrm{FFN}(\bm{u}) = W_2\,\mathrm{GELU}(W_1\bm{u}+\bm{b}_1)+\bm{b}_2 .
+\end{align}
+
+\paragraph{Codificación de la posición.} La atención es invariante al orden de las posiciones. Para que el modelo distinga la semana 3 de la semana 20, se suma a la entrada una codificación de la posición, fija (sinusoidal) o aprendida (un vector $\bm{p}_t$ por posición).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]}, font=\footnotesize,
+  caja/.style={draw, rounded corners=2pt, minimum width=3.0cm, minimum height=6mm, fill=white},
+  suma/.style={draw, circle, inner sep=0pt, minimum size=4.5mm}]
+\begin{scope}
+\node (in) at (0,0) {$H$};
+\node[caja] (ln1) at (0,0.9) {LN};
+\node[caja, fill=acento!12] (mha) at (0,1.8) {Atención causal multi-cabeza};
+\node[suma] (s1) at (0,2.7) {$+$};
+\node[caja] (ln2) at (0,3.6) {LN};
+\node[caja, fill=acento!12] (ffn) at (0,4.5) {FFN (GELU)};
+\node[suma] (s2) at (0,5.4) {$+$};
+\node (out) at (0,6.2) {$H''$};
+\draw[->] (in) -- (ln1); \draw[->] (ln1) -- (mha); \draw[->] (mha) -- (s1);
+\draw[->] (s1) -- (ln2); \draw[->] (ln2) -- (ffn); \draw[->] (ffn) -- (s2); \draw[->] (s2) -- (out);
+\draw[->] (0,0.35) -- (-1.9,0.35) |- (s1);
+\draw[->] (0,3.05) -- (-1.9,3.05) |- (s2);
+\draw[gray!60, rounded corners] (-2.2,0.5) rectangle (1.75,5.8);
+\node[gray, anchor=north east] at (1.75,0.48) {$\times N$};
+\node at (0,-0.6) {(a) Bloque \textit{pre-LN}};
+\end{scope}
+\begin{scope}[xshift=5.2cm, yshift=1.2cm]
+\foreach \i in {1,...,6} {
+  \foreach \j in {1,...,6} {
+    \pgfmathparse{\j<=\i ? 1 : 0}
+    \ifnum\pgfmathresult=1
+      \fill[acento!45] (\j*0.55,-\i*0.55) rectangle ++(0.5,0.5);
+    \else
+      \fill[gray!12] (\j*0.55,-\i*0.55) rectangle ++(0.5,0.5);
+      \node[gray, font=\tiny] at (\j*0.55+0.25,-\i*0.55+0.25) {$-\infty$};
+    \fi
+  }
+  \node[font=\scriptsize] at (0.25,-\i*0.55+0.25) {$i{=}\i$};
+  \node[font=\scriptsize] at (\i*0.55+0.25,0.3) {$\i$};
+}
+\node[font=\scriptsize] at (2.1,0.75) {semana atendida $j$};
+\node at (2.1,-4.2) {(b) Máscara causal $M$};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Bloque Transformer con prenormalización; las flechas laterales son conexiones residuales. (b) Máscara causal para $T=6$: la semana $i$ solo atiende a las semanas $j\le i$ (celdas coloreadas). Elaboración propia a partir de \textcite{Vaswani2017}.}
+\label{fig:transformer}
+\end{figure}
+
+\subsubsection{Atención en el seguimiento del conocimiento}\label{sec:kt}
+El seguimiento del conocimiento (\textit{Knowledge Tracing}) estima el dominio de conceptos de un estudiante para predecir si responderá bien el siguiente ítem \parencite{Lee2026}. SAKT introdujo la autoatención en esta tarea, con atención causal sobre las respuestas previas \parencite{Pandey2019}, y SAINT+ añadió variables temporales como el tiempo transcurrido entre interacciones \parencite{Shin2021}. Estos modelos son el origen de la atención causal en educación. Requieren, sin embargo, secuencias de ítems y respuestas, que OULAD no contiene: OULAD registra clics diarios sobre recursos del curso y entregas de evaluaciones. La Sección~\ref{sec:datos} muestra ejemplos de esos registros y cómo se convierten en variables semanales.
+
+\subsection{Modelos tabulares}\label{sec:tabulares}
+\subsubsection{Regresión logística}\label{sec:logreg}
+La regresión logística \parencite{Cox1958} modela la probabilidad de la clase positiva como una función lineal de las variables pasada por la sigmoide:
+\begin{equation}
+P(y=1\mid\bm{u}) = \sigma\big(\bm{\beta}^{\top}\bm{u} + \beta_0\big) = \frac{1}{1+e^{-(\bm{\beta}^{\top}\bm{u}+\beta_0)}} .
+\end{equation}
+Los coeficientes se estiman minimizando la entropía cruzada (equivalente a maximizar la verosimilitud) más una penalización $\ell_2$:
+\begin{equation}
+\min_{\bm{\beta},\beta_0}\; -\sum_{i} w_{y_i}\Big[y_i\log\hat{p}_i + (1-y_i)\log(1-\hat{p}_i)\Big] + \frac{1}{2C}\lVert\bm{\beta}\rVert_2^2,
+\end{equation}
+donde $C$ controla la regularización y $w_{y}$ permite ponderar las clases. El problema es convexo, de modo que tiene un único óptimo. Cada coeficiente se interpreta como el cambio en el logaritmo de las chances por unidad de la variable, lo que hace al modelo fácil de explicar.
+
+\subsubsection{\textit{Gradient boosting}}\label{sec:gb}
+El \textit{gradient boosting} \parencite{Friedman2001} construye un modelo aditivo de $M$ árboles de decisión pequeños:
+\begin{equation}
+F_M(\bm{u}) = F_0 + \sum_{m=1}^{M}\nu\, f_m(\bm{u}),\qquad \hat{p}=\sigma\big(F_M(\bm{u})\big),
+\end{equation}
+donde $\nu\in(0,1]$ es la tasa de aprendizaje. En cada iteración, el nuevo árbol $f_m$ se ajusta al gradiente negativo de la pérdida respecto a la predicción actual, que para la entropía cruzada es el residuo $g_i = y_i - \sigma\big(F_{m-1}(\bm{u}_i)\big)$. Así, cada árbol corrige los errores que dejaron los anteriores. Las implementaciones basadas en histogramas, como LightGBM \parencite{Ke2017} y \texttt{HistGradientBoostingClassifier} de scikit-learn, discretizan cada variable en intervalos para acelerar la búsqueda de cortes. Estos modelos capturan interacciones no lineales sin necesidad de normalizar las variables, y en datos tabulares suelen ser difíciles de superar \parencite{Grinsztajn2022}.
+
+% ----------------------------------------------------------------------------
+\section{Métodos de evaluación y métricas}
+\subsection{Métricas de evaluación}\label{sec:metricas}
+Sea un conjunto de prueba con $n$ casos, etiquetas $y_i\in\{0,1\}$ y probabilidades predichas $\hat{p}_i$; $n_+$ y $n_-$ son el número de positivos y negativos.
+
+\paragraph{ROC-AUC.} Para un umbral $\tau$, la tasa de verdaderos positivos es $\mathrm{TPR}(\tau)=\mathrm{TP}(\tau)/n_+$ y la de falsos positivos $\mathrm{FPR}(\tau)=\mathrm{FP}(\tau)/n_-$. La curva ROC grafica TPR frente a FPR al variar $\tau$, y su área equivale a la probabilidad de que un positivo al azar reciba mayor puntaje que un negativo al azar \parencite{Fawcett2006}:
+\begin{equation}
+\mathrm{AUC} = \frac{1}{n_+ n_-}\sum_{i:y_i=1}\sum_{j:y_j=0}\Big[\mathbf{1}(\hat{p}_i>\hat{p}_j) + \tfrac{1}{2}\mathbf{1}(\hat{p}_i=\hat{p}_j)\Big].
+\end{equation}
+Un AUC de 0.5 corresponde al azar y 1 a un ordenamiento perfecto. No depende de la prevalencia ni de un umbral, y no mide calibración.
+
+\paragraph{PR-AUC.} La precisión es $\mathrm{Prec}(\tau)=\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$ y la exhaustividad (\textit{recall}) es $\mathrm{Rec}(\tau)=\mathrm{TPR}(\tau)$. La PR-AUC se estima con la precisión media:
+\begin{equation}
+\mathrm{AP} = \sum_{k}\big(\mathrm{Rec}_k-\mathrm{Rec}_{k-1}\big)\,\mathrm{Prec}_k ,
+\end{equation}
+sumando sobre los umbrales ordenados. Su valor de referencia (azar) es la prevalencia $n_+/n$, por lo que es más sensible que el ROC-AUC al desbalance de clases \parencite{Saito2015}.
+
+La Figura~\ref{fig:roc-pr} muestra ambas curvas para el CMH-Transformer en la semana 8 de 2014J. Cada punto de la curva corresponde a un umbral $\tau$: con un umbral alto se alerta a pocos estudiantes (baja exhaustividad, alta precisión) y con uno bajo a muchos (alta exhaustividad, más falsos positivos). El área sombreada es el valor de la métrica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/fig_roc_pr.pdf}
+\caption{Curvas ROC (a) y de precisión--exhaustividad (b) del CMH-Transformer en la semana 8 de 2014J (8\,879 matrículas activas; predicciones promediadas entre las 10 semillas de la comparación principal). La línea discontinua es un clasificador al azar: la diagonal en la curva ROC y la prevalencia en la curva PR.}
+\label{fig:roc-pr}
+\end{figure}
+
+\paragraph{Brier.} Es el error cuadrático medio entre probabilidad y resultado \parencite{Brier1950}:
+\begin{equation}
+\mathrm{Brier} = \frac{1}{n}\sum_{i=1}^{n}\big(\hat{p}_i - y_i\big)^2 .
+\end{equation}
+Combina discriminación y calibración; vale 0 para predicciones perfectas, y un modelo que siempre predice la prevalencia $\pi$ obtiene $\pi(1-\pi)$.
+
+\paragraph{ECE.} Un modelo está calibrado si, entre los casos con probabilidad predicha $p$, la frecuencia observada de positivos es $p$. El error de calibración esperado agrupa las predicciones en $B$ intervalos $I_b$ y promedia la diferencia entre la probabilidad media y la frecuencia observada \parencite{Naeini2015,Guo2017}:
+\begin{equation}
+\mathrm{ECE} = \sum_{b=1}^{B}\frac{|I_b|}{n}\Big|\,\underbrace{\tfrac{1}{|I_b|}\textstyle\sum_{i\in I_b} y_i}_{\text{frecuencia}} - \underbrace{\tfrac{1}{|I_b|}\textstyle\sum_{i\in I_b}\hat{p}_i}_{\text{confianza}}\Big| .
+\end{equation}
+Esta tesis usa $B=10$ intervalos de igual ancho. Un ECE de 0.06 indica que, en promedio, la probabilidad predicha se aleja 6 puntos porcentuales de la frecuencia real.
+
+\subsection{Pruebas estadísticas}\label{sec:estadistica}
+Al comparar dos modelos hay dos fuentes de azar: \emph{qué estudiantes} forman el conjunto de prueba y \emph{cómo resultó el entrenamiento} (la semilla fija la inicialización de los pesos y el orden de los lotes). Esta tesis usa una prueba para cada una y, como compara varias semanas a la vez, corrige los valores $p$. Lo que sigue describe exactamente lo que se implementó.
+
+\paragraph{\textit{Bootstrap} pareado (variabilidad del conjunto de prueba).} Sea un corte $t$ y el conjunto $\mathcal{S}_t$ de las $n_t$ matrículas de prueba activas en ese corte, con etiquetas $y_i$. Para cada modelo se promedian las probabilidades de sus semillas, $\bar{p}^{A}_i$ y $\bar{p}^{B}_i$. La diferencia observada es
+\begin{equation}
+\Delta = \mathrm{AUC}\big(\{y_i,\bar{p}^{A}_i\}_{i\in\mathcal{S}_t}\big) - \mathrm{AUC}\big(\{y_i,\bar{p}^{B}_i\}_{i\in\mathcal{S}_t}\big).
+\end{equation}
+En cada réplica $r=1,\dots,R$ se sortean con reemplazo $n_t$ matrículas, \emph{las mismas para los dos modelos} (por eso es pareado), y se recalcula $\Delta^{(r)}$ \parencite{Efron1994}. Los percentiles 2.5 y 97.5 de $\{\Delta^{(r)}\}$ forman el intervalo de confianza del 95\,\%, y el valor $p$ bilateral se estima como
+\begin{equation}
+p_{\mathrm{boot}} = 2\,\min\!\Big(\tfrac{1}{R}\textstyle\sum_r \mathbf{1}[\Delta^{(r)}\le 0],\;\tfrac{1}{R}\sum_r \mathbf{1}[\Delta^{(r)}\ge 0]\Big).
+\end{equation}
+Si el intervalo no contiene el 0, la diferencia no se explica por el azar de qué estudiantes quedaron en la prueba. Esta tesis usa $R=2\,000$ en la comparación principal y $R=1\,000$ en el experimento de fuga.
+
+\paragraph{Prueba de Wilcoxon de rangos con signo (variabilidad del entrenamiento).} Para cada semilla $k=1,\dots,K$ se calcula $d_k=\mathrm{AUC}^{A}_k-\mathrm{AUC}^{B}_k$ sobre la misma prueba. Se ordenan los $|d_k|$ de menor a mayor, se asigna a cada uno su rango $R_k$ y se suman los rangos de las diferencias positivas \parencite{Wilcoxon1945}:
+\begin{equation}
+W^{+} = \sum_{k:\,d_k>0} R_k .
+\end{equation}
+Si los dos modelos fueran equivalentes, cada $d_k$ sería positiva o negativa con la misma probabilidad, y $W^{+}$ estaría cerca de su valor esperado $K(K+1)/4$; el valor $p$ es la probabilidad de obtener un $W^{+}$ al menos tan extremo bajo esa hipótesis. La prueba no supone normalidad. Con $K$ semillas, el menor $p$ bilateral posible es $2/2^{K}$; con 5 semillas es 0.0625, por lo que hacen falta al menos 6 para alcanzar $p<0.05$. Por eso la comparación principal usa $K=10$.
+
+\paragraph{Corrección de Holm (varias comparaciones).} Cada comparación entre dos modelos se evalúa en $m=3$ semanas (4, 8 y 12). Con tres pruebas al nivel $\alpha=0.05$, si las tres pruebas fueran independientes, la probabilidad de al menos un falso positivo subiría hasta $1-0.95^3\approx0.14$; como las semanas comparten estudiantes, la cifra real puede ser menor, pero sigue superando el 5\,\% nominal. El método de Holm \parencite{Holm1979} ordena los $m$ valores $p$ de cada comparación, $p_{(1)}\le\dots\le p_{(m)}$, y calcula los valores ajustados
+\begin{equation}
+\tilde{p}_{(j)} = \max_{l\le j}\Big[\min\big(1,\,(m-l+1)\,p_{(l)}\big)\Big].
+\end{equation}
+Se rechaza la hipótesis de diferencia nula si $\tilde{p}\le\alpha$. Así, la probabilidad de algún falso positivo dentro de las tres semanas de una comparación queda controlada en $\alpha$. La corrección se aplica por separado a los valores $p$ del \textit{bootstrap} y a los de Wilcoxon. Una diferencia se considera robusta cuando ambas pruebas la detectan.
+% ----------------------------------------------------------------------------
+\section{Consideraciones finales}
+Los conceptos de este capítulo son los que usan los siguientes. La predicción por semana de corte, la fuga de información y la generalización temporal sustentan las decisiones del protocolo (Capítulo~\ref{cap:metodo}); los modelos y su entrenamiento son los cinco que se comparan bajo ese protocolo; y las métricas y las pruebas estadísticas son las que se aplican en la evaluación experimental (Capítulo~\ref{cap:resultados}).

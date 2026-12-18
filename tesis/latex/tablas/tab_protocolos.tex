@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{Protocolos publicados adaptados al mismo pipeline (mismas variables y modelos de esta tesis): ROC-AUC de \textit{gradient boosting} y de regresión logística en las semanas 2, 4, 8 y 12.}
+\label{tab:protocolos}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.4cm} cccc cccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textit{Gradient boosting}} & \multicolumn{4}{c}{Regresión logística} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Protocolo & Decisiones & S2 & S4 & S8 & S12 & S2 & S4 & S8 & S12 \\
+\midrule
+Protocolo de esta tesis & 2014J, cohorte activa, nota +14 d & 0.723 & 0.747 & 0.790 & 0.812 & 0.728 & 0.742 & 0.776 & 0.813 \\
+\midrule
+P-LEAP & aleatoria, nota al entregar, todas las matrículas & 0.746 & 0.807 & 0.855 & 0.860 & 0.753 & 0.796 & 0.843 & 0.844 \\
+\midrule
+P-Anual (todas) & 2013$\to$2014, todas las matrículas & 0.713 & 0.744 & 0.806 & 0.843 & 0.728 & 0.762 & 0.804 & 0.815 \\
+\midrule
+P-Anual (activas) & 2013$\to$2014, cohorte activa & 0.707 & 0.739 & 0.795 & 0.823 & 0.717 & 0.744 & 0.794 & 0.827 \\
+\midrule
+P-Módulo & módulo excluido, sin notas, activas & 0.696 & 0.716 & 0.762 & 0.779 & 0.703 & 0.725 & 0.762 & 0.784 \\
+\bottomrule
+\end{tabular}}
+\end{table}

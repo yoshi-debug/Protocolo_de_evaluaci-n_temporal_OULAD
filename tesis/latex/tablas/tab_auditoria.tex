@@ -1,0 +1,51 @@
+\begin{table}[H]
+\centering
+\caption{Auditoría del procesamiento completo sobre los datos reales de OULAD, con la máscara de cohorte corregida. Cada prueba reconstruye las variables desde los CSV y comprueba una regla del protocolo. Casos: celdas (matrícula $\times$ semana $\times$ variable), registros o identificadores comprobados, según la prueba.}
+\label{tab:auditoria}
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X r r >{\raggedright\arraybackslash}p{2.1cm}}
+\toprule
+Regla & Prueba & Casos & Incumpl. & Resultado \\
+\midrule
+Disponibilidad al corte & Cortar los CSV antes de calcular = calcular y luego cortar (semanas 2, 4, 8, 12, 16) & 17\,087\,250 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Añadir 3\,000 registros de clics posteriores al día 56 & 3\,302\,280 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Añadir 2\,963 entregas posteriores al día 56 & 3\,302\,280 & 0 & CUMPLE \\
+\midrule
+Disponibilidad de notas & Cambiar 16\,181 notas entregadas antes del día 56 pero aún no publicadas (entrega + 14 d) & 3\,302\,280 & 0 & CUMPLE \\
+\midrule
+Procedencia temporal & Clics: fecha del registro $<$ fin de la semana asignada & 9\,336\,207 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Entregas: fecha de entrega $<$ fin de la semana asignada & 167\,044 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Notas: entrega + 14 d $<$ fin de la semana asignada & 166\,872 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Examen final excluido de las variables & 4\,959 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Fecha de matrícula $\le$ corte (semanas 2, 4, 8 y 12, cohorte activa) & 107\,856 & 0 & CUMPLE \\
+\midrule
+Separación por estudiante & Partición temporal (10 semillas) & 261\,140 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Partición crono:2014B:2013B (10 semillas) & 79\,600 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Partición crono:2014J:2013B+2013J (10 semillas) & 195\,870 & 0 & CUMPLE \\
+\midrule
+Ajuste solo con entrenamiento & Media/desviación = estadísticos de entrenamiento (15 de 15 medias diferirían si se usara todo el conjunto) & 30 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Imputación: valores faltantes = 0 por regla fija (no se aprende) & 15 & 0 & CUMPLE \\
+\midrule
+Etiquetas de entrenamiento disponibles & Partición principal: margen entre fin del entrenamiento e inicio de 2014J (2013B: 367 d, 2013J: 97 d, 2014B: 1 d; mínimo supuesto 30 d) & 3 & 1 & NO CUMPLE (2014B) \\
+\cmidrule(lr){2-5}
+ & Partición crono 2014B: margen entre fin del entrenamiento e inicio de 2014B (2013B: 125 d; mínimo supuesto 30 d) & 1 & 0 & CUMPLE \\
+\cmidrule(lr){2-5}
+ & Partición crono 2014J: margen entre fin del entrenamiento e inicio de 2014J (2013B: 367 d, 2013J: 97 d; mínimo supuesto 30 d) & 2 & 0 & CUMPLE \\
+\midrule
+Violación deliberada (diagnóstico) & Variante P1: cortar primero vs. después (semana 8) & 3\,302\,280 & 586\,221 & DETECTADA \\
+\cmidrule(lr){2-5}
+ & Variante P2: cortar primero vs. después (semana 8) & 3\,302\,280 & 490\,799 & DETECTADA \\
+\cmidrule(lr){2-5}
+ & Variante P3: cortar primero vs. después (semana 8) & 3\,302\,280 & 1\,077\,020 & DETECTADA \\
+\bottomrule
+\end{tabularx}
+\end{table}

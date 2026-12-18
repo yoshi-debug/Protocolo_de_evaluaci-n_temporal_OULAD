@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption{Ablación de la posición del CMH en la partición temporal: ROC-AUC medio (10 semillas) y diferencia de medias frente al CMH completo ($\Delta$ = CMH completo $-$ variante). * = significativo en \textit{bootstrap} y Wilcoxon con corrección de Holm; $\dagger$ = significativo solo en \textit{bootstrap}.}
+\label{tab:ablacion}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Semana 4} & \multicolumn{2}{c}{Semana 8} & \multicolumn{2}{c}{Semana 12} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variante & AUC & $\Delta$ & AUC & $\Delta$ & AUC & $\Delta$ \\
+\midrule
+CMH completo & 0.746 & --- & 0.784 & --- & 0.811 & --- \\
+\midrule
+Sin \textit{embedding} de semana & 0.741 & +0.005* & 0.788 & $-$0.004$\dagger$ & 0.813 & $-$0.002$\dagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}

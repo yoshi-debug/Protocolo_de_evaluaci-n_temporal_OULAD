@@ -18,10 +18,11 @@ ap.add_argument("--raw", default="data/raw")
 ap.add_argument("--out", default="data/processed/oulad_weekly.npz")
 ap.add_argument("--weeks", type=int, default=32)
 ap.add_argument("--score-lag-days", type=int, default=14)
+ap.add_argument("--score-anchor", default="entrega", choices=["entrega", "limite"])
 ap.add_argument("--no-scores", action="store_true", help="no usar notas (protocolo más estricto)")
 ap.add_argument("--no-module-onehot", action="store_true")
 a = ap.parse_args()
 
-cfg = DataConfig(raw_dir=a.raw, out_path=a.out, n_weeks=a.weeks, score_lag_days=a.score_lag_days,
+cfg = DataConfig(raw_dir=a.raw, out_path=a.out, n_weeks=a.weeks, score_lag_days=a.score_lag_days, score_anchor=a.score_anchor,
                  use_scores=not a.no_scores, include_module_onehot=not a.no_module_onehot)
 save_dataset(build_dataset(cfg), cfg.out_path)

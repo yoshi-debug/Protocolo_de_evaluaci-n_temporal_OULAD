@@ -1,0 +1,29 @@
+model,config,val_auc,seg
+logreg,{'C': 0.01},0.8154132394536031,0.26703572273254395
+logreg,{'C': 0.1},0.8172435200628048,0.3658268451690674
+logreg,{'C': 1.0},0.8172986968903843,0.6192710399627686
+logreg,{'C': 10.0},0.8170419361091641,0.7389535903930664
+hgb,"{'learning_rate': 0.03, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.8154877692641493,9.452792167663574
+hgb,"{'learning_rate': 0.03, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8156725157019972,9.30241847038269
+hgb,"{'learning_rate': 0.03, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.8156124549468048,10.0294828414917
+hgb,"{'learning_rate': 0.03, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.8150154394532162,11.813537120819092
+hgb,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.8134732253893252,6.734424114227295
+hgb,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8153778219911912,5.787948131561279
+hgb,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.8144358144313436,6.11086893081665
+hgb,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.813598503045102,6.385318756103516
+lstm,"{'hidden': 32, 'dropout': 0.1}",0.8105304016589115,17.328836679458618
+lstm,"{'hidden': 32, 'dropout': 0.3}",0.8094150231294529,14.73691701889038
+lstm,"{'hidden': 64, 'dropout': 0.1}",0.8108143997488474,18.660766124725342
+lstm,"{'hidden': 64, 'dropout': 0.3}",0.811761724673194,20.059154748916626
+lstm,"{'hidden': 128, 'dropout': 0.1}",0.8107424265761155,39.319103717803955
+lstm,"{'hidden': 128, 'dropout': 0.3}",0.812199550888341,42.72986555099487
+gru,"{'hidden': 32, 'dropout': 0.1}",0.8144292558413291,19.701465129852295
+gru,"{'hidden': 32, 'dropout': 0.3}",0.8156468044303161,21.439754247665405
+gru,"{'hidden': 64, 'dropout': 0.1}",0.8154409485817343,29.771806240081787
+gru,"{'hidden': 64, 'dropout': 0.3}",0.8146928151383998,31.791966915130615
+gru,"{'hidden': 128, 'dropout': 0.1}",0.8148294929533914,56.6255304813385
+gru,"{'hidden': 128, 'dropout': 0.3}",0.814769352407216,69.01847195625305
+cmh_transformer,"{'d_model': 32, 'n_layers': 2, 'dropout': 0.1}",0.8178734798852944,133.33002257347107
+cmh_transformer,"{'d_model': 32, 'n_layers': 2, 'dropout': 0.2}",0.815872782548951,145.31079268455505
+cmh_transformer,"{'d_model': 64, 'n_layers': 2, 'dropout': 0.1}",0.818687337081336,196.71602582931519
+cmh_transformer,"{'d_model': 64, 'n_layers': 2, 'dropout': 0.2}",0.8189851504758066,222.13457489013672

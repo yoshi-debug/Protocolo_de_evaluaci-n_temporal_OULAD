@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\caption{Orden de los modelos por condición: modelo en primer lugar, diferencia de ROC-AUC entre el primero y el segundo, y rango entre el mejor y el peor de los cinco (medias entre semillas). Las condiciones de cada bloque comparten modelos, semillas y conjunto de prueba. El bloque de la máscara usa 10 semillas; los demás, la máscara anterior (Tabla~\ref{tab:experimentos}).}
+\label{tab:rangos}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Semana 4} & \multicolumn{3}{c}{Semana 8} & \multicolumn{3}{c}{Semana 12} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Bloque & Condición & 1.º & 1.º$-$2.º & Rango & 1.º & 1.º$-$2.º & Rango & 1.º & 1.º$-$2.º & Rango \\
+\midrule
+Máscara & Máscara anterior & GB & 0.001$^{\dagger}$ & 0.005 & GB & 0.005$^{\dagger}$ & 0.014 & RL & 0.001$^{\dagger}$ & 0.009 \\
+\cmidrule(lr){2-11}
+ & Máscara corregida & GB & 0.001$^{\dagger}$ & 0.005 & GB & 0.005$^{\dagger}$ & 0.015 & GB & 0.001$^{\dagger}$ & 0.008 \\
+\midrule
+Fuga & P0 & GB & 0.001$^{\dagger}$ & 0.005 & GB & 0.004$^{\dagger}$ & 0.014 & RL & 0.001$^{\dagger}$ & 0.008 \\
+\cmidrule(lr){2-11}
+ & P1 & GB & 0.009 & 0.028 & GB & 0.008 & 0.021 & GB & 0.005 & 0.013 \\
+\cmidrule(lr){2-11}
+ & P2 & GB & 0.014 & 0.031 & GB & 0.025 & 0.070 & GB & 0.016 & 0.063 \\
+\cmidrule(lr){2-11}
+ & P3 & GB & 0.007 & 0.030 & GB & 0.017 & 0.050 & GB & 0.005 & 0.040 \\
+\midrule
+Cohorte & P0 (activas) & GB & 0.001$^{\dagger}$ & 0.005 & GB & 0.004$^{\dagger}$ & 0.014 & RL & 0.001$^{\dagger}$ & 0.008 \\
+\cmidrule(lr){2-11}
+ & Todas las matrículas & RL & 0.003$^{\dagger}$ & 0.008 & GB & 0.003$^{\dagger}$ & 0.017 & GB & 0.008 & 0.042 \\
+\midrule
+Mezcla & E2 temporal & CMH & 0.001 & 0.006 & GB & 0.008 & 0.016 & RL & 0.003 & 0.015 \\
+\cmidrule(lr){2-11}
+ & E2 mezclado & GB & 0.000 & 0.005 & GB & 0.011 & 0.025 & GB & 0.007 & 0.026 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize RL: regresión logística; GB: \textit{gradient boosting}. $^{\dagger}$: el IC 95\,\% del \textit{bootstrap} pareado de la diferencia entre el primero y el segundo contiene el 0, es decir, el primer lugar no se distingue del segundo. En el bloque de mezcla no se guardaron predicciones y la diferencia se interpreta con la variabilidad entre semillas.\par}
+\end{table}

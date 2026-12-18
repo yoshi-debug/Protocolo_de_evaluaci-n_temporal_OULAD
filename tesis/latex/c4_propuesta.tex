@@ -1,0 +1,774 @@
+% ============================================================================
+\chapter{Propuesta}\label{cap:metodo}
+% ============================================================================
+% ----------------------------------------------------------------------------
+\section{Consideraciones iniciales}
+El método propuesto es el protocolo de evaluación. Este capítulo describe primero el diseño de la investigación y una descripción general del protocolo con sus cuatro decisiones; luego el pipeline completo y sus tres etapas: los datos y las variables disponibles al corte, la cohorte activa y las particiones, y los modelos con que se evalúa; y finalmente los algoritmos principales y la auditoría del procesamiento completo. Los experimentos que ponen a prueba el protocolo y la implementación necesaria para reproducirlos se describen en el diseño experimental del Capítulo~\ref{cap:resultados}.
+
+\subsection{Diseño de la investigación}\label{sec:diseno}
+La investigación es aplicada y cuantitativa. Combina la implementación de un protocolo de evaluación temporal con experimentos computacionales controlados sobre OULAD. La unidad de análisis es la matrícula (estudiante $\times$ módulo $\times$ presentación) en cada semana de corte.
+
+Las variables independientes son:
+\begin{itemize}
+  \item Las decisiones del protocolo: fuente de fuga en las variables (ninguna, actividad, evaluaciones o ambas), retraso con que se conocen las notas, cohorte evaluada, mezcla de periodos y tipo de partición.
+  \item El periodo de prueba (2014J, 2014J con entrenamiento solo en presentaciones terminadas, y 2014B).
+  \item El modelo.
+  \item La forma de supervisión de los modelos secuenciales (todas las semanas activas o solo la última).
+  \item Las familias de variables (actividad, entregas, notas y estáticas).
+\end{itemize}
+Las variables dependientes son ROC-AUC, PR-AUC, Brier, ECE, el orden de los modelos y el costo computacional (tiempo de entrenamiento e inferencia, parámetros y memoria). Todas las decisiones de entrenamiento (parada temprana y selección de hiperparámetros) se toman con el conjunto de validación, y el semestre de prueba se usa solo para medir.
+
+% ----------------------------------------------------------------------------
+\section{Descripción general de la propuesta}\label{sec:protocolo}
+El protocolo combina tres controles que la literatura usa por separado \parencite{Le2026,Lim2026,WuJiaPham2026}. La Tabla~\ref{tab:decisiones} clasifica cada decisión según el problema que controla, siguiendo la distinción del Marco Teórico (Sección~\ref{sec:fuga}), e indica qué experimento la relaja para medir su efecto.
+
+\begin{table}[H]
+\centering
+\caption{Decisiones del protocolo, problema que controla cada una y experimento que la relaja.}
+\label{tab:decisiones}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Decisión & Problema que controla & Versión del protocolo & Versión relajada (experimento) \\
+\midrule
+D1. Variables al corte & Fuga en las variables & Eventos anteriores al fin de la semana; nota 14 días después de la entrega & Agregados de actividad, de evaluaciones o de ambas calculados con todo el curso (P1--P3); nota al entregar, a los 7 y 21 días, desde la fecha límite; sin notas \\
+\midrule
+D2. Cohorte activa & Fuga del desenlace & Solo matrículas ya registradas y aún no retiradas al final de la semana & Todas las matrículas, con las mismas predicciones \\
+\midrule
+D3. Semestre posterior & Generalización temporal & Prueba en 2014J; entrenamiento con semestres anteriores & Mezcla de periodos (E2); partición aleatoria; otros periodos de prueba \\
+\midrule
+D4. Disjunta por estudiante & Fuga de identidad & Ningún estudiante en entrenamiento y prueba & Partición por matrícula (LEAP) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Pipeline de la propuesta}\label{sec:pipeline}
+El pipeline es el recorrido completo de los datos, desde los archivos de OULAD hasta las pruebas estadísticas. La Figura~\ref{fig:protocolo} lo resume y sirve de mapa para el resto de la tesis: cada etapa indica la decisión del protocolo que interviene (D1 a D4, Tabla~\ref{tab:decisiones}) y la sección donde se explica. La Tabla~\ref{tab:pipeline-es} detalla qué recibe, qué hace y qué produce cada etapa, y la Tabla~\ref{tab:trazabilidad} relaciona cada concepto del Marco Teórico con su implementación y con los resultados que lo evalúan, para que el documento pueda leerse también en orden transversal.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  paso/.style={draw=gray!70, rounded corners=3pt, align=center, text width=3.5cm, minimum height=1.9cm, font=\footnotesize, fill=white},
+  clave/.style={paso, draw=acento, fill=acento!12, line width=0.9pt},
+  gen/.style={paso, draw=orange!70!black, fill=orange!12, line width=0.9pt},
+  flecha/.style={-{Stealth[length=2mm]}, gray!60!black, line width=0.6pt}]
+% Fila 1 (izquierda a derecha): datos y controles de fuga
+\node[paso]  (p1) at (0,0)    {\textbf{1. OULAD crudo}\\7 CSV\\32\,593 matrículas\\(Sec.~\ref{sec:datos})};
+\node[paso]  (p2) at (4.0,0)  {\textbf{2. Integración}\\unir tablas por\\módulo, presentación\\y estudiante};
+\node[clave] (p3) at (8.0,0)  {\textbf{3. D1: variables al corte}\\eventos $<7t$; nota visible\\14 días tras la entrega\\(Sec.~\ref{sec:d1})};
+\node[clave] (p4) at (12.0,0) {\textbf{4. D2: cohorte activa}\\ya matriculada y aún\\no retirada en $t$\\(Sec.~\ref{sec:d2})};
+% Fila 2 (derecha a izquierda): generalización, normalización, representación y modelos
+\node[gen]   (p5) at (12.0,-3.35) {\textbf{5. D3 y D4: partición}\\prueba = 2014J;\\disjunta por estudiante\\(Sec.~\ref{sec:particiones})};
+\node[gen]   (p6) at (8.0,-3.35)  {\textbf{6. Normalización}\\z-score ajustado\\solo con el\\entrenamiento};
+\node[paso]  (p7) at (4.0,-3.35)  {\textbf{7. Representación}\\secuencial: $32\times(15+48)$\\tabular: 93 variables\\por corte};
+\node[paso]  (p8) at (0,-3.35)    {\textbf{8. Modelos}\\CMH, LSTM, GRU;\\regresión logística,\\\textit{gradient boosting}};
+% Fila 3 (izquierda a derecha): predicción y evaluación
+\node[paso]  (p9)  at (0,-6.7)   {\textbf{9. Predicción}\\probabilidad de riesgo\\por matrícula y semana};
+\node[paso]  (p10) at (4.0,-6.7) {\textbf{10. Métricas}\\11 cortes; énfasis en\\las semanas 4, 8 y 12\\(Sec.~\ref{sec:metricas})};
+\node[paso]  (p11) at (8.0,-6.7) {\textbf{11. Estadística}\\\textit{bootstrap}, Wilcoxon\\y Holm\\(Sec.~\ref{sec:estadistica})};
+\node[paso, draw=green!50!black, dashed, fill=green!5, line width=0.8pt] (aud) at (12.0,-6.7) {\textbf{Auditoría}\\reconstruye las etapas\\2 a 6 desde los CSV\\(Sec.~\ref{sec:auditoria})};
+\draw[flecha] (p1) -- (p2); \draw[flecha] (p2) -- (p3); \draw[flecha] (p3) -- (p4);
+\draw[flecha] (p4) -- (p5); \draw[flecha] (p5) -- (p6); \draw[flecha] (p6) -- (p7); \draw[flecha] (p7) -- (p8);
+\draw[flecha] (p8) -- (p9); \draw[flecha] (p9) -- (p10); \draw[flecha] (p10) -- (p11);
+\draw[green!50!black, dashed, line width=0.6pt, -{Stealth[length=2mm]}] (aud.north) -- (p5.south);
+% Experimentos
+\node[draw=red!60!black, fill=red!5, rounded corners=3pt, align=left, font=\footnotesize, text width=15.3cm, anchor=north] (exp) at (6.0,-8.1)
+  {\textbf{Experimentos sobre el protocolo} (Sec.~\ref{sec:controles}): relajan una decisión por vez y repiten las etapas 3 a 11 con los mismos modelos y la misma prueba. P1--P3 (fuga) y el retraso de las notas modifican la etapa 3; la cohorte completa, la etapa 4; la mezcla de periodos, la partición aleatoria y las particiones cronológicas, la etapa 5.};
+\end{tikzpicture}}
+\caption{Pipeline del protocolo, que se lee en zigzag: de izquierda a derecha en la primera fila, de derecha a izquierda en la segunda y de nuevo de izquierda a derecha en la tercera. En azul, los controles de fuga de información (D1 y D2); en naranja, los de generalización temporal (D3 y D4). El recuadro verde indica la auditoría, que reconstruye las etapas 2 a 6 desde los datos crudos, y el recuadro rojo, cómo los experimentos modifican el pipeline.}
+\label{fig:protocolo}
+\end{figure}
+
+\paragraph{Descripción de las etapas.} Cada etapa toma la salida de la anterior:
+\begin{enumerate}
+  \item \textbf{Datos crudos.} Los siete CSV de OULAD (Sección~\ref{sec:datos}), con 32\,593 matrículas y 10.7 millones de registros diarios de clics.
+  \item \textbf{Integración.} Se unen las tablas por la clave módulo--presentación--estudiante. Cada matrícula queda con sus datos demográficos, sus fechas de matrícula y de retiro, sus clics por día y recurso, y sus entregas y notas.
+  \item \textbf{Variables disponibles al corte (D1).} Para cada semana $t$ se truncan los registros en el día $7t$ y solo entonces se agregan (Algoritmo~\ref{alg:variables}). Así se obtienen las 15 variables dinámicas de cada semana; una nota solo entra 14 días después de su entrega. Las 48 variables estáticas son las conocidas al matricularse.
+  \item \textbf{Cohorte activa (D2).} Se calcula la máscara $\mathrm{alive}[n,t]$, que vale 1 si la matrícula $n$ ya estaba registrada y todavía no se había retirado al final de la semana $t$ (Algoritmo~\ref{alg:cohorte}). Se descartan las matrículas sin ninguna semana activa; quedan 29\,195. La máscara decide qué semanas entran en la pérdida y en las métricas.
+  \item \textbf{Partición (D3 y D4).} La prueba es la presentación 2014J; el entrenamiento y la validación usan las presentaciones anteriores, sin ningún estudiante de 2014J (Algoritmo~\ref{alg:particion}).
+  \item \textbf{Normalización.} Las medias y desviaciones del z-score se calculan solo con las semanas activas del entrenamiento y se aplican sin cambios a validación y prueba.
+  \item \textbf{Representación.} Los modelos secuenciales reciben, por matrícula, la secuencia de 32 semanas con 15 variables dinámicas más las 48 estáticas. Los tabulares reciben, en cada corte $t$, un vector de 93 variables: la media, el valor actual y el máximo de las 15 dinámicas hasta $t$ (45) más las 48 estáticas (Sección~\ref{sec:modelos-rnn-tab}).
+  \item \textbf{Modelos.} Un único modelo secuencial predice las 32 semanas; los tabulares entrenan un modelo por corte. Todos usan la validación para la parada temprana y la selección de hiperparámetros.
+  \item \textbf{Predicción.} Cada modelo produce una probabilidad de riesgo entre 0 y 1 por matrícula y semana.
+  \item \textbf{Métricas.} ROC-AUC, PR-AUC, Brier y ECE se calculan en cada uno de los 11 cortes comunes, solo sobre la cohorte activa de 2014J.
+  \item \textbf{Estadística.} Las diferencias entre modelos o condiciones se contrastan con \textit{bootstrap} pareado, Wilcoxon por semillas y la corrección de Holm, en las semanas 4, 8 y 12.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Entradas, operaciones y salidas de cada etapa del pipeline, con la sección que la explica y la que presenta sus resultados.}
+\label{tab:pipeline-es}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Etapa & Entrada & Operación & Salida & Método / resultados \\
+\midrule
+1--2. Integración & 7 CSV; 32\,593 matrículas & Unir tablas por módulo, presentación y estudiante & Matrículas con su historial & \ref{sec:datos} \\
+\midrule
+3. D1 & Registros diarios de clics, entregas y notas & Truncar en el día $7t$ y agregar por semana; notas a los 14 días & Tensor $N\times32\times15$ y matriz $N\times48$ & \ref{sec:d1} / \ref{sec:res-auditoria}, \ref{sec:res-pi2} \\
+\midrule
+4. D2 & Fechas de matrícula y de retiro & Marcar las semanas en que la matrícula está activa & Máscara $N\times32$; 29\,195 matrículas & \ref{sec:d2} / \ref{sec:res-mascara} \\
+\midrule
+5. D3 y D4 & Matrículas procesadas & Separar por presentación y por estudiante & Entrenamiento, validación y prueba (2014J) & \ref{sec:particiones} / \ref{sec:res-cohortes} \\
+\midrule
+6. Normalización & Variables de entrenamiento & Ajustar media y desviación con las semanas activas de entrenamiento & Datos normalizados & \ref{sec:particiones} / \ref{sec:res-auditoria} \\
+\midrule
+7. Representación & Datos normalizados & Secuencia completa o vector agregado por corte & $32\times(15+48)$ o 93 variables & \ref{sec:modelos-rnn-tab} \\
+\midrule
+8. Modelos & Representación y etiquetas & Entrenar con parada temprana en validación & Cinco modelos entrenados por semilla & \ref{sec:modelos} / \ref{sec:res-pi1} \\
+\midrule
+9. Predicción & Matrícula y semana de prueba & Calcular la probabilidad de riesgo & Probabilidad en $[0,1]$ & \ref{sec:formal} \\
+\midrule
+10. Métricas & Predicciones, etiquetas y máscara & Calcular las métricas por corte en la cohorte activa & ROC-AUC, PR-AUC, Brier, ECE & \ref{sec:metricas} / \ref{sec:res-pi1} \\
+\midrule
+11. Estadística & Métricas por semilla y predicciones & Contrastar diferencias pareadas & IC 95\,\% y valores $p$ corregidos & \ref{sec:estadistica} / \ref{sec:res-pi1} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Trazabilidad entre los fundamentos teóricos, su implementación y los resultados que los evalúan (números de sección o de tabla).}
+\label{tab:trazabilidad}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Concepto & Marco teórico & Implementación & Resultados \\
+\midrule
+Predicción por semana de corte & \ref{sec:corte} & \ref{sec:d1}, \ref{sec:formal} & \ref{sec:res-pi1} \\
+\midrule
+LSTM y GRU & \ref{sec:lstm}, \ref{sec:gru} & \ref{sec:modelos-rnn-tab} & \ref{sec:res-pi1} \\
+\midrule
+Atención causal y máscara & \ref{sec:transformer} & \ref{sec:modelos} (Fig.~\ref{fig:arquitectura}) & \ref{sec:res-pruebas}, \ref{sec:res-pi1} \\
+\midrule
+Regresión logística & \ref{sec:logreg} & \ref{sec:modelos-rnn-tab} & \ref{sec:res-pi1} \\
+\midrule
+\textit{Gradient boosting} & \ref{sec:gb} & \ref{sec:modelos-rnn-tab} & \ref{sec:res-pi1} \\
+\midrule
+Optimización y regularización & \ref{sec:entrenamiento-teoria} & \ref{sec:entrenamiento}, Tabla~\ref{tab:hiper} & \ref{sec:res-pi1} (búsqueda de hiperparámetros) \\
+\midrule
+Fuga en las variables & \ref{sec:fuga} & \ref{sec:d1}, \ref{sec:exp-fuga} & \ref{sec:res-fuga} \\
+\midrule
+Disponibilidad de las notas & \ref{sec:fuga} & \ref{sec:d1} & \ref{sec:res-notas} \\
+\midrule
+Cohorte evaluada (fuga del desenlace) & \ref{sec:fuga} & \ref{sec:d2} & \ref{sec:res-cohorte}, \ref{sec:res-mascara} \\
+\midrule
+Generalización temporal y particiones & \ref{sec:particiones-teoria} & \ref{sec:particiones} & \ref{sec:res-mezcla}, \ref{sec:res-periodos} \\
+\midrule
+Métricas de evaluación & \ref{sec:metricas} & \ref{sec:plan-metricas} & \ref{sec:res-pi1} a \ref{sec:res-pi3} \\
+\midrule
+Pruebas estadísticas & \ref{sec:estadistica} & \ref{sec:plan-estadistica} & Tablas~\ref{tab:significancia} y~\ref{tab:boot-estudiante} \\
+\midrule
+Supervisión semanal & \ref{sec:corte}, \ref{sec:entrenamiento-teoria} & \ref{sec:exp-complementarios} & \ref{sec:res-pi3} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Primera etapa: datos y variables disponibles al corte (D1)}\label{sec:datos}
+Se utiliza OULAD completo \parencite{Kuzilek2017}: 32\,593 matrículas, 7 módulos, 22 presentaciones de 2013 y 2014 y 10\,655\,280 registros diarios de clics. Los datos se obtuvieron del paquete \texttt{oulad} publicado por el primer autor del conjunto, generado a partir de la descarga oficial, y se verificó que el número de filas de cada tabla y la distribución de resultados coinciden con la publicación original. Se descartan las matrículas que no tienen ninguna semana activa (Sección~\ref{sec:d2}): las 3\,397 que se retiraron antes del día 7 y una que se matriculó el día 16 y se retiró el día 17; quedan 29\,195. La comparación principal del Capítulo~\ref{cap:resultados} usa este conjunto; los demás experimentos se ejecutaron con la versión anterior de la cohorte, que no comprobaba la fecha de matrícula y conservaba 29\,196 matrículas, y se reevaluaron con la corregida (Sección~\ref{sec:res-mascara}). La etiqueta es $y_n=1$ si el resultado final es \textit{Withdrawn} o \textit{Fail} (47.3\,\%) y $y_n=0$ si es \textit{Pass} o \textit{Distinction}.
+
+\subsection{Criterios de selección del conjunto de datos}\label{sec:datos-seleccion}
+La pregunta de la tesis exige un conjunto de datos que permita reconstruir, semana a semana, qué información estaba disponible para cada matrícula, quién seguía en el curso y cómo se comporta un modelo en un periodo posterior. OULAD se eligió porque cumple seis criterios:
+\begin{enumerate}
+  \item \textbf{Información temporal.} Registra la fecha de cada clic, de cada entrega y de cada fecha límite, y las fechas de matrícula y de retiro. Con esas fechas se puede construir cada variable solo con lo ocurrido antes del corte (D1) y decidir quién está activo en cada semana (D2), bajo los supuestos declarados para la publicación de las notas.
+  \item \textbf{Varios semestres.} Contiene cuatro periodos (2013B, 2013J, 2014B y 2014J), de modo que se puede entrenar con los anteriores y probar en uno posterior (D3), y repetir la prueba en otro periodo (Sección~\ref{sec:exp-periodos}).
+  \item \textbf{Dos fuentes de información separables.} Distingue la actividad en la plataforma de las evaluaciones, lo que permite el diseño factorial que contamina cada fuente por separado (Sección~\ref{sec:exp-fuga}).
+  \item \textbf{Representación secuencial y tabular.} Los mismos datos pueden representarse como una secuencia semanal o como agregados por corte, de modo que los modelos secuenciales y tabulares se comparan con la misma información.
+  \item \textbf{Contraste con la literatura.} Es el conjunto público de referencia en predicción temprana del riesgo, con trabajos recientes que usan protocolos distintos (Capítulo~\ref{cap:trabajos}); eso permite estudiar cuánto cambian sus conclusiones al cambiar el protocolo.
+  \item \textbf{Reproducibilidad.} Es público, con licencia CC BY 4.0 y datos seudonimizados \parencite{Kuzilek2017}, de modo que otros investigadores pueden repetir los experimentos sin permisos institucionales.
+\end{enumerate}
+No se usaron datos de la UNSA porque el objetivo es estudiar la validez de un procedimiento de evaluación, lo que requiere un conjunto público que permita reproducir los experimentos y contrastarlos con trabajos publicados. La contrapartida es que OULAD corresponde a otra institución y a los años 2013 y 2014: aplicar el protocolo a los registros de Moodle de una universidad peruana es una extensión natural, que requeriría validar las mismas fechas (matrícula, retiro, entregas y publicación de notas) en ese contexto (Sección~\ref{sec:limitaciones}).
+
+\subsection{Estructura de los datos y un ejemplo real}\label{sec:datos-ejemplo}
+OULAD se distribuye como siete tablas en formato CSV, relacionadas por el identificador del módulo, de la presentación y del estudiante. Las que usa esta tesis son:
+\begin{itemize}
+  \item \texttt{studentInfo}: una fila por matrícula, con los datos demográficos y académicos y el resultado final.
+  \item \texttt{studentRegistration}: fechas de matrícula y de retiro, en días contados desde el inicio de la presentación.
+  \item \texttt{studentVle} y \texttt{vle}: una fila por estudiante, recurso y día con el número de clics, y el tipo de cada recurso.
+  \item \texttt{assessments} y \texttt{studentAssessment}: las evaluaciones con su fecha límite y, para cada estudiante, la fecha de entrega y la nota.
+  \item \texttt{courses}: la duración de cada presentación.
+\end{itemize}
+Para mostrar cómo son los registros y cómo se transforman en variables, las Tablas~\ref{tab:ej-info} a~\ref{tab:ej-semanal} siguen a una misma matrícula real del módulo BBB en la presentación 2014J. OULAD ya identifica a los estudiantes con un número seudónimo; aquí se la llama \emph{Estudiante~A} y se omiten sus datos sensibles.
+
+\begin{table}[H]
+\centering
+\caption{Ejemplo de \texttt{studentInfo} y \texttt{studentRegistration} para la Estudiante~A (BBB, 2014J). Las fechas se cuentan en días desde el inicio del curso; un valor negativo indica que se matriculó antes del inicio.}
+\label{tab:ej-info}
+\small
+\begin{tabular}{@{}llllrrrl@{}}
+\toprule
+Región & \makecell[l]{Educación\\previa} & IMD & Edad & \makecell[r]{Intentos\\previos} & Créditos & \makecell[r]{Matrícula\\(día)} & Resultado \\
+\midrule
+South West & \makecell[l]{A Level o\\equivalente} & 20--30\,\% & 0--35 & 0 & 90 & $-$101 & \textit{Fail} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Primeros registros de \texttt{studentVle} (unidos con \texttt{vle}) de la Estudiante~A. Cada fila es un recurso visitado en un día; un mismo recurso puede aparecer más de una vez en el mismo día.}
+\label{tab:ej-vle}
+\small
+\begin{tabular}{@{}rrlr@{}}
+\toprule
+Día & Recurso (\texttt{id\_site}) & Tipo de actividad & Clics \\
+\midrule
+2 & 913473 & \textit{homepage} & 5 \\
+\midrule
+2 & 913494 & \textit{oucontent} (contenido) & 2 \\
+\midrule
+2 & 913494 & \textit{oucontent} (contenido) & 16 \\
+\midrule
+2 & 913465 & \textit{glossary} & 1 \\
+\midrule
+2 & 913673 & \textit{resource} & 2 \\
+\midrule
+2 & 913690 & \textit{subpage} & 2 \\
+\midrule
+4 & 913473 & \textit{homepage} & 1 \\
+\midrule
+4 & 913494 & \textit{oucontent} (contenido) & 1 \\
+\midrule
+\multicolumn{4}{c}{$\vdots$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Evaluaciones de la Estudiante~A (\texttt{assessments} y \texttt{studentAssessment}). TMA: tarea evaluada por el tutor. La columna ``nota visible'' aplica el supuesto del protocolo: entrega + 14 días.}
+\label{tab:ej-eval}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Evaluación & Fecha límite (día) & Entrega (día) & Nota & Nota visible (día) \\
+\midrule
+TMA 1 & 19 & 6 & 100 & 20 \\
+\midrule
+TMA 2 & 54 & 92 & 61 & 106 \\
+\midrule
+TMA 3 & 110 & 131 & 62 & 145 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:ej-semanal} muestra algunas de las variables semanales que el procesamiento obtiene de esos registros. Cada semana $t$ cubre los días $7(t-1)$ a $7t-1$, y solo usa registros anteriores al final de esa semana (Sección~\ref{sec:d1}). La Estudiante~A empieza con 52 clics en la semana~1 y su actividad cae semana a semana; la intensidad relativa $a_t$ lo refleja con valores cada vez más negativos. Entregó la TMA~1 el día 6 (semana~1), pero su nota solo entra como variable en la semana~3, cuando se cumple el supuesto de 14 días (día 20). La fecha límite de la TMA~1 (día 19) también vence en la semana~3. La matrícula terminó en \textit{Fail}, de modo que $y_n=1$ en todas sus semanas.
+
+\begin{table}[H]
+\centering
+\caption{Del dato crudo a las variables semanales: primeras cinco semanas de la Estudiante~A (valores reales del procesamiento). $a_t$: intensidad relativa (Sección~\ref{sec:d1}).}
+\label{tab:ej-semanal}
+\small
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+\makecell[c]{Semana\\$t$} & Clics & \makecell[r]{Días\\activos} & \makecell[r]{$\log(1+$\\clics$)$} & $a_t$ & \makecell[r]{Límites\\vencidos} & Entregas & \makecell[r]{Nota media\\visible} \\
+\midrule
+1 & 52 & 4 de 7 & 3.970 & 0.000 & 0 & 1 & -- \\
+\midrule
+2 & 26 & 2 de 7 & 3.296 & $-$0.674 & 0 & 1 & -- \\
+\midrule
+3 & 12 & 1 de 7 & 2.565 & $-$1.068 & 1 & 1 & 100 \\
+\midrule
+4 & 5 & 1 de 7 & 1.792 & $-$1.485 & 1 & 1 & 100 \\
+\midrule
+5 & 1 & 1 de 7 & 0.693 & $-$2.213 & 1 & 1 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Recorrido de la Estudiante~A por el protocolo.} La misma matrícula sirve para seguir todas las etapas del pipeline (Figura~\ref{fig:protocolo}). La Tabla~\ref{tab:ej-recorrido} resume qué ocurre con ella en cada una, y la Tabla~\ref{tab:ej-disponibilidad} muestra la diferencia entre el protocolo y una versión que trata la nota como visible el mismo día de la entrega, como hace LEAP \parencite{Le2026}. La Sección~\ref{sec:ej-prediccion} continúa el ejemplo hasta la probabilidad que asigna cada modelo.
+
+\begin{table}[H]
+\centering
+\caption{Recorrido de la Estudiante~A por las etapas del pipeline.}
+\label{tab:ej-recorrido}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Etapa & Qué ocurre con la Estudiante~A \\
+\midrule
+1--2. Datos e integración & Matrícula en BBB, 2014J, registrada el día $-101$ y sin retiro; resultado \textit{Fail}, de modo que $y_n=1$. \\
+\midrule
+3. D1: actividad & 52 clics en la semana 1, 26 en la 2, 12 en la 3, 5 en la 4 y 1 en la 5 (Tabla~\ref{tab:ej-semanal}). \\
+\midrule
+3. D1: evaluaciones & Entrega la TMA~1 el día 6 (semana 1) con nota 100; la nota se considera visible el día 20 (semana 3). La TMA~2 vence el día 54 y la entrega el día 92: entre las semanas 8 y 13 figura una fecha límite vencida sin entrega. \\
+\midrule
+4. D2: cohorte & Matriculada antes del inicio y sin retiro: está activa en las 32 semanas y se evalúa en los 11 cortes. \\
+\midrule
+5. D3 y D4: partición & Pertenece a 2014J, de modo que está en la prueba en todas las semillas; ningún registro suyo se usa para entrenar ni para normalizar. \\
+\midrule
+6--7. Representación & Secuencia de 32 semanas con 15 variables dinámicas y 48 estáticas; en cada corte, un vector de 93 variables para los modelos tabulares (Sección~\ref{sec:ej-prediccion}). \\
+\midrule
+8--10. Predicción y métricas & Cada modelo le asigna una probabilidad de riesgo en cada semana, que entra en el ROC-AUC de cada corte junto con las demás matrículas activas de 2014J. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Disponibilidad de la nota de la TMA~1 de la Estudiante~A según el protocolo (P0, nota visible 14 días después de la entrega) y con la nota visible al entregar (retraso 0).}
+\label{tab:ej-disponibilidad}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Información & Semana 1 & Semana 2 & Semana 3 & Semana 4 \\
+\midrule
+Entrega realizada & Sí & Sí & Sí & Sí \\
+\midrule
+Nota disponible según el protocolo & No & No & Sí & Sí \\
+\midrule
+Nota media usada por el protocolo (P0) & -- & -- & 100 & 100 \\
+\midrule
+Nota media usada con retraso 0 & 100 & 100 & 100 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Variables}\label{sec:variables}
+\begin{table}[H]
+\centering
+\caption{Familias de características y su disponibilidad temporal}
+\label{tab:features}
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Familia & Características semanales & Disponibilidad \\
+\midrule
+Clics (9) & $\log(1+\text{clics})$ en \textit{homepage}, contenido, foro, \textit{quiz} y otros; total; fracción de días activos; racha de inactividad; intensidad relativa causal & Fecha del clic $<$ fin de la semana \\
+\midrule
+Evaluaciones (6) & Fechas límite vencidas, entregas acumuladas, fracción entregada, fracción tardía, nota media publicada, indicador de nota disponible & Entrega $<$ fin de semana; nota: entrega + 14 días \\
+\midrule
+Estáticas (48) & Género, región, educación, IMD, edad, discapacidad, intentos previos, créditos, fecha de registro, clics antes del inicio, módulo (\textit{one-hot}) & Conocidas desde la matrícula \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Variables disponibles al corte (D1)}\label{sec:d1}
+Cada variable de la semana $t$ se calcula solo con eventos de fecha anterior al final de esa semana ($<7t$ días). El Algoritmo~\ref{alg:variables} resume la construcción. Tres variables requieren un cuidado especial:
+\begin{itemize}
+  \item \textbf{Intensidad relativa:} compara la actividad de la semana actual con el promedio de las semanas anteriores de la misma matrícula:
+  \begin{equation}
+  a_t = \ell_t - \frac{1}{t-1}\sum_{k=1}^{t-1}\ell_k,\qquad \ell_t=\log(1+\text{clics}_t),\qquad a_1=0,
+  \label{eq:intensidad}
+  \end{equation}
+  donde $t$ es la semana de corte, $k$ recorre las semanas \emph{anteriores} a $t$ ($k=1,\dots,t-1$), $\text{clics}_t$ es el total de clics de la semana $t$ y $\ell_t$ su logaritmo, que reduce el peso de los valores muy grandes. El segundo término es la media de las semanas ya transcurridas (una \emph{media expansiva}, porque incorpora una semana más en cada corte), de modo que $a_t$ nunca usa semanas futuras. Un valor negativo indica que la matrícula está menos activa que de costumbre; la Tabla~\ref{tab:ej-semanal} muestra un ejemplo. La versión con fuga, que resta la media de todo el curso, se implementa solo para la prueba automática que verifica la diferencia.
+  \item \textbf{Racha de inactividad:} $\delta_t$ = número de semanas consecutivas sin clics que terminan en $t$, usada como $\log(1+\delta_t)$.
+  \item \textbf{Evaluaciones:} proporción de entregas sobre fechas límite ya vencidas, proporción de entregas tardías y media de notas ya publicadas; el examen final se excluye.
+\end{itemize}
+
+
+\paragraph{Supuesto sobre las notas y su justificación.} OULAD registra la fecha de entrega de cada evaluación (\texttt{date\_submitted}) y su fecha límite (\texttt{date}), pero no la fecha en que se publicó la nota \parencite{Kuzilek2017}. Se asume que la nota se conoce 14 días después de la entrega, por tres razones:
+\begin{enumerate}
+  \item \textbf{Norma de la institución.} El manual de evaluación de la Open University vigente para los módulos de 2012/13 a 2017/18, que cubre las presentaciones de OULAD, establece que los tutores devuelven las tareas corregidas (TMA) dentro de los 10 días hábiles siguientes a la fecha límite, unos 14 días naturales \parencite{OU2012}. La política actual mantiene ese plazo y añade que los resultados de la mayoría de las tareas corregidas por computadora (iCMA) se publican después del cierre \parencite{OU2025}.
+  \item \textbf{Cercanía entre entrega y fecha límite.} En OULAD, la mediana de las entregas de TMA ocurre 1 día antes de la fecha límite, el 75\,\% se entrega a lo sumo 2 días antes y solo el 8.3\,\% se entrega con 7 o más días de anticipación. Contar 14 días desde la entrega equivale, para casi todas las TMA, a contar unos 13 días desde la fecha límite.
+  \item \textbf{Prudencia frente a la literatura.} Los trabajos previos tratan la nota como visible el mismo día de la entrega \parencite{Le2026} o la excluyen \parencite{Lim2026,Hlosta2017}. Un retraso de 14 días es más estricto que el primero y conserva una señal que el segundo descarta.
+\end{enumerate}
+Como el supuesto no se puede verificar en los datos, se mide su efecto: se repite la comparación con retrasos de 0, 7 y 21 días, con el retraso contado desde la fecha límite según la norma de la institución (máx(entrega, fecha límite) + 14 días) y sin variables de notas (Sección~\ref{sec:controles}).
+
+% ----------------------------------------------------------------------------
+\section{Segunda etapa: cohorte activa y particiones (D2 a D4)}\label{sec:etapa-cohorte}
+\subsection{Cohorte activa (D2)}\label{sec:d2}
+En cada semana $t$ solo se evalúan las matrículas que están activas al final de esa semana: ya se habían matriculado y todavía no se habían retirado. Si $r_n$ es el día de matrícula y $u_n$ el día de retiro de la matrícula $n$ (contados desde el inicio de la presentación), y la semana $t$ termina en el día $7t$,
+\begin{equation}
+\mathrm{alive}[n,t] =
+\begin{cases}
+1, & r_n < 7t \;\;\wedge\;\; \big(u_n \text{ ausente} \;\vee\; u_n \ge 7t\big),\\
+0, & \text{en otro caso.}
+\end{cases}
+\label{eq:alive}
+\end{equation}
+Las semanas activas de cada matrícula forman un bloque contiguo $\mathcal{A}_n=\{F_n,\dots,L_n\}$, que empieza en la primera semana en que la matrícula ya existe ($F_n$) y termina en la última semana completa antes del retiro ($L_n$). El Algoritmo~\ref{alg:cohorte} resume el cálculo. La máscara cumple dos funciones:
+\begin{itemize}
+  \item \textbf{Retiro.} Un estudiante retirado deja de generar actividad, y sus semanas vacías revelan el desenlace; incluirlas en la evaluación premiaría a un modelo que detecta la ausencia de actividad posterior al retiro, algo que no ocurre en una predicción real.
+  \item \textbf{Matrícula.} Un estudiante que se matricula con el curso ya empezado no existe para el sistema antes de esa fecha: predecir sobre él en esas semanas usaría información, como su fecha de matrícula, que todavía no estaba disponible.
+\end{itemize}
+Las semanas inactivas no entran en la pérdida ni en las métricas, y sus variables dinámicas se ponen a cero, lo que tras la normalización equivale a la media del entrenamiento. La Sección~\ref{sec:modelos} explica cómo las procesa cada modelo.
+
+\paragraph{Corrección de la máscara tras la auditoría.} La primera versión del protocolo solo comprobaba la fecha de retiro: consideraba activas desde la semana~1 a las matrículas tardías. La auditoría detectó el caso (90 de 107\,946 pares matrícula--semana en los cortes 2, 4, 8 y 12; 289 de 803\,388 en las 32 semanas, de 93 matrículas). Se corrigió la máscara según la Ecuación~\eqref{eq:alive}, se añadieron tres pruebas automáticas y se repitió la auditoría. La comparación principal se reentrenó con la máscara corregida, y sus resultados son los que presenta el Capítulo~\ref{cap:resultados}; los demás experimentos se ejecutaron con la versión anterior y se reevaluaron con la corregida (Sección~\ref{sec:res-mascara}).
+
+
+\subsection{Particiones (D3 y D4)}\label{sec:particiones}
+Todas las particiones son disjuntas por estudiante (Algoritmo~\ref{alg:particion}):
+\begin{enumerate}
+  \item \textbf{Temporal (principal):} prueba = presentación 2014J; entrenamiento y validación = 2013B, 2013J y 2014B. Se excluyen de entrenamiento las matrículas de estudiantes que también aparecen en 2014J.
+  \item \textbf{Aleatoria estratificada (70/15/15):} reparte a los estudiantes al azar, de modo que entrenamiento y prueba contienen estudiantes de los cuatro semestres. No implica fuga de información, porque ningún estudiante está en ambos lados; mide el rendimiento dentro de la misma distribución y sirve para cuantificar cuánto difiere de la generalización temporal.
+  \item \textbf{Anual (2013 $\to$ 2014):} entrena con las presentaciones de 2013 y prueba con todas las de 2014. Adapta el diseño de \textcite{WuJiaPham2026} y \textcite{LeKG2026}.
+  \item \textbf{Cronológicas estrictas (validación de robustez):} entrenan solo con presentaciones que ya habían terminado cuando empieza la de prueba, y prueban solo en módulos que tienen alguna presentación anterior. Son dos: prueba en 2014B con entrenamiento en 2013B, y prueba en 2014J sin el módulo CCC con entrenamiento en 2013B y 2013J.
+\end{enumerate}
+
+\paragraph{Disponibilidad de las etiquetas de entrenamiento.} No basta con ordenar los nombres de los semestres: un modelo desplegado al inicio de un semestre solo puede entrenarse con presentaciones cuyo resultado final ya se conoce. OULAD indica que las presentaciones B empiezan en febrero y las J en octubre \parencite{Kuzilek2017}, y la tabla \texttt{courses} da su duración (234 a 269 días). Con esas fechas aproximadas, 2014B termina a fines de septiembre de 2014, prácticamente cuando empieza 2014J; su resultado final probablemente no estaba publicado al inicio de 2014J. La partición temporal principal incluye 2014B en el entrenamiento, como los trabajos que entrenan con todos los semestres anteriores; las particiones cronológicas estrictas eliminan ese solapamiento y permiten medir su efecto (Sección~\ref{sec:res-periodos}). Para que el resultado final se considere disponible, se exige un margen de al menos 30 días entre el fin de la presentación de entrenamiento y el inicio de la de prueba; este plazo es un supuesto, porque OULAD no registra cuándo se publicaron los resultados finales.
+
+
+% ----------------------------------------------------------------------------
+\section{Tercera etapa: modelos evaluados}\label{sec:modelos}
+El protocolo se aplica a cinco modelos: el CMH-Transformer, dos redes recurrentes (LSTM y GRU) y dos modelos tabulares (regresión logística y \textit{gradient boosting}). Los tres secuenciales comparten la entrada, la salida semanal y la función de pérdida, de modo que difieren solo en el mecanismo que resume el historial.
+
+\subsection{CMH-Transformer}
+El \textit{Causal Multi-Horizon Transformer} (CMH-Transformer) recorre la secuencia semanal de cada matrícula y emite una probabilidad de riesgo en cada semana. ``Multi-horizonte'' se refiere a que estima \emph{el mismo desenlace final} desde distintos cortes semanales; no predice eventos en distintos horizontes futuros. La Figura~\ref{fig:arquitectura} muestra su arquitectura.
+
+\subsubsection{Formalización del problema}\label{sec:formal}
+Sea una matrícula $n$ con etiqueta $y_n \in \{0,1\}$. Para cada semana $t = 1,\dots,T$ con $T=32$, $\bm{x}_t \in \R^F$ ($F=15$) son las características calculadas con el Algoritmo~\ref{alg:variables} y $\bm{s} \in \R^S$ ($S=48$) son las variables conocidas al inicio del curso. El modelo estima
+\begin{equation}
+\hat{y}^{(n)}_t = P\!\left(y_n = 1 \mid \bm{s}^{(n)}, \bm{x}^{(n)}_1, \dots, \bm{x}^{(n)}_t\right), \qquad t \in \mathcal{A}_n.
+\label{eq:objetivo}
+\end{equation}
+La Tabla~\ref{tab:simbolos} resume la notación.
+
+\begin{table}[H]
+\centering
+\caption{Notación del modelo.}
+\label{tab:simbolos}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Símbolo & Significado \\
+\midrule
+$n$ & Matrícula (estudiante $\times$ módulo $\times$ presentación) \\
+\midrule
+$y_n\in\{0,1\}$ & Desenlace final: 1 = en riesgo (\textit{Withdrawn} o \textit{Fail}), 0 = \textit{Pass} o \textit{Distinction} \\
+\midrule
+$t=1,\dots,T$ & Semana de corte en la que se predice; $T=32$ \\
+\midrule
+$\bm{s}^{(n)}\in\R^{48}$ & Variables estáticas de la matrícula, conocidas al inicio del curso (región, educación previa, edad, créditos, módulo, etc.) \\
+\midrule
+$\bm{x}^{(n)}_t\in\R^{15}$ & Variables dinámicas de la semana $t$ (clics, entregas y notas, Tabla~\ref{tab:features}); $\bm{x}^{(n)}_1,\dots,\bm{x}^{(n)}_t$ es el historial observado hasta $t$ \\
+\midrule
+$L_n$ & Última semana en la que la matrícula sigue activa ($L_n=T$ si no se retira) \\
+\midrule
+$\mathcal{A}_n=\{F_n,\dots,L_n\}$ & Semanas en las que la matrícula está activa y se evalúa; $F_n$ es la primera semana tras la matrícula (Sección~\ref{sec:d2}) \\
+\midrule
+$\bm{e}_t,\ \bm{h}_t\in\R^{d}$ & Representación de la semana $t$ a la entrada y a la salida de los bloques; $d=64$ \\
+\midrule
+$z^{(n)}_t$ & Logit: salida del modelo antes de la sigmoide \\
+\midrule
+$\hat{y}^{(n)}_t=\sigma(z^{(n)}_t)$ & Probabilidad estimada de riesgo en el corte $t$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Proyección de entrada}
+\begin{equation}
+\bm{e}_t = W_{in}\,\bm{x}_t + W_s\,\bm{s} + \bm{p}_t, \qquad W_{in}\in\R^{d\times F},\; W_s\in\R^{d\times S},\; \bm{p}_t\in\R^{d},
+\end{equation}
+donde $\bm{p}_t$ es un \textit{embedding} aprendido de la semana del curso y $d=64$. La proyección de las variables estáticas se suma a todas las semanas. Una suma de proyecciones por canal, $W_x x_t + W_a a_t + W_\delta \delta_t$, es exactamente $[W_x \,|\, W_a \,|\, W_\delta]\,[x_t; a_t; \delta_t]$; es decir, equivale a una proyección lineal de los canales concatenados.
+
+\subsubsection{Bloques de atención causal}
+Sobre $E=[\bm{e}_1;\dots;\bm{e}_T]$ se aplican $N=2$ bloques Transformer con prenormalización (Sección~\ref{sec:transformer}), cada uno con atención causal multi-cabeza (ecuación~\ref{eq:atencion}, $h=4$ cabezas, $d_k=16$) y una red \textit{feed-forward} de 128 unidades con activación GELU. Como la diagonal nunca se enmascara, ninguna fila de puntajes queda totalmente en $-\infty$. Las semanas inactivas se tratan de dos maneras distintas (Sección~\ref{sec:d2}):
+\begin{itemize}
+  \item \textbf{Semanas posteriores al retiro.} Forman el final de la secuencia, de modo que la máscara causal impide que influyan en las semanas activas.
+  \item \textbf{Semanas anteriores a la matrícula} (93 matrículas tardías, 289 pares matrícula--semana). Preceden a las semanas activas y no se enmascaran explícitamente en la atención: una semana activa puede atender a ellas. Sus variables dinámicas valen 0 tras la normalización, es decir, la media del entrenamiento, sea cual sea el dato crudo; su representación solo contiene la proyección de las variables estáticas, que se suma igual en todas las semanas, el \textit{embedding} de la semana, que corresponde al calendario público del curso, y los sesgos aprendidos. No aportan, por tanto, información de la matrícula que no estuviera disponible en el corte, aunque sí funcionan como un historial neutro. En LSTM y GRU sucede lo mismo: la red procesa esas semanas como pasos con entradas neutras antes de la primera semana activa, y en los modelos tabulares la media y el máximo hasta el corte incluyen esas semanas con el valor neutro. Una prueba automática verifica que las entradas de las semanas inactivas son idénticas aunque el dato crudo cambie (Tabla~\ref{tab:pruebas}). Enmascarar explícitamente esas posiciones en los tres modelos secuenciales sería una mejora de implementación (Sección~\ref{sec:limitaciones}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>={Stealth[length=1.8mm]}, font=\footnotesize,
+  bx/.style={draw, rounded corners=2pt, minimum width=1.45cm, minimum height=5.5mm, fill=white, inner sep=1pt},
+  bl/.style={draw=acento, fill=acento!10, rounded corners=3pt}]
+\foreach \t/\lab in {1/1,2/2,3/3,5/t} {
+  \pgfmathsetmacro{\x}{(\t-1)*2.1}
+  \node[bx] (x\t) at (\x,0) {$\bm{x}_{\lab}\in\R^{15}$};
+  \node[bx, fill=gray!8] (lin\t) at (\x,1.0) {$W_{in}\bm{x}_{\lab}$};
+  \node[draw, circle, inner sep=0pt, minimum size=4.5mm] (sum\t) at (\x,1.9) {$+$};
+  \node[bx, fill=acento!8] (h1\t) at (\x,3.2) {bloque 1};
+  \node[bx, fill=acento!8] (h2\t) at (\x,4.4) {bloque 2};
+  \node[bx, fill=gray!8] (head\t) at (\x,5.5) {LN, $\bm{w}^\top\!\cdot+b$};
+  \node[bx, fill=orange!15] (y\t) at (\x,6.5) {$\hat{y}_{\lab}=\sigma(z_{\lab})$};
+  \draw[->] (x\t) -- (lin\t); \draw[->] (lin\t) -- (sum\t); \draw[->] (sum\t) -- (h1\t);
+  \draw[->] (h1\t) -- (h2\t); \draw[->] (h2\t) -- (head\t); \draw[->] (head\t) -- (y\t);
+}
+\node at (6.3,0) {$\cdots$}; \node at (6.3,3.2) {$\cdots$}; \node at (6.3,6.5) {$\cdots$};
+% atención causal: líneas desde el pasado
+\foreach \a/\b in {1/2,1/3,2/3,1/5,2/5,3/5} {\draw[acento!70, ->, thin] (h1\a.north east) to[bend left=12] (h2\b.south west);}
+% estáticas y posición
+\node[bx, fill=gray!8, minimum width=2.4cm] (st) at (-3.2,1.9) {$W_s\bm{s}$, $\bm{s}\in\R^{48}$};
+\node[bx, fill=gray!8, minimum width=2.4cm] (pe) at (-3.2,1.1) {$\bm{p}_t$ (semana)};
+\draw[->, gray] (st.east) -- (sum1.west);
+\draw[->, gray] (pe.east) -- ++(0.35,0) |- (sum1.south west);
+\node[gray, font=\scriptsize, align=left] at (-3.2,2.55) {se suman en\\todas las semanas};
+% pérdida
+\draw[decorate, decoration={brace, amplitude=4pt}] (-0.75,7.0) -- (8.55,7.0) node[midway, above=4pt, align=center] {pérdida en todas las semanas activas $t\in\mathcal{A}_n$ (ecuación~\ref{eq:perdida})};
+\node[acento, font=\scriptsize, align=left, anchor=west] at (9.35,3.8) {atención causal:\\cada semana atiende\\solo a semanas $\le t$};
+\end{tikzpicture}}
+\caption{Arquitectura del CMH-Transformer. Cada semana se proyecta a $d=64$ dimensiones y recibe la proyección de las variables estáticas y el \textit{embedding} de la semana. Dos bloques de atención causal (líneas azules: solo hacia el pasado) producen un estado por semana, del que sale una probabilidad de riesgo semanal. La pérdida se calcula en todas las semanas en que la matrícula sigue activa.}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsubsection{Salida multi-horizonte y función de pérdida}
+Cada semana produce un logit
+\begin{equation}
+z_t = \bm{w}^{\top}\mathrm{LN}(\bm{h}_t) + b,\qquad \hat{y}_t = \sigma(z_t)=\frac{1}{1+e^{-z_t}},
+\end{equation}
+donde $\bm{h}_t\in\R^{64}$ es la representación de la semana $t$ que sale del último bloque, $\mathrm{LN}$ es la normalización de capa (Sección~\ref{sec:entrenamiento-teoria}), $\bm{w}\in\R^{64}$ es el vector de pesos de la capa de salida y $b\in\R$ su sesgo (un número que desplaza el logit), ambos aprendidos. La sigmoide $\sigma$ convierte el logit en una probabilidad entre 0 y 1. Como $\bm{w}$ y $b$ son los mismos para todas las semanas, un único modelo produce las 32 predicciones. La pérdida promedia la entropía cruzada ponderada sobre todas las semanas activas:
+\begin{equation}
+\mathcal{L} = \frac{1}{\sum_n |\mathcal{A}_n|}\sum_{n}\sum_{t\in\mathcal{A}_n}
+-\Big[p_w\, y_n \log\sigma\big(z^{(n)}_t\big) + (1-y_n)\log\big(1-\sigma(z^{(n)}_t)\big)\Big],
+\qquad p_w = \frac{n_{neg}}{n_{pos}}.
+\label{eq:perdida}
+\end{equation}
+El signo negativo afecta a los dos términos: ambos logaritmos son negativos, de modo que cada sumando es no negativo y la pérdida se minimiza. Para $y_n=1$ el término es $-p_w\log\sigma(z)$ y para $y_n=0$ es $-\log(1-\sigma(z))$. El factor $p_w$ compensa el desbalance de clases ponderando solo la clase positiva. Es exactamente la función que calcula \texttt{BCEWithLogitsLoss} de PyTorch con \texttt{pos\_weight} $=p_w$, que es la implementación usada en el código (\texttt{cmh/losses.py}), y una prueba automática verifica que las semanas posteriores al retiro no contribuyen a ella.
+
+La variante de ``último paso'' calcula la pérdida únicamente en la última semana activa $t=L_n$ de cada matrícula. El modelo sigue procesando todo el historial anterior para producir esa predicción, pero las salidas de los cortes intermedios no reciben supervisión directa. Comparar ambas variantes, con la misma arquitectura, aísla el efecto de la supervisión semanal; la misma comparación se repite con LSTM y GRU para saber si el efecto depende de la arquitectura (PI6).
+
+\subsubsection{Componentes estándar y adaptaciones}\label{sec:componentes}
+Aplicar un Transformer a un problema distinto no constituye por sí mismo una arquitectura nueva. La Tabla~\ref{tab:componentes} separa lo que el CMH-Transformer toma sin cambios de la literatura de lo que adapta a OULAD.
+
+\begin{table}[H]
+\centering
+\caption{Componentes del CMH-Transformer: estándar frente a adaptación propia.}
+\label{tab:componentes}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Componente & Origen & Detalle \\
+\midrule
+Atención multi-cabeza con máscara causal & Estándar & \textcite{Vaswani2017}; se implementa desde cero para poder verificar la causalidad \\
+\midrule
+Bloque \textit{pre-LN}, FFN con GELU, residuales & Estándar & \textcite{Xiong2020} \\
+\midrule
+\textit{Embedding} de posición aprendido & Estándar & Aquí la posición es la semana del curso \\
+\midrule
+Entropía cruzada ponderada & Estándar & Equivale a \texttt{BCEWithLogitsLoss} con \texttt{pos\_weight} \\
+\midrule
+Proyección de variables estáticas sumada en cada semana & Adaptación & Permite usar la información de matrícula desde la semana 1 sin alargar la secuencia \\
+\midrule
+Entrada con variables causales semanales (intensidad relativa, racha, evaluaciones con retraso) & Adaptación & Construidas con el Algoritmo~\ref{alg:variables} \\
+\midrule
+Supervisión en todas las semanas activas con máscara de cohorte & Adaptación & La pérdida usa solo las semanas $t\in\mathcal{A}_n$; también se aplica a LSTM y GRU \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Redes recurrentes y modelos tabulares}\label{sec:modelos-rnn-tab}
+La misma información de cada matrícula se representa de dos maneras, según la familia de modelos. La Figura~\ref{fig:entradas} muestra ambas, y la Tabla~\ref{tab:impl-modelos} resume la implementación de los cinco modelos.
+
+\paragraph{LSTM y GRU.} Son unidireccionales (causales: la salida de la semana $t$ solo depende de las semanas $1..t$), de una capa y 64 unidades ocultas (Secciones~\ref{sec:lstm} y~\ref{sec:gru}). En cada semana reciben el vector $[\bm{x}_t;\bm{s}]$ de $15+48=63$ variables: las dinámicas de la semana y las estáticas repetidas en todas las semanas. El estado oculto inicial es cero. Como la red tiene una sola capa, el \textit{dropout} de 0.3 no se aplica dentro de la celda, sino a la salida $\bm{h}_t$ antes de la capa lineal que produce el logit $z_t$. Usan la misma pérdida de la ecuación~\eqref{eq:perdida} y el mismo entrenamiento que el CMH (Algoritmo~\ref{alg:entrenamiento}).
+
+\paragraph{Regresión logística y \textit{gradient boosting}.} Siguen el enfoque de un modelo por corte (Sección~\ref{sec:corte}). Para la semana $t$ se construye, por matrícula, el vector
+\begin{equation}
+\bm{u}_t = \big[\,\mathrm{media}(\bm{x}_{1..t}),\;\bm{x}_t,\;\max(\bm{x}_{1..t}),\;\bm{s}\,\big]\in\R^{15+15+15+48}=\R^{93},
+\label{eq:vector-tabular}
+\end{equation}
+que resume el historial hasta $t$ con su media, su valor actual y su máximo, y se entrena un clasificador con las matrículas de entrenamiento activas en $t$. Se usan \texttt{LogisticRegression} (Sección~\ref{sec:logreg}) e \texttt{HistGradientBoostingClassifier} (Sección~\ref{sec:gb}) de scikit-learn; sus valores efectivos se listan en la Tabla~\ref{tab:hiper-efectivos} del Anexo~\ref{anx:reproducibilidad}. Con 93 coeficientes y un intercepto por corte, las 11 regresiones logísticas suman 1\,034 parámetros.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  bx/.style={draw=gray!70, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.9cm, fill=white},
+  fl/.style={-{Stealth[length=2mm]}, gray!70, line width=0.6pt}]
+% (a) recurrentes
+\node[font=\small\bfseries] at (2.6,6.2) {(a) LSTM y GRU (cada semana $t$)};
+\node[bx, fill=acento!10, minimum width=2.4cm] (xd) at (1.2,5.0) {15 variables\\dinámicas $\bm{x}_t$};
+\node[bx, fill=gray!10, minimum width=2.4cm] (xs) at (4.0,5.0) {48 variables\\estáticas $\bm{s}$};
+\node[bx, minimum width=5.2cm] (cat) at (2.6,3.7) {concatenación: vector de 63 variables};
+\node[bx, fill=acento!10, minimum width=5.2cm] (rnn) at (2.6,2.5) {LSTM o GRU, 1 capa, 64 unidades $\rightarrow \bm{h}_t$};
+\node[bx, minimum width=5.2cm] (lin) at (2.6,1.3) {\textit{dropout} 0.3 y capa lineal $\rightarrow z_t$};
+\node[bx, fill=orange!15, minimum width=5.2cm] (out) at (2.6,0.1) {$\hat{y}_t=\sigma(z_t)$: riesgo en la semana $t$};
+\draw[fl] (xd) -- (cat.north -| xd); \draw[fl] (xs) -- (cat.north -| xs);
+\draw[fl] (cat) -- (rnn); \draw[fl] (rnn) -- (lin); \draw[fl] (lin) -- (out);
+\draw[fl, acento] (rnn.west) -- ++(-0.4,0) node[left, font=\scriptsize, align=right] {$\bm{h}_t$ pasa\\a la semana $t+1$};
+% (b) tabulares
+\node[font=\small\bfseries] at (11.0,6.2) {(b) Modelos tabulares (un modelo por corte $t$)};
+\node[bx, minimum width=7.6cm] (hist) at (11.0,5.0) {historial disponible hasta la semana $t$: $\bm{x}_1,\dots,\bm{x}_t$};
+\node[bx, fill=acento!10, minimum width=1.75cm] (m1) at (8.15,3.7) {media\\15};
+\node[bx, fill=acento!10, minimum width=1.75cm] (m2) at (10.05,3.7) {actual $\bm{x}_t$\\15};
+\node[bx, fill=acento!10, minimum width=1.75cm] (m3) at (11.95,3.7) {máximo\\15};
+\node[bx, fill=gray!10, minimum width=1.75cm] (m4) at (13.85,3.7) {estáticas\\48};
+\node[bx, minimum width=7.6cm] (vec) at (11.0,2.5) {vector $\bm{u}_t$ de 93 variables (ecuación~\ref{eq:vector-tabular})};
+\node[bx, minimum width=3.6cm] (lr) at (9.0,1.3) {regresión logística};
+\node[bx, minimum width=3.6cm] (gb) at (13.0,1.3) {\textit{gradient boosting}};
+\node[bx, fill=orange!15, minimum width=7.6cm] (out2) at (11.0,0.1) {probabilidad de riesgo en el corte $t$};
+\foreach \m in {m1,m2,m3} {\draw[fl] (hist.south -| \m) -- (\m);}
+\foreach \m in {m1,m2,m3,m4} {\draw[fl] (\m) -- (vec.north -| \m);}
+\draw[fl] (vec.south -| lr) -- (lr); \draw[fl] (vec.south -| gb) -- (gb);
+\draw[fl] (lr) -- (out2.north -| lr); \draw[fl] (gb) -- (out2.north -| gb);
+\end{tikzpicture}}
+\caption{Entradas de los modelos que no son el CMH-Transformer. (a) Las redes recurrentes procesan semana a semana las 63 variables y pasan su estado a la semana siguiente; un solo modelo produce las 32 predicciones. (b) Los modelos tabulares resumen el historial hasta el corte en un vector de 93 variables; se entrena un modelo distinto para cada uno de los 11 cortes. El CMH-Transformer recibe las 15 dinámicas por semana y las 48 estáticas por separado (Figura~\ref{fig:arquitectura}).}
+\label{fig:entradas}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Implementación de los cinco modelos en la comparación principal.}
+\label{tab:impl-modelos}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} *{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Característica & CMH & LSTM & GRU & Reg. logística & \textit{Grad. boosting} \\
+\midrule
+Fundamento & \parencite{Vaswani2017} & \parencite{Hochreiter1997} & \parencite{Cho2014} & \parencite{Cox1958} & \parencite{Friedman2001} \\
+\midrule
+Librería & PyTorch & PyTorch & PyTorch & scikit-learn & scikit-learn \\
+\midrule
+Entrada & $32\times15$ y 48 & $32\times63$ & $32\times63$ & 93 por corte & 93 por corte \\
+\midrule
+Dimensión interna & 64 & 64 & 64 & -- & -- \\
+\midrule
+\textit{Dropout} & 0.2 & 0.3 & 0.3 & -- & -- \\
+\midrule
+Parámetros & 73\,345 & 33\,089 & 24\,833 & 94 por corte & 77\,165 nodos$^{*}$ \\
+\midrule
+Entrenamientos por semilla & 1 & 1 & 1 & 11 & 11 \\
+\midrule
+Salida & riesgo en las 32 semanas & riesgo en las 32 semanas & riesgo en las 32 semanas & riesgo por corte & riesgo por corte \\
+\bottomrule
+\end{tabularx}
+\par\smallskip{\footnotesize $^{*}$ Nodos de los árboles de los 11 modelos (semilla 0); no son parámetros ajustados por gradiente.\par}
+\end{table}
+
+\paragraph{Cortes evaluados.} Las métricas de todos los modelos se calculan en las mismas 11 semanas de corte: 2, 4, 6, 8, 10, 12, 16, 20, 24, 28 y 32. Son quincenales hasta la semana 12, donde se concentra el interés de la alerta temprana, y cada cuatro semanas después. Los modelos secuenciales producen una predicción en las 32 semanas con un solo entrenamiento, mientras que los tabulares necesitan un modelo por corte; por eso se entrenan solo en los 11 cortes evaluados. La comparación de rendimiento es justa porque todos se miden en los mismos cortes y con las mismas matrículas. En el costo, en cambio, los tabulares tienen ventaja: cubrir las 32 semanas les exigiría unos 32/11 $\approx$ 2.9 veces más tiempo.
+
+\begin{table}[H]
+\centering
+\caption{Modelos y variantes evaluados. La variante sin \textit{embedding} de semana del Transformer y el prototipo inicial se documentan en el Anexo~\ref{anx:desarrollo}.}
+\label{tab:modelos}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{1.7cm}@{}}
+\toprule
+Modelo & Descripción & Pérdida & Pregunta \\
+\midrule
+CMH-Transformer & Atención causal con \textit{embedding} de semana y variables estáticas & Todas las semanas activas & PI1--PI5 \\
+\midrule
+LSTM, GRU & Recurrentes unidireccionales & Todas las semanas activas & PI1--PI5 \\
+\midrule
+Regresión logística, \textit{gradient boosting} & Un modelo por corte sobre agregados & --- & PI1--PI5 \\
+\midrule
+CMH, LSTM y GRU con pérdida en el último paso & Misma arquitectura; la pérdida se calcula solo en $t=L_n$ & Último paso & PI6 \\
+\midrule
+Los cinco modelos con seis combinaciones de familias de variables & Actividad; con o sin entregas y notas; con o sin estáticas & Igual que su modelo & PI7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ejemplo: de la matrícula a la predicción}\label{sec:ej-prediccion}
+Para cerrar el recorrido de la Estudiante~A (Tablas~\ref{tab:ej-info} a~\ref{tab:ej-recorrido}), esta sección muestra cómo su matrícula llega a cada modelo y qué probabilidad recibe.
+
+\paragraph{Entradas.} Para el CMH, la matrícula es una matriz de $32\times15$ variables dinámicas más un vector de 48 estáticas; para LSTM y GRU, una matriz de $32\times63$ (Figura~\ref{fig:entradas}a). Para los modelos tabulares, en la semana 4 la variable $\log(1+\text{clics})$ aporta tres de las 93 entradas (antes de normalizar): la media de las semanas 1 a 4, $(3.970+3.296+2.565+1.792)/4=2.906$; el valor de la semana 4, $1.792$; y el máximo, $3.970$ (Tabla~\ref{tab:ej-semanal}). Las otras 14 variables dinámicas se resumen igual, y las 48 estáticas completan el vector.
+
+\paragraph{Predicciones.} La Tabla~\ref{tab:ej-prediccion} muestra la probabilidad de riesgo que le asigna cada modelo en la prueba, promediada entre las 10 semillas de la comparación principal (valores reales, no ilustrativos). En las primeras semanas todos los modelos le asignan un riesgo bajo (0.16 a 0.25 en la semana 4): su actividad cae, pero entregó la primera tarea dos semanas antes de la fecha límite y obtuvo 100. Desde la semana 8, cuando la fecha límite de la TMA~2 vence sin entrega, \textit{gradient boosting} sube a 0.76 y en la semana 12 a 0.87; los modelos secuenciales lo hacen más tarde, y al final del curso todos le asignan un riesgo de 0.94 o más. El ejemplo ilustra por qué la predicción temprana es difícil: en la semana 4 esta matrícula, que terminará en \textit{Fail}, todavía no se distingue de una que aprueba.
+
+\begin{table}[H]
+\centering
+\caption{Probabilidad de riesgo asignada a la Estudiante~A (media de las 10 semillas de la comparación principal; matrícula de prueba de 2014J). Su desenlace real es \textit{Fail} ($y_n=1$).}
+\label{tab:ej-prediccion}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Modelo & Semana 2 & Semana 4 & Semana 8 & Semana 12 & Semana 32 \\
+\midrule
+CMH-Transformer & 0.277 & 0.161 & 0.234 & 0.219 & 0.990 \\
+\midrule
+LSTM & 0.325 & 0.242 & 0.218 & 0.331 & 0.966 \\
+\midrule
+GRU & 0.264 & 0.171 & 0.168 & 0.287 & 0.977 \\
+\midrule
+Regresión logística & 0.340 & 0.176 & 0.249 & 0.217 & 0.941 \\
+\midrule
+\textit{Gradient boosting} & 0.389 & 0.251 & 0.758 & 0.870 & 0.994 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Entrenamiento}\label{sec:entrenamiento}
+Todos los modelos secuenciales se entrenan con el Algoritmo~\ref{alg:entrenamiento}. La parada temprana usa el ROC-AUC medio de validación en los cortes evaluados, de modo que el semestre de prueba nunca interviene en el entrenamiento.
+
+
+% ----------------------------------------------------------------------------
+\section{Algoritmos y procedimientos principales}\label{sec:algoritmos}
+Esta sección reúne los algoritmos que implementan las etapas del pipeline (la construcción de las variables al corte, la máscara de cohorte, la partición y el entrenamiento de los modelos secuenciales) y la auditoría que comprueba el procesamiento completo.
+
+\begin{algorithm}[H]
+\caption{Construcción de las variables semanales disponibles al corte}
+\label{alg:variables}
+\begin{algorithmic}[1]
+\Require clics $C=\{(n,\text{día},\text{tipo},k)\}$, entregas $S=\{(n,\text{día\_entrega},\text{nota})\}$, fechas límite $D$, retraso de notas $\Delta=14$, semanas $T=32$
+\Ensure tensor $X\in\R^{N\times T\times F}$
+\For{$t=1$ \textbf{to} $T$}
+  \State $\tau \gets 7t$ \Comment{fin de la semana $t$ (día exclusivo)}
+  \State $C_t \gets \{c\in C : \text{día}(c)<\tau\}$ \Comment{truncar \emph{antes} de agregar}
+  \State $S_t \gets \{s\in S : \text{día\_entrega}(s)<\tau\}$
+  \State $N_t \gets \{s\in S : \text{día\_entrega}(s)+\Delta<\tau\}$ \Comment{notas ya publicadas}
+  \State $D_t \gets \{d\in D : d<\tau\}$ \Comment{fechas límite vencidas}
+  \For{cada matrícula $n$}
+    \State $X[n,t,\text{clics}] \gets$ agregados semanales de $C_t$ en la semana $t$ (por tipo, total, días activos)
+    \State $X[n,t,a] \gets \ell_t - \mathrm{media}(\ell_1..\ell_{t-1})$;\quad $X[n,t,\delta]\gets\log(1+\text{racha}_t)$
+    \State $X[n,t,\text{eval}] \gets$ entregas$(S_t)/|D_t|$, tardías$(S_t)$, media de notas$(N_t)$
+  \EndFor
+\EndFor
+\State \Return $X$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Máscara de cohorte activa (versión corregida)}
+\label{alg:cohorte}
+\begin{algorithmic}[1]
+\Require día de matrícula $r_n$ (si falta, se asume anterior al inicio), día de baja $u_n$ (vacío si no se retiró), semanas $T$
+\Ensure máscara $\mathrm{alive}\in\{0,1\}^{N\times T}$
+\For{cada matrícula $n$ y cada semana $t=1..T$}
+  \State $\mathit{matriculada} \gets r_n < 7t$ \Comment{ya existía al cierre de la semana}
+  \State $\mathit{sin\_baja} \gets (u_n \text{ vacío}) \vee (u_n \ge 7t)$ \Comment{todavía no se había retirado}
+  \State $\mathrm{alive}[n,t]\gets \mathit{matriculada}\wedge \mathit{sin\_baja}$ \Comment{bloque contiguo de semanas}
+\EndFor
+\State descartar las matrículas sin ninguna semana activa (3\,397 bajas antes del día 7 y una matrícula de un solo día)
+\State \Return $\mathrm{alive}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Partición temporal disjunta por estudiante}
+\label{alg:particion}
+\begin{algorithmic}[1]
+\Require matrículas con presentación $p_n$ y estudiante $e_n$; presentación de prueba $p^\star=$ 2014J; fracción de validación $v$; semilla $s$
+\Ensure índices de entrenamiento, validación y prueba
+\State $\mathcal{P} \gets \{n : p_n = p^\star\}$ \Comment{prueba}
+\State $E^\star \gets \{e_n : n\in\mathcal{P}\}$
+\State $\mathcal{R} \gets \{n : p_n \ne p^\star \wedge e_n\notin E^\star\}$ \Comment{sin estudiantes de prueba}
+\State repartir los \emph{estudiantes} de $\mathcal{R}$ en entrenamiento y validación (fracción $v$), estratificando por $y$, con semilla $s$
+\State ajustar la normalización solo con las semanas activas del entrenamiento
+\State \Return $\mathcal{E}, \mathcal{V}, \mathcal{P}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Entrenamiento de un modelo secuencial con supervisión en todas las semanas activas}
+\label{alg:entrenamiento}
+\begin{algorithmic}[1]
+\Require entrenamiento $\mathcal{E}$ y validación $\mathcal{V}$ normalizados, máscara $\mathrm{alive}$, épocas máximas 40, paciencia 6, semilla $s$
+\Ensure modelo $f_\theta$ con el mejor AUC de validación
+\State fijar la semilla $s$; $p_w \gets n_{neg}/n_{pos}$ en $\mathcal{E}$; $\text{mejor}\gets-\infty$; $\text{espera}\gets 0$
+\For{época $=1$ \textbf{to} 40}
+  \For{cada lote $B\subset\mathcal{E}$ de 128 matrículas}
+    \State $Z \gets f_\theta(X_B, \bm{s}_B)$ \Comment{logits $[|B|\times T]$}
+    \State $\mathcal{L}\gets$ media de $\mathrm{BCE}_{p_w}(Z[n,t], y_n)$ sobre los pares con $\mathrm{alive}[n,t]=1$
+    \State actualizar $\theta$ con AdamW; recortar la norma del gradiente a 1.0
+  \EndFor
+  \State $a \gets$ media del ROC-AUC de validación en los cortes evaluados (solo matrículas activas)
+  \If{$a>\text{mejor}$} \State $\text{mejor}\gets a$; guardar $\theta$; $\text{espera}\gets0$
+  \Else \State $\text{espera}\gets\text{espera}+1$; \textbf{si} $\text{espera}=6$ \textbf{terminar}
+  \EndIf
+\EndFor
+\State \Return $f_\theta$ con los parámetros guardados
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Auditoría del procesamiento completo}\label{sec:auditoria}
+Las pruebas automáticas verifican cada función por separado sobre datos sintéticos (Sección~\ref{sec:verificacion}). La auditoría amplía esa verificación al procesamiento completo con los datos reales: reconstruye las variables desde los CSV de OULAD y comprueba cada regla del protocolo. Adapta la idea de LEAP de registrar la procedencia temporal de cada variable y detener la ejecución si se excede el corte \parencite{Le2026}, y añade pruebas de perturbación. Las pruebas son:
+\begin{enumerate}
+  \item \textbf{Cortar primero = cortar después.} Para los cortes 2, 4, 8, 12 y 16 se truncan los CSV en el día del corte (clics y entregas anteriores, notas aún no publicadas eliminadas, retiros futuros desconocidos) y se recalculan las variables. Las celdas anteriores al corte deben coincidir con las del procesamiento completo.
+  \item \textbf{Perturbaciones del futuro.} Se añaden clics y entregas posteriores al día 56 y se modifican las notas entregadas antes de ese día pero aún no publicadas. Las variables anteriores al corte no deben cambiar.
+  \item \textbf{Procedencia temporal.} Para cada registro de clics, entregas y notas se comprueba que su fecha de disponibilidad es anterior al fin de la semana a la que se asigna; que el examen final no entra en ninguna variable, y que la fecha de matrícula, usada como variable estática, es anterior al corte.
+  \item \textbf{Identificadores.} Ningún estudiante aparece en dos de los conjuntos de entrenamiento, validación y prueba, en las tres particiones temporales y 10 semillas.
+  \item \textbf{Ajuste solo con entrenamiento.} Las medias y desviaciones de la normalización coinciden con las del entrenamiento, y la imputación es una regla fija.
+  \item \textbf{Calendario.} Las presentaciones de entrenamiento terminaron antes de la de prueba, con el margen indicado en la Sección~\ref{sec:particiones}.
+  \item \textbf{Violación deliberada.} Se repite la prueba 1 con las variantes con fuga del experimento de la Sección~\ref{sec:exp-fuga}. La auditoría debe detectar la violación.
+\end{enumerate}
+Cada prueba registra la regla, el número de casos comprobados, los incumplimientos y el resultado. Las ejecuciones con fuga deliberada quedan identificadas como diagnósticas: la auditoría registra sus violaciones y no se desactiva.
+
+% ----------------------------------------------------------------------------
+\section{Consideraciones finales}
+La propuesta recibe los registros crudos de OULAD y produce, para cada matrícula activa y cada semana, una probabilidad de riesgo calculada solo con la información disponible al corte, evaluada en un semestre posterior y con estudiantes disjuntos. Las decisiones D1 a D4 la definen; los algoritmos de este capítulo la implementan; y la auditoría comprueba que el procesamiento completo cumple sus reglas. El Capítulo~\ref{cap:resultados} describe los experimentos que la ponen a prueba y sus resultados.

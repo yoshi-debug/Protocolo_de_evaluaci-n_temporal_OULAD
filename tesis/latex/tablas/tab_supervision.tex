@@ -1,0 +1,32 @@
+\begin{table}[H]
+\centering
+\caption{Supervisión en todas las semanas activas frente a solo la última, en los tres modelos secuenciales (media de 10 semillas). $\Delta$ = todas $-$ última. * = significativo por Wilcoxon pareado por semilla con corrección de Holm sobre las tres semanas.}
+\label{tab:supervision}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l ccc ccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{ECE} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Modelo & Supervisión & Sem.~4 & Sem.~8 & Sem.~12 & Sem.~4 & Sem.~8 & Sem.~12 \\
+\midrule
+\multirow{3}{*}{CMH-Transformer} & Todas las semanas & 0.746 & 0.784 & 0.811 & 0.057 & 0.064 & 0.064 \\
+\cmidrule(lr){2-8}
+ & Último paso & 0.656 & 0.733 & 0.749 & 0.585 & 0.603 & 0.625 \\
+\cmidrule(lr){2-8}
+ & $\Delta$ & +0.090* & +0.050* & +0.062* & $-$0.528 & $-$0.539 & $-$0.561 \\
+\midrule
+\multirow{3}{*}{LSTM} & Todas las semanas & 0.744 & 0.785 & 0.806 & 0.068 & 0.045 & 0.074 \\
+\cmidrule(lr){2-8}
+ & Último paso & 0.698 & 0.743 & 0.765 & 0.480 & 0.424 & 0.390 \\
+\cmidrule(lr){2-8}
+ & $\Delta$ & +0.046* & +0.042* & +0.041* & $-$0.412 & $-$0.380 & $-$0.316 \\
+\midrule
+\multirow{3}{*}{GRU} & Todas las semanas & 0.744 & 0.778 & 0.804 & 0.064 & 0.060 & 0.080 \\
+\cmidrule(lr){2-8}
+ & Último paso & 0.699 & 0.740 & 0.757 & 0.535 & 0.505 & 0.464 \\
+\cmidrule(lr){2-8}
+ & $\Delta$ & +0.045* & +0.038* & +0.047* & $-$0.472 & $-$0.445 & $-$0.384 \\
+\bottomrule
+\end{tabular}
+\end{table}

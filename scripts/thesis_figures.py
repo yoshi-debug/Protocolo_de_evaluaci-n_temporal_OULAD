@@ -27,7 +27,7 @@ import pandas as pd
 PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6", "#008300", "#e34948"]
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e1"
 NAMES = {
-    "cmh_transformer": "CMH-Transformer (propuesta)", "sakt_mod_replica": "Réplica SAKT Modificado",
+    "cmh_transformer": "CMH-Transformer", "sakt_mod_replica": "Prototipo inicial propio (inspirado en SAKT)",
     "lstm": "LSTM", "gru": "GRU", "logreg": "Regresión logística", "hgb": "Gradient Boosting",
     "transformer_last": "Pérdida solo último paso", "cmh_no_week_emb": "Sin embedding de semana",
     "cmh_no_static": "Sin variables estáticas", "cmh_clicks_only": "Solo clics",
@@ -115,18 +115,18 @@ def calibration(res_dir, models, week, out, n_bins=10):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
-    ap.add_argument("--out", default="tesis/figuras")
+    ap.add_argument("--out", default="tesis/latex/figuras")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tdir = os.path.join(a.results, "temporal")
     df = pd.read_csv(os.path.join(tdir, "metrics.csv"))
     summ = pd.read_csv(os.path.join(tdir, "summary.csv"))
     cohort(summ, os.path.join(a.out, "fig_cohorte.pdf"))
-    curves(df, ["cmh_transformer", "sakt_mod_replica", "lstm", "gru", "logreg", "hgb"],
+    curves(df, ["cmh_transformer", "lstm", "gru", "logreg", "hgb"],
            os.path.join(a.out, "fig_auc_principal.pdf"))
     curves(df, ["cmh_transformer", "transformer_last", "cmh_no_week_emb", "cmh_no_static", "cmh_clicks_only"],
            os.path.join(a.out, "fig_ablacion.pdf"))
-    calibration(tdir, ["cmh_transformer", "sakt_mod_replica", "transformer_last", "lstm", "logreg", "hgb"], 8,
+    calibration(tdir, ["cmh_transformer", "lstm", "gru", "logreg", "hgb"], 8,
                 os.path.join(a.out, "fig_calibracion_w8.pdf"))
     print(f"Figuras en {a.out}/")
 

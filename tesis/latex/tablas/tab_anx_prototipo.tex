@@ -1,0 +1,27 @@
+\begin{table}[H]
+\centering
+\caption{Prototipo inicial propio inspirado en SAKT frente al CMH-Transformer bajo el protocolo (partición temporal, 10 semillas; media $\pm$ d.e.). El prototipo difiere en varias decisiones a la vez (tres canales de clics, sin posición, sin estáticas y pérdida solo en el último paso), de modo que la diferencia mide su efecto conjunto.}
+\label{tab:anx-prototipo}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Métrica & Modelo & Sem.~4 & Sem.~8 & Sem.~12 \\
+\midrule
+ROC-AUC temporal & CMH-Transformer & 0.746 $\pm$ 0.001 & 0.784 $\pm$ 0.005 & 0.811 $\pm$ 0.004 \\
+\cmidrule(lr){2-5}
+ & Prototipo inicial & 0.629 $\pm$ 0.008 & 0.689 $\pm$ 0.009 & 0.696 $\pm$ 0.008 \\
+\midrule
+Brier & CMH-Transformer & 0.201 $\pm$ 0.004 & 0.186 $\pm$ 0.006 & 0.171 $\pm$ 0.007 \\
+\cmidrule(lr){2-5}
+ & Prototipo inicial & 0.522 $\pm$ 0.025 & 0.396 $\pm$ 0.048 & 0.350 $\pm$ 0.053 \\
+\midrule
+ECE & CMH-Transformer & 0.057 $\pm$ 0.028 & 0.064 $\pm$ 0.020 & 0.064 $\pm$ 0.017 \\
+\cmidrule(lr){2-5}
+ & Prototipo inicial & 0.521 $\pm$ 0.029 & 0.378 $\pm$ 0.067 & 0.325 $\pm$ 0.083 \\
+\midrule
+ROC-AUC aleatoria & CMH-Transformer & 0.762 $\pm$ 0.007 & 0.825 $\pm$ 0.005 & 0.851 $\pm$ 0.007 \\
+\cmidrule(lr){2-5}
+ & Prototipo inicial & 0.624 $\pm$ 0.019 & 0.667 $\pm$ 0.014 & 0.698 $\pm$ 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}

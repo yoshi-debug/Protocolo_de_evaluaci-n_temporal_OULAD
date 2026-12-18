@@ -1,0 +1,41 @@
+\begin{table}[H]
+\centering
+\caption{ROC-AUC en las cuatro condiciones del experimento de fuga (media $\pm$ d.e. entre 5 semillas, prueba = 2014J, cohorte activa). P0 es el protocolo completo; P1--P3 son controles diagnósticos.}
+\label{tab:fuga-auc}
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Modelo & Sem. & P0 & P1 (actividad) & P2 (evaluaciones) & P3 (ambas) \\
+\midrule
+CMH-Transformer & 4 & 0.746 $\pm$ 0.001 & 0.840 $\pm$ 0.001 & 0.894 $\pm$ 0.006 & 0.910 $\pm$ 0.008 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.783 $\pm$ 0.004 & 0.853 $\pm$ 0.002 & 0.882 $\pm$ 0.008 & 0.901 $\pm$ 0.006 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.812 $\pm$ 0.005 & 0.871 $\pm$ 0.002 & 0.873 $\pm$ 0.009 & 0.896 $\pm$ 0.007 \\
+\midrule
+LSTM & 4 & 0.744 $\pm$ 0.001 & 0.826 $\pm$ 0.002 & 0.905 $\pm$ 0.003 & 0.921 $\pm$ 0.002 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.786 $\pm$ 0.003 & 0.851 $\pm$ 0.001 & 0.882 $\pm$ 0.004 & 0.907 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.807 $\pm$ 0.004 & 0.867 $\pm$ 0.003 & 0.866 $\pm$ 0.005 & 0.901 $\pm$ 0.004 \\
+\midrule
+GRU & 4 & 0.744 $\pm$ 0.001 & 0.830 $\pm$ 0.003 & 0.892 $\pm$ 0.005 & 0.914 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.778 $\pm$ 0.003 & 0.844 $\pm$ 0.002 & 0.869 $\pm$ 0.008 & 0.893 $\pm$ 0.003 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.804 $\pm$ 0.004 & 0.865 $\pm$ 0.002 & 0.860 $\pm$ 0.010 & 0.887 $\pm$ 0.004 \\
+\midrule
+Regresión logística & 4 & 0.742 $\pm$ 0.001 & 0.822 $\pm$ 0.001 & 0.887 $\pm$ 0.001 & 0.898 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.775 $\pm$ 0.001 & 0.839 $\pm$ 0.001 & 0.914 $\pm$ 0.001 & 0.925 $\pm$ 0.001 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.813 $\pm$ 0.001 & 0.873 $\pm$ 0.001 & 0.907 $\pm$ 0.002 & 0.922 $\pm$ 0.002 \\
+\midrule
+\textit{Gradient boosting} & 4 & 0.747 $\pm$ 0.002 & 0.849 $\pm$ 0.001 & 0.918 $\pm$ 0.001 & 0.929 $\pm$ 0.002 \\
+\cmidrule(lr){2-6}
+ & 8 & 0.789 $\pm$ 0.004 & 0.861 $\pm$ 0.003 & 0.938 $\pm$ 0.002 & 0.942 $\pm$ 0.002 \\
+\cmidrule(lr){2-6}
+ & 12 & 0.812 $\pm$ 0.002 & 0.878 $\pm$ 0.002 & 0.923 $\pm$ 0.002 & 0.927 $\pm$ 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}

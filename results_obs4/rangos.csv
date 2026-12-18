@@ -1,0 +1,121 @@
+grupo,cond,week,model,auc,rank
+fuga,P0,4,cmh_transformer,0.7455042112141155,2
+fuga,P0,8,cmh_transformer,0.7833843320933929,3
+fuga,P0,12,cmh_transformer,0.8119821125972179,3
+fuga,P0,4,gru,0.7439690297260969,4
+fuga,P0,8,gru,0.7782727674221055,4
+fuga,P0,12,gru,0.8043554055035855,5
+fuga,P0,4,hgb,0.7466862036839758,1
+fuga,P0,8,hgb,0.7894762568098249,1
+fuga,P0,12,hgb,0.8120504948803001,2
+fuga,P0,4,logreg,0.741833631006398,5
+fuga,P0,8,logreg,0.7751613292709869,5
+fuga,P0,12,logreg,0.8126767951746487,1
+fuga,P0,4,lstm,0.744194610475968,3
+fuga,P0,8,lstm,0.7859098384309615,2
+fuga,P0,12,lstm,0.807486589301267,4
+fuga,P1,4,cmh_transformer,0.8402480238668428,2
+fuga,P1,8,cmh_transformer,0.8528513653474317,2
+fuga,P1,12,cmh_transformer,0.8714827289731393,3
+fuga,P1,4,gru,0.8304021377514621,3
+fuga,P1,8,gru,0.8440774003723247,4
+fuga,P1,12,gru,0.8650212032728664,5
+fuga,P1,4,hgb,0.849439253310669,1
+fuga,P1,8,hgb,0.8608855084526607,1
+fuga,P1,12,hgb,0.8778815787577239,1
+fuga,P1,4,logreg,0.8215624508931993,5
+fuga,P1,8,logreg,0.8394625504582128,5
+fuga,P1,12,logreg,0.8729612840620865,2
+fuga,P1,4,lstm,0.825758189516472,4
+fuga,P1,8,lstm,0.8505419976314397,3
+fuga,P1,12,lstm,0.8673459832321042,4
+fuga,P2,4,cmh_transformer,0.8936843186647879,3
+fuga,P2,8,cmh_transformer,0.8815354250050094,4
+fuga,P2,12,cmh_transformer,0.8727552430191861,3
+fuga,P2,4,gru,0.8921679591162534,4
+fuga,P2,8,gru,0.8685410222915264,5
+fuga,P2,12,gru,0.8603366109648732,5
+fuga,P2,4,hgb,0.9181884964631413,1
+fuga,P2,8,hgb,0.9381496628697772,1
+fuga,P2,12,hgb,0.9229722820557396,1
+fuga,P2,4,logreg,0.8869987842702752,5
+fuga,P2,8,logreg,0.9136017369870475,2
+fuga,P2,12,logreg,0.9069554206225175,2
+fuga,P2,4,lstm,0.904568309757685,2
+fuga,P2,8,lstm,0.8818709924575998,3
+fuga,P2,12,lstm,0.8664222576566066,4
+fuga,P3,4,cmh_transformer,0.9095658220857145,4
+fuga,P3,8,cmh_transformer,0.9013057534350974,4
+fuga,P3,12,cmh_transformer,0.896398164432212,4
+fuga,P3,4,gru,0.9138720421814082,3
+fuga,P3,8,gru,0.8925348123134309,5
+fuga,P3,12,gru,0.8870313741373899,5
+fuga,P3,4,hgb,0.9285328717087058,1
+fuga,P3,8,hgb,0.9420531418961156,1
+fuga,P3,12,hgb,0.9267045581227347,1
+fuga,P3,4,logreg,0.8984187622392534,5
+fuga,P3,8,logreg,0.9253123078648876,2
+fuga,P3,12,logreg,0.9219149274747178,2
+fuga,P3,4,lstm,0.9210527971964273,2
+fuga,P3,8,lstm,0.9069959659119128,3
+fuga,P3,12,lstm,0.9005020720878921,3
+cohorte,P0 (activas),4,cmh_transformer,0.7455042112141155,2
+cohorte,P0 (activas),8,cmh_transformer,0.7833843320933929,3
+cohorte,P0 (activas),12,cmh_transformer,0.8119821125972179,3
+cohorte,P0 (activas),4,gru,0.7439690297260969,4
+cohorte,P0 (activas),8,gru,0.7782727674221055,4
+cohorte,P0 (activas),12,gru,0.8043554055035855,5
+cohorte,P0 (activas),4,hgb,0.7466862036839758,1
+cohorte,P0 (activas),8,hgb,0.7894762568098249,1
+cohorte,P0 (activas),12,hgb,0.8120504948803001,2
+cohorte,P0 (activas),4,logreg,0.741833631006398,5
+cohorte,P0 (activas),8,logreg,0.7751613292709869,5
+cohorte,P0 (activas),12,logreg,0.8126767951746487,1
+cohorte,P0 (activas),4,lstm,0.744194610475968,3
+cohorte,P0 (activas),8,lstm,0.7859098384309615,2
+cohorte,P0 (activas),12,lstm,0.807486589301267,4
+cohorte,Todas las matrículas,4,cmh_transformer,0.7609630325436483,3
+cohorte,Todas las matrículas,8,cmh_transformer,0.7994977567306284,2
+cohorte,Todas las matrículas,12,cmh_transformer,0.8170618257245232,2
+cohorte,Todas las matrículas,4,gru,0.7649257216318522,2
+cohorte,Todas las matrículas,8,gru,0.7917703528040567,4
+cohorte,Todas las matrículas,12,gru,0.8017591581716743,4
+cohorte,Todas las matrículas,4,hgb,0.7596832296192084,5
+cohorte,Todas las matrículas,8,hgb,0.8029374686032813,1
+cohorte,Todas las matrículas,12,hgb,0.8249407445744984,1
+cohorte,Todas las matrículas,4,logreg,0.7677999229396697,1
+cohorte,Todas las matrículas,8,logreg,0.785479532244336,5
+cohorte,Todas las matrículas,12,logreg,0.7825172068398165,5
+cohorte,Todas las matrículas,4,lstm,0.760680091964374,4
+cohorte,Todas las matrículas,8,lstm,0.7986089301735433,3
+cohorte,Todas las matrículas,12,lstm,0.8039657542070398,3
+mezcla,E2 temporal,4,cmh_transformer,0.7515797476782603,1
+mezcla,E2 temporal,8,cmh_transformer,0.7825745175342982,3
+mezcla,E2 temporal,12,cmh_transformer,0.8106266163754505,3
+mezcla,E2 temporal,4,gru,0.7502839435725439,2
+mezcla,E2 temporal,8,gru,0.7781767609663941,4
+mezcla,E2 temporal,12,gru,0.8027092422646809,5
+mezcla,E2 temporal,4,hgb,0.7491720918948919,4
+mezcla,E2 temporal,8,hgb,0.7939381440184382,1
+mezcla,E2 temporal,12,hgb,0.81394512621758,2
+mezcla,E2 temporal,4,logreg,0.7452421124776242,5
+mezcla,E2 temporal,8,logreg,0.7779384922114101,5
+mezcla,E2 temporal,12,logreg,0.8173623200345782,1
+mezcla,E2 temporal,4,lstm,0.7502608762117451,3
+mezcla,E2 temporal,8,lstm,0.7856412021394958,2
+mezcla,E2 temporal,12,lstm,0.8035019975594672,4
+mezcla,E2 mezclado,4,cmh_transformer,0.754151807278847,2
+mezcla,E2 mezclado,8,cmh_transformer,0.8074370063055096,2
+mezcla,E2 mezclado,12,cmh_transformer,0.8312800439869042,3
+mezcla,E2 mezclado,4,gru,0.7509587127474341,4
+mezcla,E2 mezclado,8,gru,0.7934340031954639,5
+mezcla,E2 mezclado,12,gru,0.8152656885431069,4
+mezcla,E2 mezclado,4,hgb,0.7544514386115951,1
+mezcla,E2 mezclado,8,hgb,0.8182445727430978,1
+mezcla,E2 mezclado,12,hgb,0.8405170252244121,1
+mezcla,E2 mezclado,4,logreg,0.7538103174831242,3
+mezcla,E2 mezclado,8,logreg,0.7965310894810295,3
+mezcla,E2 mezclado,12,logreg,0.833426644315015,2
+mezcla,E2 mezclado,4,lstm,0.7495905054742953,5
+mezcla,E2 mezclado,8,lstm,0.7943109789243272,4
+mezcla,E2 mezclado,12,lstm,0.8145296780263683,5

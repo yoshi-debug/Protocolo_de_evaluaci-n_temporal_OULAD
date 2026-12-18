@@ -1,0 +1,27 @@
+\begin{table}[H]
+\centering
+\caption{Sensibilidad al momento en que se considera conocida una nota: ROC-AUC en las semanas 4 y 12 (media de las semillas 0--2, por lo que la fila del protocolo difiere levemente de la Tabla~\ref{tab:principal}, que usa 10 semillas) con LSTM, regresión logística (RL) y \textit{gradient boosting} (GB).}
+\label{tab:retraso}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l ccc ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{ROC-AUC semana 4} & \multicolumn{3}{c}{ROC-AUC semana 12} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Nota disponible & LSTM & RL & GB & LSTM & RL & GB \\
+\midrule
+0 días desde la entrega (como LEAP) & 0.746 & 0.737 & 0.746 & 0.812 & 0.815 & 0.813 \\
+\midrule
+7 días desde la entrega & 0.744 & 0.722 & 0.738 & 0.810 & 0.814 & 0.812 \\
+\midrule
+14 días desde la entrega (protocolo) & 0.744 & 0.741 & 0.746 & 0.808 & 0.813 & 0.812 \\
+\midrule
+14 días desde la fecha límite (norma OU) & 0.744 & 0.751 & 0.746 & 0.807 & 0.814 & 0.811 \\
+\midrule
+21 días desde la entrega & 0.744 & 0.746 & 0.748 & 0.805 & 0.807 & 0.805 \\
+\midrule
+Sin variables de notas & 0.741 & 0.751 & 0.747 & 0.795 & 0.799 & 0.801 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize RL = regresión logística; GB = \textit{gradient boosting}.\par}
+\end{table}
